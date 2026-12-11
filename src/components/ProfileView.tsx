@@ -1,7 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AppState, ExperienceMode, UserProfile } from '../types/dompet';
 import { getTodayISO, summarizePeriod } from '../utils/financeMath';
+import { parseIDRInput } from '../utils/currency';
 import { buildPrivacySafeExportCsv } from '../storage/localDb';
+import {
+  getSessionAiCoachKey,
+  requestByokCoachAdvice,
+  setSessionAiCoachKey,
+} from '../services/aiCoachService';
 import { LanguagePreference, useI18n } from '../i18n';
 import { AboutView } from './AboutView';
 import { SupportDevelopmentView } from './SupportDevelopmentView';
@@ -9,7 +15,9 @@ import { FounderDashboard } from '../founder/admin/FounderDashboard';
 import { DriveBackupPanel } from './DriveBackupPanel';
 import { LocalVaultBackupCard } from './LocalVaultBackupCard';
 import { FeedbackModal } from './FeedbackModal';
+import { PWAInstallButton } from './PWAInstallButton';
 import {
+  Bot,
   Calendar,
   Download,
   FileSearch,
@@ -20,6 +28,8 @@ import {
   Moon,
   RotateCcw,
   Shield,
+  Sliders,
+  Sparkles,
   Sun,
   Trash2,
 } from 'lucide-react';
@@ -67,12 +77,34 @@ export function ProfileView({
   const [subView, setSubView] = useState<'main' | 'about' | 'support' | 'founderAdmin'>('main');
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
 
+  // Cycle & Planning settings
+  const [essentialBurnRaw, setEssentialBurnRaw] = useState(
+    String(state.profile.monthlyEssentialNeedIdr ?? 0)
+  );
+
+  // Zero-PII BYOK AI Coach state
+  const [aiEndpoint, setAiEndpoint] = useState(
+    state.profile.aiCoach?.endpointUrl ?? 'https://api.openai.com/v1/chat/completions'
+  );
+  const [aiModel, setAiModel] = useState(state.profile.aiCoach?.model ?? 'gpt-4o-mini');
+  const [aiKey, setAiKey] = useState(() => getSessionAiCoachKey());
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiAdvice, setAiAdvice] = useState<string | null>(null);
+  const [aiError, setAiError] = useState<string | null>(null);
+
   useEffect(() => {
     setNickname(state.profile.nickname);
     setCountry(state.profile.country ?? 'Indonesia');
     setProvince(state.profile.province ?? '');
     setCity(state.profile.city ?? '');
-  }, [state.profile.nickname, state.profile.country, state.profile.province, state.profile.city]);
+    setEssentialBurnRaw(String(state.profile.monthlyEssentialNeedIdr ?? 0));
+  }, [
+    state.profile.nickname,
+    state.profile.country,
+    state.profile.province,
+    state.profile.city,
+    state.profile.monthlyEssentialNeedIdr,
+  ]);
 
   const today = getTodayISO();
   const monthPrefix = today.slice(0, 7);
@@ -141,6 +173,37 @@ export function ProfileView({
     URL.revokeObjectURL(url);
   };
 
+  const handleAskByokCoach = async () => {
+    setAiLoading(true);
+    setAiError(null);
+    setSessionAiCoachKey(aiKey);
+    onUpdateProfile({
+      aiCoach: {
+        enabled: true,
+        endpointUrl: aiEndpoint.trim(),
+        model: aiModel.trim(),
+      },
+    });
+    const res = await requestByokCoachAdvice({
+      state: {
+        ...state,
+        profile: {
+          ...state.profile,
+          aiCoach: { enabled: true, endpointUrl: aiEndpoint.trim(), model: aiModel.trim() },
+        },
+      },
+      endpointUrl: aiEndpoint,
+      model: aiModel,
+      apiKey: aiKey,
+    });
+    setAiLoading(false);
+    if (!res.ok) {
+      setAiError(res.error ?? 'Error');
+    } else {
+      setAiAdvice(res.advice);
+    }
+  };
+
   const activeSourceLabel =
     preference === 'auto' ? t.profile.languageAutoSource : t.profile.languageManualSource;
 
@@ -191,15 +254,18 @@ export function ProfileView({
             </div>
           </div>
 
-          <span
-            data-testid="active-language-indicator"
-            className="text-xs font-bold text-emerald-700 dark:text-emerald-300"
-          >
-            {tr(t.profile.languageCurrentIndicator, {
-              language: meta.nativeName,
-              source: activeSourceLabel,
-            })}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              data-testid="active-language-indicator"
+              className="text-xs font-bold text-emerald-700 dark:text-emerald-300"
+            >
+              {tr(t.profile.languageCurrentIndicator, {
+                language: meta.nativeName,
+                source: activeSourceLabel,
+              })}
+            </span>
+            <PWAInstallButton showInstalledBadge />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
@@ -432,6 +498,175 @@ export function ProfileView({
             <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
             {t.profile.exportCsvBtn}
           </button>
+        </section>
+      </div>
+
+      {/* Payday Cycle, Runway Baseline, Calm Mode & Zero-PII BYOK AI Coach */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <section className="rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+          <h3 className="text-base font-extrabold text-[#0F1E3D] dark:text-white inline-flex items-center gap-2">
+            <Sliders className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+            <span>{t.ext.cycleBudgetTitle}</span>
+          </h3>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="prof-payday" className="block text-xs font-semibold mb-1">
+                {t.ext.paydayStartLabel}
+              </label>
+              <input
+                id="prof-payday"
+                type="number"
+                min={1}
+                max={28}
+                value={state.profile.paydayStartDay ?? 1}
+                onChange={(e) =>
+                  onUpdateProfile({
+                    paydayStartDay: Math.max(1, Math.min(28, Number(e.target.value) || 1)),
+                  })
+                }
+                className="w-full min-h-[42px] px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-sm font-money"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="prof-burn" className="block text-xs font-semibold mb-1">
+                {t.ext.essentialBurnLabel}
+              </label>
+              <input
+                id="prof-burn"
+                type="text"
+                inputMode="numeric"
+                value={essentialBurnRaw}
+                onChange={(e) => {
+                  setEssentialBurnRaw(e.target.value);
+                  const val = parseIDRInput(e.target.value) ?? 0;
+                  onUpdateProfile({ monthlyEssentialNeedIdr: Math.max(0, val) });
+                }}
+                className="w-full min-h-[42px] px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-sm font-money"
+              />
+            </div>
+          </div>
+
+          <label className="rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-200 dark:border-slate-800 p-3.5 flex items-start gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={Boolean(state.profile.minimalGamificationMode)}
+              onChange={(e) =>
+                onUpdateProfile({ minimalGamificationMode: e.target.checked })
+              }
+              className="w-4 h-4 mt-0.5 accent-emerald-600 rounded"
+            />
+            <div className="text-xs">
+              <p className="font-bold text-[#0F1E3D] dark:text-white">
+                {t.ext.minimalGamificationLabel}
+              </p>
+              <p className="text-slate-500 dark:text-slate-400 mt-0.5">
+                {t.ext.minimalGamificationDesc}
+              </p>
+            </div>
+          </label>
+        </section>
+
+        <section className="rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <h3 className="text-base font-extrabold text-[#0F1E3D] dark:text-white inline-flex items-center gap-2">
+                <Bot className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                <span>{t.ext.aiCoachTitle}</span>
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                {t.ext.aiCoachSub}
+              </p>
+            </div>
+            <span className="px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold shrink-0">
+              {t.ext.aiZeroPiiBadge}
+            </span>
+          </div>
+
+          <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+            <input
+              type="checkbox"
+              checked={Boolean(state.profile.aiCoach?.enabled)}
+              onChange={(e) =>
+                onUpdateProfile({
+                  aiCoach: {
+                    ...state.profile.aiCoach,
+                    enabled: e.target.checked,
+                    endpointUrl: aiEndpoint,
+                    model: aiModel,
+                  },
+                })
+              }
+              className="w-4 h-4 accent-emerald-600 rounded"
+            />
+            <span>{t.ext.aiEnableLabel}</span>
+          </label>
+
+          {state.profile.aiCoach?.enabled && (
+            <div className="space-y-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label htmlFor="ai-endpoint" className="block text-[11px] font-semibold mb-1">
+                    {t.ext.aiEndpointLabel}
+                  </label>
+                  <input
+                    id="ai-endpoint"
+                    type="url"
+                    value={aiEndpoint}
+                    onChange={(e) => setAiEndpoint(e.target.value)}
+                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-xs"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="ai-model" className="block text-[11px] font-semibold mb-1">
+                    {t.ext.aiModelLabel}
+                  </label>
+                  <input
+                    id="ai-model"
+                    type="text"
+                    value={aiModel}
+                    onChange={(e) => setAiModel(e.target.value)}
+                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-xs"
+                  />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="ai-key" className="block text-[11px] font-semibold mb-1">
+                  {t.ext.aiKeyLabel}
+                </label>
+                <input
+                  id="ai-key"
+                  type="password"
+                  value={aiKey}
+                  onChange={(e) => {
+                    setAiKey(e.target.value);
+                    setSessionAiCoachKey(e.target.value);
+                  }}
+                  placeholder="sk-..."
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-xs"
+                />
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                  {t.ext.aiKeyHint}
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={aiLoading}
+                onClick={() => void handleAskByokCoach()}
+                className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[#0F1E3D] dark:bg-emerald-600 text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+              >
+                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{aiLoading ? t.ext.aiAsking : t.ext.aiAskBtn}</span>
+              </button>
+              {aiError && <p className="text-xs font-semibold text-rose-600">{aiError}</p>}
+              {aiAdvice && (
+                <div className="rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-200 dark:border-slate-800 p-3 text-xs text-slate-700 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">
+                  {aiAdvice}
+                </div>
+              )}
+            </div>
+          )}
         </section>
       </div>
 

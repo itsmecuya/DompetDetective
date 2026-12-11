@@ -13,18 +13,30 @@ import {
   getWeeklyDailyBreakdown,
   summarizePeriod,
 } from '../utils/financeMath';
+import {
+  calculateEmergencyRunway,
+  evaluateBudgetAlerts,
+} from '../utils/walletEngine';
+import {
+  computeSafeToSpend,
+  evaluateSurvivalMode,
+} from '../utils/detectiveIntelligence';
+import { getDailyFinancialTip } from '../utils/academyCoach';
 import { shouldShowSupportPrompt } from '../founder/founderConfig';
 import { MascotStage } from './MascotStage';
 import { DreamIllustration } from './DreamIllustration';
 import {
+  AlertTriangle,
   ArrowDownLeft,
   ArrowUpRight,
   Award,
   Brain,
   Clock,
   Heart,
+  Lightbulb,
   Plus,
   Search,
+  ShieldAlert,
   Sparkles,
   Trash2,
 } from 'lucide-react';
@@ -36,6 +48,7 @@ interface HomeDashboardProps {
   justCelebrated: boolean;
   onOpenAddTx: (type: TransactionType) => void;
   onNavigate: (tab: NavTab, subSection?: string) => void;
+  onToggleSurvivalMode: () => void;
   onClearDemoData: () => void;
   onOpenQrisModal: () => void;
   onSnoozeSupportPrompt: () => void;
@@ -49,12 +62,13 @@ export function HomeDashboard({
   justCelebrated,
   onOpenAddTx,
   onNavigate,
+  onToggleSurvivalMode,
   onClearDemoData,
   onOpenQrisModal,
   onSnoozeSupportPrompt,
   onDismissSupportPromptPermanently,
 }: HomeDashboardProps) {
-  const { t, lang, privacyMasked, formatMoney, formatCompactMoney, tr } = useI18n();
+  const { t, lang, privacyMasked, formatMoney, formatCompactMoney, tr, categoryLabel } = useI18n();
   const today = getTodayISO();
   const todaySummary = summarizePeriod(state.transactions, 'today', today);
   const monthSummary = summarizePeriod(state.transactions, 'month', today);
@@ -63,6 +77,22 @@ export function HomeDashboard({
     1,
     ...weeklyDays.map((d) => Math.max(d.income, d.expense))
   );
+
+  const safeToSpend = computeSafeToSpend(state);
+  const survival = evaluateSurvivalMode(state, safeToSpend);
+  const runway = calculateEmergencyRunway(
+    safeToSpend.liquidBalanceIdr,
+    state.transactions,
+    state.profile.monthlyEssentialNeedIdr,
+    today
+  );
+  const budgetAlerts = evaluateBudgetAlerts(
+    state.budgets,
+    state.transactions,
+    state.profile.paydayStartDay ?? 1,
+    today
+  ).filter((b) => b.severity !== 'safe');
+  const dailyTip = getDailyFinancialTip(today);
 
   const mascotDecision = evaluateMascotExpression({
     balance,
@@ -115,6 +145,45 @@ export function HomeDashboard({
         </div>
       )}
 
+      {/* Survival Mode Banner / Non-blocking suggestion */}
+      {(survival.active || survival.shouldSuggest) && (
+        <div
+          role="region"
+          aria-label={t.ext.survivalActiveBadge}
+          className={`rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border ${
+            survival.active
+              ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-700'
+              : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-700/60'
+          }`}
+        >
+          <div className="flex items-start gap-2.5 text-xs">
+            <ShieldAlert
+              className={`w-4 h-4 mt-0.5 shrink-0 ${
+                survival.active ? 'text-rose-600 dark:text-rose-300' : 'text-amber-600 dark:text-amber-300'
+              }`}
+              aria-hidden="true"
+            />
+            <div>
+              <p className="font-extrabold text-[#0F1E3D] dark:text-white">
+                {survival.active ? t.ext.survivalActiveBadge : t.ext.survivalSuggestion}
+              </p>
+              <p className="text-slate-600 dark:text-slate-300 mt-0.5">{survival.advisoryMessage}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onToggleSurvivalMode}
+            className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 ${
+              survival.active
+                ? 'bg-white dark:bg-[#0F1E3D] border border-rose-300 text-rose-700 dark:text-rose-200'
+                : 'bg-[#0F1E3D] dark:bg-amber-400 text-white dark:text-[#0F1E3D]'
+            }`}
+          >
+            {survival.active ? t.ext.disableSurvivalBtn : t.ext.enableSurvivalBtn}
+          </button>
+        </div>
+      )}
+
       {/* Hero Row: Mascot + Current Balance */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         <div className="lg:col-span-7 flex flex-col">
@@ -160,10 +229,10 @@ export function HomeDashboard({
           </div>
         </div>
 
-        {/* Balance & Today Snapshot Card */}
+        {/* Balance, Safe-to-Spend & Emergency Runway Card */}
         <section
           aria-label={t.home.currentBalanceLabel}
-          className="lg:col-span-5 rounded-3xl bg-[#0F1E3D] text-white p-5 sm:p-6 flex flex-col justify-between shadow-sm"
+          className="lg:col-span-5 rounded-3xl bg-[#0F1E3D] text-white p-5 sm:p-6 flex flex-col justify-between shadow-sm space-y-4"
         >
           <div>
             <div className="flex items-center justify-between gap-2 text-xs text-slate-300">
@@ -178,7 +247,44 @@ export function HomeDashboard({
             </p>
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-3 pt-4 border-t border-white/10">
+          <div className="rounded-2xl bg-white/10 p-3.5 space-y-1.5">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="text-slate-200 font-semibold">{t.ext.safeToSpendTitle}</span>
+              <span
+                className={`font-money font-extrabold ${
+                  safeToSpend.status === 'critical'
+                    ? 'text-rose-300'
+                    : safeToSpend.status === 'caution'
+                    ? 'text-amber-300'
+                    : 'text-emerald-300'
+                }`}
+              >
+                {formatMoney(safeToSpend.dailySafeToSpendIdr)} {t.common.perDay}
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-[11px] text-slate-300 pt-1">
+              <div>
+                <span>{t.ext.remainingToday}: </span>
+                <strong className="text-white font-money">
+                  {formatCompactMoney(safeToSpend.remainingTodayIdr)}
+                </strong>
+              </div>
+              <div>
+                <span>{t.ext.committedBills}: </span>
+                <strong className="text-white font-money">
+                  {formatCompactMoney(safeToSpend.committedBillsIdr)}
+                </strong>
+              </div>
+              <div>
+                <span>{t.ext.runwayLabel}: </span>
+                <strong className="text-amber-300 font-money">
+                  {tr(t.ext.runwayMonths, { months: runway.runwayMonths })}
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 pt-2 border-t border-white/10">
             <div>
               <div className="flex items-center gap-1 text-xs text-emerald-300">
                 <ArrowDownLeft className="w-3.5 h-3.5" aria-hidden="true" />
@@ -199,6 +305,43 @@ export function HomeDashboard({
             </div>
           </div>
         </section>
+      </div>
+
+      {/* Budget Alerts & Daily Micro Tip Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-7 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 px-4 py-3 flex items-start gap-3">
+          <Lightbulb className="w-4 h-4 text-emerald-600 dark:text-emerald-300 mt-0.5 shrink-0" aria-hidden="true" />
+          <div className="text-xs">
+            <p className="font-extrabold text-[#0F1E3D] dark:text-white">{t.ext.dailyTipTitle}</p>
+            <p className="text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">{dailyTip}</p>
+          </div>
+        </div>
+
+        <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-extrabold text-[#0F1E3D] dark:text-white inline-flex items-center gap-1.5">
+              <AlertTriangle className="w-3.5 h-3.5 text-amber-500" aria-hidden="true" />
+              <span>{t.ext.budgetAlertsTitle}</span>
+            </p>
+            {budgetAlerts.length === 0 ? (
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                {t.ext.liquidPool}: {formatCompactMoney(safeToSpend.liquidBalanceIdr)}
+              </p>
+            ) : (
+              <p className="text-xs font-semibold text-amber-700 dark:text-amber-300 truncate mt-0.5">
+                {categoryLabel(budgetAlerts[0].category)} ({budgetAlerts[0].ratioPercent}% —{' '}
+                {budgetAlerts[0].severity === 'over_100' ? t.ext.budgetOver100 : t.ext.budgetWarning80})
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('wallet')}
+            className="min-h-[34px] px-3 py-1 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold shrink-0"
+          >
+            {t.home.openWallet}
+          </button>
+        </div>
       </div>
 
       {/* Middle Grid: Weekly Financial Summary + Detective Level & XP */}

@@ -1,5 +1,5 @@
 import { AppState } from '../types/dompet';
-import { createDemoSeedState } from '../data/seedData';
+import { createDefaultWallets, createDemoSeedState } from '../data/seedData';
 
 const LEGACY_STORAGE_KEY = 'dompet_detective_state_v1';
 const LEGACY_SNAPSHOT_STORAGE_KEY = 'dompet_detective_pre_restore_snapshot_v1';
@@ -88,13 +88,41 @@ async function deleteIdbRecord(key: string): Promise<boolean> {
 }
 
 export function normalizeLoadedState(raw: AppState): AppState {
+  const defaultWallets = createDefaultWallets();
+  const hasWallets = Array.isArray(raw.wallets) && raw.wallets.length > 0;
+  const wallets = hasWallets ? raw.wallets! : [defaultWallets[0]];
+  const paydayStart =
+    typeof raw.profile?.paydayStartDay === 'number' && Number.isFinite(raw.profile.paydayStartDay)
+      ? Math.max(1, Math.min(28, Math.round(raw.profile.paydayStartDay)))
+      : 1;
+
   return {
     ...raw,
     profile: {
       ...raw.profile,
       languagePreference: raw.profile.languagePreference ?? 'auto',
+      paydayStartDay: paydayStart,
     },
+    wallets,
+    transfers: Array.isArray(raw.transfers) ? raw.transfers : [],
+    recurringRules: Array.isArray(raw.recurringRules) ? raw.recurringRules : [],
+    dismissedAlerts: Array.isArray(raw.dismissedAlerts) ? raw.dismissedAlerts : [],
+    survivalMode: raw.survivalMode ?? { active: false },
+    impulseVault: Array.isArray(raw.impulseVault) ? raw.impulseVault : [],
     tombstones: Array.isArray(raw.tombstones) ? raw.tombstones : [],
+    gamification: {
+      ...raw.gamification,
+      streakFreezeCount:
+        typeof raw.gamification?.streakFreezeCount === 'number' &&
+        Number.isFinite(raw.gamification.streakFreezeCount)
+          ? Math.max(0, Math.min(2, Math.round(raw.gamification.streakFreezeCount)))
+          : 1,
+      impulseResistedCount:
+        typeof raw.gamification?.impulseResistedCount === 'number' &&
+        Number.isFinite(raw.gamification.impulseResistedCount)
+          ? Math.max(0, Math.round(raw.gamification.impulseResistedCount))
+          : 0,
+    },
     supportPreferences: raw.supportPreferences ?? {
       dismissedPermanently: false,
       snoozedUntilEpochMs: 0,
@@ -247,6 +275,12 @@ export async function wipeAllLocalData(): Promise<AppState> {
       nickname: 'Detective',
       onboarded: true,
     },
+    wallets: [createDefaultWallets()[0]],
+    transfers: [],
+    recurringRules: [],
+    dismissedAlerts: [],
+    survivalMode: { active: false },
+    impulseVault: [],
     transactions: [],
     goals: [],
     debts: [],
@@ -255,6 +289,8 @@ export async function wipeAllLocalData(): Promise<AppState> {
       ...fresh.gamification,
       xp: 0,
       streakDays: 0,
+      streakFreezeCount: 1,
+      impulseResistedCount: 0,
       solvedCaseIds: [],
       completedQuizIds: [],
       rewardedDebtIds: [],

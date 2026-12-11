@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AppState, DreamIconType, InvestigationCase, SavingsGoal } from '../types/dompet';
+import {
+  AppState,
+  DreamIconType,
+  ExpenseCategory,
+  InvestigationCase,
+  SavingsGoal,
+} from '../types/dompet';
 import { parseIDRInput, validateAmount, validateGoalInput } from '../utils/currency';
 import {
   addDaysISO,
@@ -7,18 +13,67 @@ import {
   getTodayISO,
   simulateMoneyTimeMachine,
 } from '../utils/financeMath';
+import { getEffectiveWallets } from '../utils/walletEngine';
+import { detectAnomalies, runUnifiedWhatIfSimulation } from '../utils/detectiveIntelligence';
+import { PayoffStrategy } from '../utils/debtPayoffEngine';
 import { useI18n } from '../i18n';
 import { DreamIllustration } from './DreamIllustration';
-import { CheckCircle2, Clock, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
+import { MoneyLeakMapSection } from './MoneyLeakMapSection';
+import { CaseReportSection } from './CaseReportSection';
+import { FinancialDnaRadar } from './FinancialDnaRadar';
+import { ImpulseVaultSection } from './ImpulseVaultSection';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  Pencil,
+  Plus,
+  Search,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
+
+export type InvestigateSectionTab =
+  | 'mysteries'
+  | 'leakmap'
+  | 'report'
+  | 'savings'
+  | 'timemachine'
+  | 'dna';
 
 interface InvestigateViewProps {
   state: AppState;
   cases: InvestigationCase[];
-  initialSection?: 'mysteries' | 'savings' | 'timemachine';
+  initialSection?: InvestigateSectionTab;
   onSolveCase: (caseId: string) => void;
+  onDismissAnomaly: (fingerprint: string) => void;
   onCreateGoal: (goal: Omit<SavingsGoal, 'id' | 'createdAt'>) => void;
-  onDepositGoal: (goalId: string, amount: number) => void;
+  onEditGoal: (input: {
+    id: string;
+    name: string;
+    targetAmount: number;
+    currentAmount: number;
+    icon: DreamIconType;
+    targetDate?: string;
+  }) => void;
+  onDepositGoal: (
+    goalId: string,
+    amount: number,
+    options?: { walletId?: string; recordLedgerTransfer?: boolean }
+  ) => void;
   onDeleteGoal: (goalId: string) => void;
+  onAddImpulseItem: (input: {
+    title: string;
+    category: ExpenseCategory;
+    amount: number;
+    coolHours: 24 | 48 | 72;
+    walletId?: string;
+  }) => void;
+  onResolveImpulseItem: (
+    itemId: string,
+    decision: 'skipped' | 'bought',
+    saveToGoalId?: string
+  ) => void;
 }
 
 const DREAM_ICON_IDS: DreamIconType[] = [
@@ -37,19 +92,26 @@ export function InvestigateView({
   cases,
   initialSection = 'mysteries',
   onSolveCase,
+  onDismissAnomaly,
   onCreateGoal,
+  onEditGoal,
   onDepositGoal,
   onDeleteGoal,
+  onAddImpulseItem,
+  onResolveImpulseItem,
 }: InvestigateViewProps) {
   const { t, lang, formatMoney, formatDate, tr, dreamIconLabel } = useI18n();
-  const [section, setSection] = useState<'mysteries' | 'savings' | 'timemachine'>(initialSection);
+  const [section, setSection] = useState<InvestigateSectionTab>(initialSection);
 
   useEffect(() => {
     setSection(initialSection);
   }, [initialSection]);
 
-  // Create Goal form
+  const wallets = getEffectiveWallets(state);
+
+  // Create/Edit Goal form
   const [showGoalForm, setShowGoalForm] = useState(false);
+  const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
   const [goalName, setGoalName] = useState('');
   const [goalTargetRaw, setGoalTargetRaw] = useState('');
   const [goalCurrentRaw, setGoalCurrentRaw] = useState('0');
@@ -60,6 +122,10 @@ export function InvestigateView({
   // Deposit to Goal state
   const [depositGoalId, setDepositGoalId] = useState<string | null>(null);
   const [depositRaw, setDepositRaw] = useState('25000');
+  const [depositWalletId, setDepositWalletId] = useState(
+    wallets.find((w) => w.isDefault)?.id ?? wallets[0]?.id ?? ''
+  );
+  const [depositRecordWallet, setDepositRecordWallet] = useState(true);
   const [depositError, setDepositError] = useState<string | null>(null);
   const [confirmDeleteGoalId, setConfirmDeleteGoalId] = useState<string | null>(null);
 
@@ -67,10 +133,64 @@ export function InvestigateView({
   const [selectedGoalId, setSelectedGoalId] = useState<string>(state.goals[0]?.id ?? '');
   const [customDailySavings, setCustomDailySavings] = useState<number>(15_000);
 
+  // Unified What-If Simulator state
+  const [leakCutMonthly, setLeakCutMonthly] = useState<number>(150_000);
+  const [extraIncomeMonthly, setExtraIncomeMonthly] = useState<number>(100_000);
+  const [debtSplitPercent, setDebtSplitPercent] = useState<number>(50);
+  const [whatIfStrategy, setWhatIfStrategy] = useState<PayoffStrategy>('avalanche');
+
+  const hasReal = state.transactions.some((tx) => !tx.isDemo);
+  const anomalies = useMemo(
+    () =>
+      detectAnomalies(state.transactions, state.dismissedAlerts ?? [], {
+        includeDemo: !hasReal,
+      }),
+    [state.transactions, state.dismissedAlerts, hasReal]
+  );
+
   const selectedGoal = useMemo(
     () => state.goals.find((g) => g.id === selectedGoalId) ?? state.goals[0] ?? null,
     [state.goals, selectedGoalId]
   );
+
+  const today = getTodayISO();
+  const unifiedResult = useMemo(
+    () =>
+      runUnifiedWhatIfSimulation(
+        state,
+        {
+          monthlyLeakCutIdr: leakCutMonthly,
+          extraMonthlyIncomeIdr: extraIncomeMonthly,
+          debtAllocationPercent: debtSplitPercent,
+          strategy: whatIfStrategy,
+          goalId: selectedGoal?.id,
+        },
+        today
+      ),
+    [state, leakCutMonthly, extraIncomeMonthly, debtSplitPercent, whatIfStrategy, selectedGoal?.id, today]
+  );
+
+  const openNewGoalForm = () => {
+    setEditingGoalId(null);
+    setGoalName('');
+    setGoalTargetRaw('');
+    setGoalCurrentRaw('0');
+    setGoalDate('');
+    setGoalIcon('headphones');
+    setGoalError(null);
+    setShowGoalForm(true);
+  };
+
+  const openEditGoalForm = (g: SavingsGoal) => {
+    setEditingGoalId(g.id);
+    setGoalName(g.name);
+    setGoalTargetRaw(String(g.targetAmount));
+    setGoalCurrentRaw(String(g.currentAmount));
+    setGoalDate(g.targetDate ?? '');
+    setGoalIcon(g.icon);
+    setGoalError(null);
+    setShowGoalForm(true);
+  };
 
   const handleGoalSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,17 +215,29 @@ export function InvestigateView({
     }
 
     setGoalError(null);
-    onCreateGoal({
-      name: goalName.trim(),
-      targetAmount: targetAmt,
-      currentAmount: currentAmt,
-      targetDate: goalDate || undefined,
-      icon: goalIcon,
-    });
+    if (editingGoalId) {
+      onEditGoal({
+        id: editingGoalId,
+        name: goalName.trim(),
+        targetAmount: targetAmt,
+        currentAmount: currentAmt,
+        targetDate: goalDate || undefined,
+        icon: goalIcon,
+      });
+    } else {
+      onCreateGoal({
+        name: goalName.trim(),
+        targetAmount: targetAmt,
+        currentAmount: currentAmt,
+        targetDate: goalDate || undefined,
+        icon: goalIcon,
+      });
+    }
     setGoalName('');
     setGoalTargetRaw('');
     setGoalCurrentRaw('0');
     setGoalDate('');
+    setEditingGoalId(null);
     setShowGoalForm(false);
   };
 
@@ -117,12 +249,14 @@ export function InvestigateView({
       return;
     }
     setDepositError(null);
-    onDepositGoal(goalId, parsed);
+    onDepositGoal(goalId, parsed, {
+      walletId: depositWalletId,
+      recordLedgerTransfer: depositRecordWallet,
+    });
     setDepositGoalId(null);
     setDepositRaw('25000');
   };
 
-  const today = getTodayISO();
   const timeMachineRemaining = selectedGoal
     ? Math.max(0, selectedGoal.targetAmount - selectedGoal.currentAmount)
     : 0;
@@ -143,11 +277,14 @@ export function InvestigateView({
               id: 'mysteries',
               label: tr(t.investigate.tabs.mysteries, { count: cases.length }),
             },
+            { id: 'leakmap', label: t.ext.leakMapTab },
+            { id: 'report', label: t.ext.caseReportTab },
             {
               id: 'savings',
               label: tr(t.investigate.tabs.savings, { count: state.goals.length }),
             },
             { id: 'timemachine', label: t.investigate.tabs.timemachine },
+            { id: 'dna', label: t.ext.dnaTab },
           ] as const
         ).map((tab) => (
           <button
@@ -165,9 +302,9 @@ export function InvestigateView({
         ))}
       </div>
 
-      {/* SECTION 1: MONEY MYSTERY */}
+      {/* SECTION 1: MONEY MYSTERY + ANOMALY DETECTOR */}
       {section === 'mysteries' && (
-        <section className="space-y-4">
+        <section className="space-y-5">
           <div className="rounded-3xl bg-[#0F1E3D] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <p className="text-xs font-semibold text-amber-300">
@@ -253,12 +390,55 @@ export function InvestigateView({
               })}
             </div>
           )}
+
+          {/* 5-Rule Anomaly & Duplicate Radar */}
+          <div className="rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3">
+            <h3 className="text-base font-extrabold text-[#0F1E3D] dark:text-white inline-flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-amber-500" aria-hidden="true" />
+              <span>{t.ext.anomaliesTitle}</span>
+            </h3>
+            {anomalies.length === 0 ? (
+              <p className="text-xs text-slate-500 dark:text-slate-400">{t.ext.noAnomalies}</p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {anomalies.map((anom) => (
+                  <div
+                    key={anom.id}
+                    className="rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between gap-2.5"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-bold text-amber-700 dark:text-amber-300">
+                          {anom.title}
+                        </span>
+                        <span className="font-money font-bold">{formatMoney(anom.amountIdr)}</span>
+                      </div>
+                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                        {anom.description}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onDismissAnomaly(anom.fingerprint)}
+                      className="min-h-[34px] px-3 py-1 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold self-start"
+                    >
+                      {t.ext.dismissClueBtn}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </section>
       )}
 
-      {/* SECTION 2: SAVINGS GOALS & DREAM WISHLIST */}
+      {section === 'leakmap' && <MoneyLeakMapSection state={state} />}
+
+      {section === 'report' && <CaseReportSection state={state} />}
+
+      {/* SECTION 4: SAVINGS GOALS, DREAM WISHLIST & IMPULSE COOLING VAULT */}
       {section === 'savings' && (
-        <section className="space-y-4">
+        <section className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-xl font-extrabold text-[#0F1E3D] dark:text-white">
@@ -270,7 +450,7 @@ export function InvestigateView({
             </div>
             <button
               type="button"
-              onClick={() => setShowGoalForm((prev) => !prev)}
+              onClick={() => (showGoalForm ? setShowGoalForm(false) : openNewGoalForm())}
               className="min-h-[44px] px-4 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold inline-flex items-center gap-1.5 shrink-0"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
@@ -284,7 +464,7 @@ export function InvestigateView({
               className="rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-xs"
             >
               <h3 className="text-base font-bold text-[#0F1E3D] dark:text-white">
-                {t.investigate.createGoalTitle}
+                {editingGoalId ? t.ext.editGoalTitle : t.investigate.createGoalTitle}
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -444,7 +624,7 @@ export function InvestigateView({
                     </p>
 
                     {depositGoalId === g.id ? (
-                      <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                      <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
                         <div className="flex gap-2">
                           <input
                             type="text"
@@ -469,21 +649,56 @@ export function InvestigateView({
                             {t.common.cancel}
                           </button>
                         </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={depositRecordWallet}
+                              onChange={(e) => setDepositRecordWallet(e.target.checked)}
+                              className="w-3.5 h-3.5 accent-emerald-600"
+                            />
+                            <span>{t.ext.recordFromWalletToggle}</span>
+                          </label>
+                          {depositRecordWallet && (
+                            <select
+                              aria-label={t.ext.walletLabel}
+                              value={depositWalletId}
+                              onChange={(e) => setDepositWalletId(e.target.value)}
+                              className="min-h-[34px] px-2 py-1 rounded-xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-xs"
+                            >
+                              {wallets.map((w) => (
+                                <option key={w.id} value={w.id}>
+                                  {w.name}
+                                </option>
+                              ))}
+                            </select>
+                          )}
+                        </div>
                         {depositError && <p className="text-xs text-rose-600">{depositError}</p>}
                       </div>
                     ) : (
                       <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setDepositGoalId(g.id);
-                            setDepositError(null);
-                          }}
-                          className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#0F1E3D] dark:bg-emerald-600 text-white text-xs font-bold inline-flex items-center gap-1"
-                        >
-                          <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                          {t.investigate.addSavingsBtn}
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDepositGoalId(g.id);
+                              setDepositError(null);
+                            }}
+                            className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#0F1E3D] dark:bg-emerald-600 text-white text-xs font-bold inline-flex items-center gap-1"
+                          >
+                            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                            {t.investigate.addSavingsBtn}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openEditGoalForm(g)}
+                            aria-label={`${t.common.edit} ${g.name}`}
+                            className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                        </div>
 
                         {confirmDeleteGoalId === g.id ? (
                           <div className="flex items-center gap-1">
@@ -522,121 +737,240 @@ export function InvestigateView({
               })}
             </div>
           )}
+
+          <ImpulseVaultSection
+            state={state}
+            onAddImpulseItem={onAddImpulseItem}
+            onResolveImpulseItem={onResolveImpulseItem}
+          />
         </section>
       )}
 
-      {/* SECTION 3: MONEY TIME MACHINE */}
+      {/* SECTION 5: MONEY TIME MACHINE + UNIFIED WHAT-IF SIMULATOR */}
       {section === 'timemachine' && (
-        <section className="rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-5">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                {t.investigate.timeMachineKicker}
-              </p>
-              <h2 className="text-xl font-extrabold text-[#0F1E3D] dark:text-white mt-0.5">
-                {t.investigate.timeMachineTitle}
-              </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
-                {t.investigate.timeMachineSub}
-              </p>
-            </div>
-            <Clock className="w-8 h-8 text-amber-500 shrink-0" aria-hidden="true" />
-          </div>
-
-          {state.goals.length === 0 ? (
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              {t.investigate.needGoalForTm}
-            </p>
-          ) : (
-            <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="tm-goal" className="block text-xs font-semibold mb-1">
-                    {t.investigate.selectGoalLabel}
-                  </label>
-                  <select
-                    id="tm-goal"
-                    value={selectedGoal?.id ?? ''}
-                    onChange={(e) => setSelectedGoalId(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-sm"
-                  >
-                    {state.goals.map((g) => (
-                      <option key={g.id} value={g.id}>
-                        {g.name} (
-                        {tr(t.investigate.remainingLabel, {
-                          amount: formatMoney(Math.max(0, g.targetAmount - g.currentAmount)),
-                        })}
-                        )
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="tm-slider" className="block text-xs font-semibold mb-1">
-                    {t.investigate.dailyPaceLabel}{' '}
-                    <span className="font-money text-emerald-700 dark:text-emerald-300 font-bold">
-                      {formatMoney(customDailySavings)} {t.common.perDay}
-                    </span>
-                  </label>
-                  <input
-                    id="tm-slider"
-                    type="range"
-                    min={2000}
-                    max={100000}
-                    step={1000}
-                    value={customDailySavings}
-                    onChange={(e) => setCustomDailySavings(Number(e.target.value))}
-                    className="w-full accent-emerald-600 min-h-[44px]"
-                  />
-                </div>
-              </div>
-
-              <div className="rounded-2xl bg-[#0F1E3D] text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs text-slate-300">
-                    {tr(t.investigate.estimatedArrivalFor, { goal: selectedGoal?.name ?? '' })}
-                  </p>
-                  <p className="text-lg sm:text-xl font-extrabold font-money mt-0.5 text-amber-300">
-                    {customDays === 0
-                      ? t.investigate.alreadyAchieved
-                      : `${formatDate(customCompletionDate)} (${customDays} ${
-                          customDays === 1 ? t.common.dayUnit : t.common.daysUnit
-                        })`}
-                  </p>
-                </div>
-                <p className="text-xs text-emerald-300 font-money font-semibold">
-                  {tr(t.investigate.savedPerWeek, {
-                    amount: formatMoney(customDailySavings * 7),
-                  })}
+        <div className="space-y-6">
+          <section className="rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-5">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                  {t.investigate.timeMachineKicker}
+                </p>
+                <h2 className="text-xl font-extrabold text-[#0F1E3D] dark:text-white mt-0.5">
+                  {t.investigate.timeMachineTitle}
+                </h2>
+                <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                  {t.investigate.timeMachineSub}
                 </p>
               </div>
+              <Clock className="w-8 h-8 text-amber-500 shrink-0" aria-hidden="true" />
+            </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {scenarios.map((sc) => (
-                  <div
-                    key={sc.label}
-                    className="p-4 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-200 dark:border-slate-800"
-                  >
-                    <p className="text-xs font-bold text-slate-500 dark:text-slate-400">{sc.label}</p>
-                    <p className="mt-1 font-money text-base font-extrabold text-[#0F1E3D] dark:text-white">
-                      {formatMoney(sc.dailyAmount)} {t.common.perDay}
-                    </p>
-                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                      {sc.daysToGoal === 0
-                        ? t.investigate.reachedToday
-                        : tr(t.investigate.arrivesOn, {
-                            days: sc.daysToGoal,
-                            date: formatDate(sc.estimatedDate),
+            {state.goals.length === 0 ? (
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                {t.investigate.needGoalForTm}
+              </p>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="tm-goal" className="block text-xs font-semibold mb-1">
+                      {t.investigate.selectGoalLabel}
+                    </label>
+                    <select
+                      id="tm-goal"
+                      value={selectedGoal?.id ?? ''}
+                      onChange={(e) => setSelectedGoalId(e.target.value)}
+                      className="w-full min-h-[44px] px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-sm"
+                    >
+                      {state.goals.map((g) => (
+                        <option key={g.id} value={g.id}>
+                          {g.name} (
+                          {tr(t.investigate.remainingLabel, {
+                            amount: formatMoney(Math.max(0, g.targetAmount - g.currentAmount)),
                           })}
+                          )
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="tm-slider" className="block text-xs font-semibold mb-1">
+                      {t.investigate.dailyPaceLabel}{' '}
+                      <span className="font-money text-emerald-700 dark:text-emerald-300 font-bold">
+                        {formatMoney(customDailySavings)} {t.common.perDay}
+                      </span>
+                    </label>
+                    <input
+                      id="tm-slider"
+                      type="range"
+                      min={2000}
+                      max={100000}
+                      step={1000}
+                      value={customDailySavings}
+                      onChange={(e) => setCustomDailySavings(Number(e.target.value))}
+                      className="w-full accent-emerald-600 min-h-[44px]"
+                    />
+                  </div>
+                </div>
+
+                <div className="rounded-2xl bg-[#0F1E3D] text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs text-slate-300">
+                      {tr(t.investigate.estimatedArrivalFor, { goal: selectedGoal?.name ?? '' })}
+                    </p>
+                    <p className="text-lg sm:text-xl font-extrabold font-money mt-0.5 text-amber-300">
+                      {customDays === 0
+                        ? t.investigate.alreadyAchieved
+                        : `${formatDate(customCompletionDate)} (${customDays} ${
+                            customDays === 1 ? t.common.dayUnit : t.common.daysUnit
+                          })`}
                     </p>
                   </div>
+                  <p className="text-xs text-emerald-300 font-money font-semibold">
+                    {tr(t.investigate.savedPerWeek, {
+                      amount: formatMoney(customDailySavings * 7),
+                    })}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {scenarios.map((sc) => (
+                    <div
+                      key={sc.label}
+                      className="p-4 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-200 dark:border-slate-800"
+                    >
+                      <p className="text-xs font-bold text-slate-500 dark:text-slate-400">{sc.label}</p>
+                      <p className="mt-1 font-money text-base font-extrabold text-[#0F1E3D] dark:text-white">
+                        {formatMoney(sc.dailyAmount)} {t.common.perDay}
+                      </p>
+                      <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                        {sc.daysToGoal === 0
+                          ? t.investigate.reachedToday
+                          : tr(t.investigate.arrivesOn, {
+                              days: sc.daysToGoal,
+                              date: formatDate(sc.estimatedDate),
+                            })}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </section>
+
+          {/* Unified What-If Cashflow Lab (Goal + Debt Split) */}
+          <section className="rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-5">
+            <div>
+              <h3 className="text-lg font-extrabold text-[#0F1E3D] dark:text-white">
+                {t.ext.unifiedTitle}
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t.ext.unifiedSub}</p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label htmlFor="uwi-cut" className="block text-xs font-semibold mb-1">
+                  {t.ext.leakCutLabel}:{' '}
+                  <strong className="font-money text-emerald-700 dark:text-emerald-300">
+                    {formatMoney(leakCutMonthly)}
+                  </strong>
+                </label>
+                <input
+                  id="uwi-cut"
+                  type="range"
+                  min={0}
+                  max={1000000}
+                  step={25000}
+                  value={leakCutMonthly}
+                  onChange={(e) => setLeakCutMonthly(Number(e.target.value))}
+                  className="w-full accent-emerald-600"
+                />
+              </div>
+              <div>
+                <label htmlFor="uwi-inc" className="block text-xs font-semibold mb-1">
+                  {t.ext.extraIncomeLabel}:{' '}
+                  <strong className="font-money text-emerald-700 dark:text-emerald-300">
+                    {formatMoney(extraIncomeMonthly)}
+                  </strong>
+                </label>
+                <input
+                  id="uwi-inc"
+                  type="range"
+                  min={0}
+                  max={2000000}
+                  step={50000}
+                  value={extraIncomeMonthly}
+                  onChange={(e) => setExtraIncomeMonthly(Number(e.target.value))}
+                  className="w-full accent-emerald-600"
+                />
+              </div>
+              <div>
+                <label htmlFor="uwi-split" className="block text-xs font-semibold mb-1">
+                  {t.ext.debtSplitLabel}:{' '}
+                  <strong className="font-money text-amber-600 dark:text-amber-300">
+                    {debtSplitPercent}% / {100 - debtSplitPercent}%
+                  </strong>
+                </label>
+                <input
+                  id="uwi-split"
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={10}
+                  value={debtSplitPercent}
+                  onChange={(e) => setDebtSplitPercent(Number(e.target.value))}
+                  className="w-full accent-amber-500"
+                />
+              </div>
+              <div className="flex items-end gap-2">
+                {(['avalanche', 'snowball'] as const).map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setWhatIfStrategy(st)}
+                    className={`flex-1 min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border capitalize ${
+                      whatIfStrategy === st
+                        ? 'bg-[#0F1E3D] text-white border-[#0F1E3D] dark:bg-emerald-600 dark:border-emerald-600'
+                        : 'bg-slate-50 dark:bg-[#0B1528] border-slate-200 dark:border-slate-700'
+                    }`}
+                  >
+                    {st}
+                  </button>
                 ))}
               </div>
-            </>
-          )}
-        </section>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-200 dark:border-slate-800 p-4 space-y-1">
+                <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                  {t.ext.goalGainLabel} ({unifiedResult.goalName ?? t.home.noGoalsYet})
+                </p>
+                <p className="text-lg font-extrabold font-money text-emerald-700 dark:text-emerald-300">
+                  {tr(t.ext.daysFaster, { days: unifiedResult.goalDaysSaved })}
+                </p>
+                <p className="text-xs text-slate-600 dark:text-slate-300 font-money">
+                  +{formatMoney(unifiedResult.monthlyToGoalIdr)}/mo ({unifiedResult.baselineGoalDays}d →{' '}
+                  {unifiedResult.simulatedGoalDays}d)
+                </p>
+              </div>
+              <div className="rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-200 dark:border-slate-800 p-4 space-y-1">
+                <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                  {t.ext.debtGainLabel} ({whatIfStrategy})
+                </p>
+                <p className="text-lg font-extrabold font-money text-amber-600 dark:text-amber-300">
+                  {tr(t.ext.monthsSaved, { months: unifiedResult.debtMonthsSaved })}
+                </p>
+                <p className="text-xs text-slate-600 dark:text-slate-300 font-money">
+                  {tr(t.ext.interestSaved, { amount: formatMoney(unifiedResult.debtInterestSavedIdr) })}
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
       )}
+
+      {section === 'dna' && <FinancialDnaRadar state={state} />}
     </div>
   );
 }

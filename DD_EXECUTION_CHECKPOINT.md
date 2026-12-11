@@ -1,10 +1,9 @@
 # DD_EXECUTION_CHECKPOINT — Dompet Detective
 
-**Execution Stream:** `DD-MASTER-EXECUTION-002`  
-**Last Completed Task:** `DD-P0-SEC-01` (Phase 0 Stabilization, OAuth Narrowing, IndexedDB Migration, Web Tombstones, Single-Flight Sync Lock, Canonical SHA-256, Package Cleanup)  
-**Next Task:** `DD-P0-05` / Phase 1 Encryption (`AES-256-GCM` + `PBKDF2-HMAC-SHA256`, `DDENC2`) & Phase 1 Core Parity (`DD-P1-*`)  
-**Sync Protocol:** Commit & push are NOT executed automatically by AI Studio; user pulls changes cleanly between checkpoints.  
-**APK Policy:** NEVER run `assembleDebug` / `assembleRelease` or trigger APK build workflows inside AI Studio.
+**Execution Stream:** `DD-CONTINUATION-003`  
+**Last Completed Task:** Task 3 (Phase 3–6 Features, Detective A–H, Multi-Wallet, Academy Coach, CSV Import, Developer Profile, 12-Locale Parity, Offline PWA) & Task 4 (Web Verification, Documentation & Completion Reports)  
+**Sync Protocol:** Commit & push are NOT executed automatically by AI Studio; user pulls changes cleanly from AI Studio to GitHub `main`.  
+**APK Policy:** NEVER run `assembleDebug` / `assembleRelease` or trigger APK/AAB build workflows inside AI Studio.
 
 ---
 
@@ -12,23 +11,16 @@
 
 | Task ID | Scope | Status | Verification Summary | Report |
 |---|---|---|---|---|
-| `DD-P0-FIX-01` | Web Mission Claim Guard | `DONE` | 44/44 `node:test`, `npm run lint`, `npm run build`, live Chromium E2E pass | `DD-P0-FIX-01-REPORT.md` |
-| `DD-P0-FIX-02` | Web Auto-Streak | `DONE` | 56/56 `node:test`, `npm run lint`, `npm run build`, live Chromium E2E pass | `DD-P0-FIX-02-REPORT.md` |
-| `DD-P0-FIX-03` | Android Mission Claim Guard (hardened with Room rollback) | `DONE` *(Android test run pending on Windows)* | 10 JUnit 4 tests in `MissionClaimGuardTest.kt` | `DD-P0-FIX-03-REPORT.md` |
-| `DD-P0-FIX-04` | Android Auto-Streak | `DONE` *(Android test run pending on Windows)* | 7 JUnit 4 tests in `StreakEngineTest.kt` | `DD-P0-FIX-04-REPORT.md` |
-| `DD-P0-FIX-05` | Android `createdAtIso` Preservation on Tx Edit | `DONE` *(Android test run pending on Windows)* | 3 JUnit 4 tests in `EditTransactionPreservesCreatedAtTest.kt` | `DD-P0-FIX-05-REPORT.md` |
-| `DD-P0-FIX-06` | Cross-Platform XP, Level Thresholds (`0/150/400/800/1400`) & Escape Room XP Parity | `DONE` *(Web pass; Android pending on Windows)* | Web `financeMath.test.ts` PASS + Android `FinanceMathTest.kt` updated | `DD-P0-FIX-06-REPORT.md` |
-| `DD-P0-SEC-01` | OAuth Scope Narrowing (`drive.file` + `drive.appdata`), IndexedDB Primary Storage, Single-Flight Sync Lock, Web Tombstones (v2), Android Canonical SHA-256, Unused Deps Cleanup | `DONE` *(Web verified live; Android test pending)* | **58/58 `node:test` PASS**, `npm run lint` PASS, `npm run build` PASS, Headless Chromium E2E (`idbPresent: true`, `lsCleared: true`, 0 console errors) | `DD-P0-SEC-01-REPORT.md` |
+| `DD-P0-FIX-01` .. `DD-P0-SEC-01` | Phase 0 Stabilization, OAuth Narrowing, IndexedDB Storage, Web Tombstones v2, Single-Flight Sync Lock, Canonical SHA-256 | `DONE` *(Web pass; Android Gradle pending)* | 58/58 `node:test`, `npm run lint`, `npm run build` | `DD-P0-SEC-01-REPORT.md` |
+| `DD-P1-*` (Web Core Ledger + Encryption) | `DDENC2` AES-256-GCM + PBKDF2, Multi-Wallet Accounts & Transfers, Split Tx, Refund Linking, Payday Cycle (`1..28`), 80%/100% Budget Alerts, Goal Edit + Wallet Deposit, Balance Masking | `DONE` *(Web verified; Android Gradle pending)* | Covered in **79/79 `node:test`**, `tsc --noEmit`, `npm run build` | `AI-HANDOFF/TEST_REPORT.md` |
+| `DD-P2-*` .. `DD-P3-*` (Detective A–H & Coaching) | Case Report Dossier (`A`), 5-Rule Anomaly Radar (`B`), Safe-to-Spend + Runway (`C`), Survival Mode (`D`), Money Leak Heatmap (`E`), Unified What-If (`F`), 6-Axis Financial DNA (`G`), Impulse Cooling Vault (`H`), Adaptive Academy Coach + Streak Freeze | `DONE` *(Web verified; Android static parity updated where applicable)* | Covered in **79/79 `node:test`** (`detectiveIntelligence.test.ts`, `walletEngine.test.ts`, `i18n.test.ts`) | `AI-HANDOFF/TEST_REPORT.md` |
+| `DD-P4-*` (CSV, Zero-PII BYOK AI, Profile, PWA & Docs) | Offline Bank/E-Wallet CSV Importer, Zero-PII BYOK AI Coach (`sessionStorage`), Official Surya Alfarizky Developer Profile + GitHub Releases Update Checker + Changelog, Installable `vite-plugin-pwa` (`manifest.webmanifest` + `sw.js` + crisp PNG/maskable icons), 12-Language `ext` Parity, `README.md`, `CHANGELOG.md`, `docs/*` | `DONE` *(Web verified; live browser screenshot & Android Gradle pending)* | **79/79 `node:test` PASS**, `tsc --noEmit` PASS, `npx eslint firestore.rules` PASS, `npm run build` + `compile_applet` PASS (`dist/manifest.webmanifest` + `dist/sw.js` generated) | `README.md`, `AI-HANDOFF/TEST_REPORT.md` |
 
 ---
 
-## 2. Guardrails Locked In
+## 2. Guardrails & Open Pending Verification
 
-- **Room Schema (`version = 1`):** Deliberately preserved untouched without schema bump/migration until explicit migration design & user approval if/when Android Room schema v2 is needed.
-- **v1 Backup Backward Compatibility:** Maintained 100% across both Web (`schemaVersion: 1 | 2`) and Android (`BackupSchemaValidator` accepts legacy raw digest and canonical key-sorted SHA-256).
-- **Zero Financial PII on Developer Servers & Cost Rp0:** Firebase/Firestore only receives anonymized metadata counts and non-PII profile fields.
-- **Windows Gradle Command (Non-APK):**
-  ```powershell
-  cd android
-  .\gradlew.bat testDebugUnitTest lintDebug
-  ```
+- **Room Schema (`version = 1`):** Preserved intact with zero destructive migration.
+- **Zero Financial PII & Rp0 Server Cost:** Verified across IndexedDB local storage, `DDENC2` encrypted backups, `drive.appdata`/`drive.file` scopes, `firestore.rules`, and `sessionStorage`-only Zero-PII AI Coach.
+- **Browser Screenshots Limitation:** AI Studio container has no headless Chromium/Playwright binary installed (`which chromium google-chrome playwright` returned none), so synthetic/fake screenshots were intentionally omitted.
+- **Android Local Verification:** Kotlin source parity updates (`FounderDashboardContract.kt`, `SocialBrandIconsRow.kt`, `AboutDompetScreen.kt`, `UpdateChecker.kt`) are written cleanly on disk and remain **PENDING LOCAL VERIFICATION** on JDK 17 + Android SDK (`android/`).

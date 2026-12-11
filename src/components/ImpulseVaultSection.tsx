@@ -1,23 +1,23 @@
 import { useState } from 'react';
 import { AppState, ExpenseCategory } from '../types/dompet';
 import { EXPENSE_CATEGORIES, parseIDRInput, validateAmount } from '../utils/currency';
-import { isImpulseUnlocked } from '../utils/impulseVault';
+import { getImpulseRemainingMs } from '../utils/detectiveIntelligence';
 import { useI18n } from '../i18n';
-import { Check, Clock, Plus, ShoppingBag, Snowflake } from 'lucide-react';
+import { Clock, ShieldCheck, ShoppingBag, Sparkles } from 'lucide-react';
 
 interface ImpulseVaultSectionProps {
   state: AppState;
   onAddImpulseItem: (input: {
-    itemName: string;
-    amount: number;
+    title: string;
     category: ExpenseCategory;
-    coolingHours: 24 | 48 | 72;
-    goalId?: string;
+    amount: number;
+    coolHours: 24 | 48 | 72;
+    walletId?: string;
   }) => void;
   onResolveImpulseItem: (
     itemId: string,
-    decision: 'skipped' | 'purchased',
-    depositToGoal?: boolean
+    decision: 'skipped' | 'bought',
+    saveToGoalId?: string
   ) => void;
 }
 
@@ -26,97 +26,72 @@ export function ImpulseVaultSection({
   onAddImpulseItem,
   onResolveImpulseItem,
 }: ImpulseVaultSectionProps) {
-  const { t, lang, tr, formatMoney, categoryLabel } = useI18n();
-  const p = t.extended.phase36;
-
-  const [itemName, setItemName] = useState('');
-  const [amountRaw, setAmountRaw] = useState('');
+  const { t, lang, formatMoney, tr, categoryLabel } = useI18n();
+  const [title, setTitle] = useState('');
   const [category, setCategory] = useState<ExpenseCategory>('Shopping');
-  const [coolingHours, setCoolingHours] = useState<24 | 48 | 72>(48);
-  const [goalId, setGoalId] = useState(state.goals[0]?.id ?? '');
+  const [amountRaw, setAmountRaw] = useState('75000');
+  const [coolHours, setCoolHours] = useState<24 | 48 | 72>(24);
+  const [saveToGoalId, setSaveToGoalId] = useState(state.goals[0]?.id ?? '');
   const [error, setError] = useState<string | null>(null);
 
   const items = state.impulseVault ?? [];
+  const coolingItems = items.filter((i) => i.status === 'cooling');
+  const resolvedItems = items.filter((i) => i.status !== 'cooling').slice(0, 4);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handlePark = (e: React.FormEvent) => {
     e.preventDefault();
-    if (itemName.trim().length < 2) {
-      setError(t.validation.goalNameShort);
-      return;
-    }
     const parsed = parseIDRInput(amountRaw);
     const check = validateAmount(parsed, 1_000_000_000, t, lang);
-    if (!check.valid || parsed === null) {
+    if (!title.trim() || !check.valid || parsed === null) {
       setError(check.error ?? t.validation.invalidAmount);
       return;
     }
     setError(null);
     onAddImpulseItem({
-      itemName: itemName.trim(),
-      amount: parsed,
+      title: title.trim(),
       category,
-      coolingHours,
-      goalId: goalId || undefined,
+      amount: parsed,
+      coolHours,
     });
-    setItemName('');
-    setAmountRaw('');
+    setTitle('');
+    setAmountRaw('50000');
   };
 
   return (
-    <section
-      data-testid="impulse-vault-section"
-      className="rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4"
-    >
-      <div className="flex items-start gap-2.5">
-        <Snowflake className="w-5 h-5 text-sky-500 mt-0.5 shrink-0" aria-hidden="true" />
+    <section className="rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-base font-extrabold text-[#0F1E3D] dark:text-white">
-            {p.impulseTitle}
+          <h3 className="text-lg font-extrabold text-[#0F1E3D] dark:text-white inline-flex items-center gap-2">
+            <Clock className="w-5 h-5 text-amber-500" aria-hidden="true" />
+            <span>{t.ext.vaultTitle}</span>
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">{p.impulseSubtitle}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t.ext.vaultSub}</p>
         </div>
       </div>
 
-      <form
-        onSubmit={handleSubmit}
-        className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-3.5 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-200 dark:border-slate-800 items-end"
-      >
+      <form onSubmit={handlePark} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
         <div className="sm:col-span-4">
-          <label htmlFor="impulse-name" className="block text-[11px] font-semibold mb-1">
-            {p.impulseItemLabel}
+          <label htmlFor="imp-title" className="block text-xs font-semibold mb-1">
+            {t.ext.itemName}
           </label>
           <input
-            id="impulse-name"
+            id="imp-title"
             type="text"
-            value={itemName}
-            onChange={(e) => setItemName(e.target.value)}
-            placeholder={p.impulseItemPlaceholder}
-            className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-white dark:bg-[#132242] border border-slate-300 dark:border-slate-700 text-xs"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Wireless Earbuds"
+            className="w-full min-h-[42px] px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-sm"
           />
         </div>
         <div className="sm:col-span-3">
-          <label htmlFor="impulse-amount" className="block text-[11px] font-semibold mb-1">
-            {t.wallet.amountIdrLabel}
-          </label>
-          <input
-            id="impulse-amount"
-            type="text"
-            inputMode="numeric"
-            value={amountRaw}
-            onChange={(e) => setAmountRaw(e.target.value)}
-            placeholder="75000"
-            className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-white dark:bg-[#132242] border border-slate-300 dark:border-slate-700 text-xs font-money"
-          />
-        </div>
-        <div className="sm:col-span-2">
-          <label htmlFor="impulse-cat" className="block text-[11px] font-semibold mb-1">
+          <label htmlFor="imp-cat" className="block text-xs font-semibold mb-1">
             {t.txModal.categoryLabel}
           </label>
           <select
-            id="impulse-cat"
+            id="imp-cat"
             value={category}
             onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
-            className="w-full min-h-[40px] px-2 py-1.5 rounded-xl bg-white dark:bg-[#132242] border border-slate-300 dark:border-slate-700 text-xs"
+            className="w-full min-h-[42px] px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-sm"
           >
             {EXPENSE_CATEGORIES.map((c) => (
               <option key={c} value={c}>
@@ -125,15 +100,28 @@ export function ImpulseVaultSection({
             ))}
           </select>
         </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="imp-amt" className="block text-xs font-semibold mb-1">
+            {t.txModal.amountLabel}
+          </label>
+          <input
+            id="imp-amt"
+            type="text"
+            inputMode="numeric"
+            value={amountRaw}
+            onChange={(e) => setAmountRaw(e.target.value)}
+            className="w-full min-h-[42px] px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-sm font-money"
+          />
+        </div>
         <div className="sm:col-span-1">
-          <label htmlFor="impulse-hours" className="block text-[11px] font-semibold mb-1">
-            {p.impulseCooldownLabel}
+          <label htmlFor="imp-hours" className="block text-xs font-semibold mb-1">
+            {t.ext.coolPeriod}
           </label>
           <select
-            id="impulse-hours"
-            value={coolingHours}
-            onChange={(e) => setCoolingHours(Number(e.target.value) as 24 | 48 | 72)}
-            className="w-full min-h-[40px] px-2 py-1.5 rounded-xl bg-white dark:bg-[#132242] border border-slate-300 dark:border-slate-700 text-xs font-money"
+            id="imp-hours"
+            value={coolHours}
+            onChange={(e) => setCoolHours(Number(e.target.value) as 24 | 48 | 72)}
+            className="w-full min-h-[42px] px-2 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-xs font-bold"
           >
             <option value={24}>24h</option>
             <option value={48}>48h</option>
@@ -143,101 +131,94 @@ export function ImpulseVaultSection({
         <div className="sm:col-span-2">
           <button
             type="submit"
-            className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#0F1E3D] dark:bg-emerald-600 text-white text-xs font-bold inline-flex items-center justify-center gap-1"
+            className="w-full min-h-[42px] px-3 py-2 rounded-2xl bg-[#0F1E3D] dark:bg-amber-400 text-white dark:text-[#0F1E3D] text-xs font-extrabold"
           >
-            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{p.impulseAddBtn}</span>
+            {t.ext.parkBtn}
           </button>
         </div>
-        {state.goals.length > 0 && (
-          <div className="sm:col-span-12 flex items-center gap-2 text-xs">
-            <label htmlFor="impulse-goal" className="font-semibold text-slate-500">
-              {t.investigate.selectGoalLabel}:
-            </label>
-            <select
-              id="impulse-goal"
-              value={goalId}
-              onChange={(e) => setGoalId(e.target.value)}
-              className="min-h-[34px] px-2.5 py-1 rounded-xl bg-white dark:bg-[#132242] border border-slate-300 dark:border-slate-700 text-xs"
-            >
-              <option value="">—</option>
-              {state.goals.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-        {error && <p className="sm:col-span-12 text-xs font-semibold text-rose-600">{error}</p>}
       </form>
+      {error && <p className="text-xs font-semibold text-rose-600">{error}</p>}
 
-      {items.length === 0 ? (
-        <p className="text-xs text-slate-500 dark:text-slate-400">{p.impulseEmpty}</p>
-      ) : (
+      {state.goals.length > 0 && coolingItems.length > 0 && (
+        <div className="flex items-center gap-2 text-xs">
+          <label htmlFor="imp-goal-target" className="font-semibold text-slate-600 dark:text-slate-300">
+            {t.ext.saveToGoalLabel}:
+          </label>
+          <select
+            id="imp-goal-target"
+            value={saveToGoalId}
+            onChange={(e) => setSaveToGoalId(e.target.value)}
+            className="min-h-[36px] px-2.5 py-1 rounded-xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-xs"
+          >
+            <option value="">{t.ext.noneOption}</option>
+            {state.goals.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {coolingItems.length > 0 && (
         <ul className="space-y-2.5">
-          {items.slice(0, 8).map((item) => {
-            const ready = isImpulseUnlocked(item);
-            const unlockTimeText = new Date(item.unlockAtIso).toLocaleString();
+          {coolingItems.map((item) => {
+            const remMs = getImpulseRemainingMs(item);
+            const remHours = Math.ceil(remMs / 3_600_000);
             return (
               <li
                 key={item.id}
-                className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-200 dark:border-slate-800 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <p className="text-sm font-bold text-[#0F1E3D] dark:text-white truncate">
-                      {item.itemName}
-                    </p>
-                    <span className="font-money text-xs font-extrabold text-amber-700 dark:text-amber-300">
-                      {formatMoney(item.amount)}
-                    </span>
-                    {item.status !== 'cooling' && (
-                      <span
-                        className={`px-2 py-0.5 rounded-lg text-[10px] font-bold ${
-                          item.status === 'skipped'
-                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200'
-                            : 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
-                        }`}
-                      >
-                        {item.status === 'skipped' ? p.impulseSkippedTag : p.impulsePurchasedTag}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 inline-flex items-center gap-1">
-                    <Clock className="w-3 h-3" aria-hidden="true" />
-                    {item.status === 'cooling'
-                      ? ready
-                        ? p.impulseReadyNow
-                        : tr(p.impulseCoolingActive, { time: unlockTimeText })
-                      : categoryLabel(item.category)}
+                <div>
+                  <p className="font-bold text-sm text-[#0F1E3D] dark:text-white">{item.title}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {categoryLabel(item.category)} · <span className="font-money font-bold">{formatMoney(item.amount)}</span> ·{' '}
+                    {remMs === 0 ? t.ext.readyToDecide : tr(t.ext.hoursLeft, { hours: remHours })}
                   </p>
                 </div>
-
-                {item.status === 'cooling' && (
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => onResolveImpulseItem(item.id, 'skipped', Boolean(item.goalId))}
-                      className="min-h-[36px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1"
-                    >
-                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>{p.impulseResistBtn}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onResolveImpulseItem(item.id, 'purchased', false)}
-                      className="min-h-[36px] px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold inline-flex items-center gap-1"
-                    >
-                      <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>{p.impulseBoughtBtn}</span>
-                    </button>
-                  </div>
-                )}
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onResolveImpulseItem(item.id, 'skipped', saveToGoalId || undefined)
+                    }
+                    className="min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{t.ext.resistSaveBtn}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onResolveImpulseItem(item.id, 'bought')}
+                    className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold inline-flex items-center gap-1"
+                  >
+                    <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{t.ext.buyAnywayBtn}</span>
+                  </button>
+                </div>
               </li>
             );
           })}
         </ul>
+      )}
+
+      {resolvedItems.length > 0 && (
+        <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-2">
+          {resolvedItems.map((item) => (
+            <span
+              key={item.id}
+              className={`px-3 py-1 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 ${
+                item.status === 'skipped'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+              {item.title} · {item.status === 'skipped' ? t.ext.resistedStatus : t.ext.boughtStatus}
+            </span>
+          ))}
+        </div>
       )}
     </section>
   );

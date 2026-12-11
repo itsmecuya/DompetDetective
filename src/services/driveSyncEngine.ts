@@ -1,17 +1,22 @@
 import {
+  AlertDismissal,
   AppState,
   BadgeItem,
   CategoryBudget,
   DebtRecord,
   DriveSyncState,
   ExpenseCategory,
+  ImpulseVaultItem,
   MissionItem,
+  RecurringRule,
   SavingsGoal,
   SyncHistoryAction,
   SyncHistoryEntry,
   SyncHistoryStatus,
   Transaction,
   VaultTombstone,
+  WalletAccount,
+  WalletTransfer,
 } from '../types/dompet';
 
 export type ConflictEntityKind = 'transaction' | 'goal' | 'budget' | 'debt';
@@ -125,6 +130,9 @@ function areTransactionsEqual(a: Transaction, b: Transaction): boolean {
     (a.note ?? '') === (b.note ?? '') &&
     a.date === b.date &&
     (a.isNeed ?? null) === (b.isNeed ?? null) &&
+    (a.walletId ?? '') === (b.walletId ?? '') &&
+    (a.linkedExpenseId ?? '') === (b.linkedExpenseId ?? '') &&
+    JSON.stringify(a.splitItems ?? []) === JSON.stringify(b.splitItems ?? []) &&
     Boolean(a.isDemo) === Boolean(b.isDemo)
   );
 }
@@ -934,6 +942,19 @@ export function applyVaultMerge(params: {
       localState.gamification.debtPaymentsCount ?? 0,
       cloudState.gamification.debtPaymentsCount ?? 0
     ),
+    streakFreezeCount: Math.max(
+      localState.gamification.streakFreezeCount ?? 1,
+      cloudState.gamification.streakFreezeCount ?? 1
+    ),
+    lastFreezeUsedDate:
+      (localState.gamification.lastFreezeUsedDate ?? '') >=
+      (cloudState.gamification.lastFreezeUsedDate ?? '')
+        ? localState.gamification.lastFreezeUsedDate
+        : cloudState.gamification.lastFreezeUsedDate,
+    impulseResistedCount: Math.max(
+      localState.gamification.impulseResistedCount ?? 0,
+      cloudState.gamification.impulseResistedCount ?? 0
+    ),
   };
 
   if (
@@ -944,12 +965,77 @@ export function applyVaultMerge(params: {
     needsCloudUpload = true;
   }
 
+  const mergeByUpdatedTimestamp = <T extends { id: string; createdAt: string; updatedAt?: string }>(
+    kind: VaultTombstone['kind'],
+    localItems: T[] | undefined,
+    cloudItems: T[] | undefined
+  ): T[] | undefined => {
+    if (!localItems && !cloudItems) return undefined;
+    const map = new Map<string, T>();
+    for (const item of localItems ?? []) map.set(item.id, item);
+    for (const item of cloudItems ?? []) {
+      const existing = map.get(item.id);
+      if (!existing) {
+        const tombMs = parseEpochMs(mergedTombMap.get(`${kind}:${item.id}`)?.deletedAtIso);
+        const itemMs = Math.max(parseEpochMs(item.updatedAt), parseEpochMs(item.createdAt));
+        if (!(tombMs > 0 && tombMs >= itemMs)) {
+          map.set(item.id, item);
+        }
+      } else {
+        const existingMs = Math.max(parseEpochMs(existing.updatedAt), parseEpochMs(existing.createdAt));
+        const cloudMs = Math.max(parseEpochMs(item.updatedAt), parseEpochMs(item.createdAt));
+        if (cloudMs > existingMs) {
+          map.set(item.id, item);
+        }
+      }
+    }
+    return Array.from(map.values()).filter((item) => {
+      const tombMs = parseEpochMs(mergedTombMap.get(`${kind}:${item.id}`)?.deletedAtIso);
+      const itemMs = Math.max(parseEpochMs(item.updatedAt), parseEpochMs(item.createdAt));
+      return !(tombMs > 0 && tombMs >= itemMs);
+    });
+  };
+
+  const mergedWallets = mergeByUpdatedTimestamp<WalletAccount>(
+    'wallet',
+    localState.wallets,
+    cloudState.wallets
+  );
+  const mergedTransfers = mergeByUpdatedTimestamp<WalletTransfer>(
+    'transfer',
+    localState.transfers,
+    cloudState.transfers
+  );
+  const mergedRecurring = mergeByUpdatedTimestamp<RecurringRule>(
+    'recurring',
+    localState.recurringRules,
+    cloudState.recurringRules
+  );
+  const mergedImpulse = mergeByUpdatedTimestamp<ImpulseVaultItem>(
+    'impulse',
+    localState.impulseVault,
+    cloudState.impulseVault
+  );
+
+  const alertMap = new Map<string, AlertDismissal>();
+  for (const d of [...(localState.dismissedAlerts ?? []), ...(cloudState.dismissedAlerts ?? [])]) {
+    if (d.fingerprint && !alertMap.has(d.fingerprint)) {
+      alertMap.set(d.fingerprint, d);
+    }
+  }
+
   const nextState: AppState = {
     ...localState,
     transactions: mergedTransactions,
     goals: Array.from(goalMap.values()),
     budgets: Array.from(budgetMap.values()),
     debts: Array.from(debtMap.values()),
+    wallets: mergedWallets,
+    transfers: mergedTransfers,
+    recurringRules: mergedRecurring,
+    impulseVault: mergedImpulse,
+    dismissedAlerts: Array.from(alertMap.values()),
+    survivalMode: localState.survivalMode ?? cloudState.survivalMode,
     tombstones: mergedTombstones,
     gamification: mergedGamification,
     driveSync: localState.driveSync ?? { history: [] },

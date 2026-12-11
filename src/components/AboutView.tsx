@@ -1,11 +1,27 @@
 import { useEffect, useState } from 'react';
 import mascotHappy from '../assets/images/mascot_happy_1796005577040.jpg';
+import { APP_CHANGELOG, APP_PRIVACY_AUDIT } from '../data/changelog';
 import { FOUNDER_IDENTITY, QRIS_CONFIG } from '../founder/founderConfig';
-import { FOUNDER_AUTH_POLICY } from '../founder/founderDashboardArchitecture';
+import { AppAnnouncement, FOUNDER_AUTH_POLICY } from '../founder/founderDashboardArchitecture';
+import { useFirebase } from '../contexts/FirebaseContext';
+import { subscribeAnnouncements } from '../services/firestoreService';
+import { UpdateCheckResult, checkForAppUpdate } from '../services/updateChecker';
 import { useI18n } from '../i18n';
 import { QrisViewerModal } from './QrisViewerModal';
 import { SocialBrandIconsRow } from './SocialBrandIcons';
-import { ArrowLeft, Heart, Layers, QrCode, ShieldCheck } from 'lucide-react';
+import {
+  ArrowLeft,
+  Download,
+  ExternalLink,
+  Heart,
+  History,
+  Layers,
+  MapPin,
+  Megaphone,
+  QrCode,
+  RefreshCw,
+  ShieldCheck,
+} from 'lucide-react';
 
 export interface AboutViewProps {
   onBack?: () => void;
@@ -20,18 +36,47 @@ export function AboutView({
   onOpenQrisModal,
   onOpenFounderDashboard,
 }: AboutViewProps) {
-  const { t } = useI18n();
+  const { t, tr } = useI18n();
+  const { authReady, user } = useFirebase();
   const [internalQrisOpen, setInternalQrisOpen] = useState(false);
+
+  const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [liveAnnouncements, setLiveAnnouncements] = useState<AppAnnouncement[]>([]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
+
+  useEffect(() => {
+    if (!authReady || !user) {
+      setLiveAnnouncements([]);
+      return;
+    }
+    const unsub = subscribeAnnouncements(
+      (items) => setLiveAnnouncements(items.filter((a) => a.active)),
+      () => {
+        // Ignore network/offline errors silently in public feed
+      }
+    );
+    return () => unsub();
+  }, [authReady, user]);
 
   const handleOpenQris = () => {
     if (onOpenQrisModal) {
       onOpenQrisModal();
     } else {
       setInternalQrisOpen(true);
+    }
+  };
+
+  const handleCheckUpdate = async (force = true) => {
+    setCheckingUpdate(true);
+    try {
+      const res = await checkForAppUpdate({ force });
+      setUpdateResult(res);
+    } finally {
+      setCheckingUpdate(false);
     }
   };
 
@@ -57,8 +102,8 @@ export function AboutView({
         </h2>
       </div>
 
-      {/* App Identity, Official Founder Card & Social Links */}
-      <section className="rounded-3xl bg-[#0F1E3D] text-white p-6 sm:p-8 shadow-sm">
+      {/* App Identity, Official Developer Profile & Categorized Channels */}
+      <section className="rounded-3xl bg-[#0F1E3D] text-white p-6 sm:p-8 shadow-sm space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center gap-5">
           <div className="w-20 h-20 rounded-3xl overflow-hidden border-2 border-amber-300/70 bg-white shrink-0">
             <img
@@ -78,7 +123,7 @@ export function AboutView({
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-300 pt-1">
               <span>
                 {t.about.versionLabel}:{' '}
-                <strong className="text-white">{FOUNDER_IDENTITY.appVersion}</strong>
+                <strong className="text-white">v{FOUNDER_IDENTITY.appVersion}</strong>
               </span>
               <span aria-hidden="true">·</span>
               <span>
@@ -93,40 +138,210 @@ export function AboutView({
           </div>
         </div>
 
-        <div className="mt-6 pt-5 border-t border-white/10 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-          <div className="md:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-            <div>
-              <p className="text-slate-400">{t.about.founderLabel}</p>
-              <p className="text-sm font-extrabold text-white mt-0.5">
-                {FOUNDER_IDENTITY.founderName}
-              </p>
-            </div>
-            <div>
-              <p className="text-slate-400">{t.about.brandLabel}</p>
-              <p className="text-sm font-extrabold text-emerald-300 mt-0.5">
-                {FOUNDER_IDENTITY.brandHandle}
-              </p>
-            </div>
-            <div>
-              <p className="text-slate-400">{t.about.roleLabel}</p>
-              <p className="text-sm font-bold text-amber-300 mt-0.5">
-                {FOUNDER_IDENTITY.role}
-              </p>
-            </div>
-          </div>
-
-          <div className="md:col-span-5 flex flex-col sm:items-end gap-2">
-            <p className="text-xs font-semibold text-slate-300">
-              {t.about.officialChannelsTitle}
+        <div className="pt-5 border-t border-white/10 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+          <div>
+            <p className="text-slate-400">{t.about.founderLabel}</p>
+            <p className="text-sm font-extrabold text-white mt-0.5">
+              {FOUNDER_IDENTITY.founderName}
             </p>
-            <SocialBrandIconsRow
-              instagramAria={t.about.instagramAria}
-              tiktokAria={t.about.tiktokAria}
-              whatsappAria={t.about.whatsappAria}
-            />
+          </div>
+          <div>
+            <p className="text-slate-400">{t.about.brandLabel}</p>
+            <p className="text-sm font-extrabold text-emerald-300 mt-0.5">
+              {FOUNDER_IDENTITY.brandHandle}
+            </p>
+          </div>
+          <div>
+            <p className="text-slate-400">{t.about.roleLabel}</p>
+            <p className="text-sm font-bold text-amber-300 mt-0.5">
+              {FOUNDER_IDENTITY.role}
+            </p>
+          </div>
+          <div>
+            <p className="text-slate-400">{t.ext.locationLabel}</p>
+            <p className="text-sm font-bold text-white mt-0.5 inline-flex items-center gap-1">
+              <MapPin className="w-3.5 h-3.5 text-emerald-300 shrink-0" aria-hidden="true" />
+              <span>{FOUNDER_IDENTITY.locationLabel}</span>
+            </p>
           </div>
         </div>
+
+        <div className="pt-4 border-t border-white/10 space-y-3">
+          <p className="text-xs font-semibold text-slate-300">
+            {t.about.officialChannelsTitle}
+          </p>
+          <SocialBrandIconsRow
+            variant="categorized"
+            instagramAria={t.about.instagramAria}
+            tiktokAria={t.about.tiktokAria}
+            whatsappAria={t.about.whatsappAria}
+            groupLabels={{
+              social: t.ext.socialLabel,
+              website: t.ext.websiteLabel,
+              support: t.ext.supportChannelsLabel,
+              contact: t.ext.contactLabel,
+            }}
+            onOpenQris={handleOpenQris}
+            qrisLabel={t.support.supportViaQrisBtn}
+          />
+        </div>
       </section>
+
+      {/* Update Checker (GitHub Releases) */}
+      <section className="rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 className="text-base font-extrabold text-[#0F1E3D] dark:text-white">
+              {t.ext.updatesTitle}
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              {t.ext.updatesSub}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            data-testid="check-updates-btn"
+            disabled={checkingUpdate}
+            onClick={() => void handleCheckUpdate(true)}
+            className="min-h-[44px] px-4 py-2 rounded-2xl bg-[#0F1E3D] dark:bg-emerald-600 text-white text-xs font-bold inline-flex items-center gap-2 shrink-0 disabled:opacity-60"
+          >
+            <RefreshCw
+              className={`w-4 h-4 ${checkingUpdate ? 'animate-spin' : ''}`}
+              aria-hidden="true"
+            />
+            <span>{checkingUpdate ? t.ext.checkingUpdate : t.ext.checkUpdateBtn}</span>
+          </button>
+        </div>
+
+        {updateResult && (
+          <div className="rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-200 dark:border-slate-800 p-4 space-y-2 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span
+                className={`font-bold ${
+                  updateResult.status === 'update_available'
+                    ? 'text-amber-600 dark:text-amber-300'
+                    : updateResult.status === 'error'
+                    ? 'text-rose-600 dark:text-rose-300'
+                    : 'text-emerald-700 dark:text-emerald-300'
+                }`}
+              >
+                {updateResult.status === 'update_available'
+                  ? tr(t.ext.updateAvailableStatus, {
+                      version: updateResult.latestVersion ?? '',
+                    })
+                  : updateResult.status === 'up_to_date'
+                  ? tr(t.ext.upToDateStatus, { version: updateResult.currentVersion })
+                  : updateResult.status === 'no_releases'
+                  ? t.ext.noReleaseStatus
+                  : t.ext.updateErrorStatus}
+              </span>
+              <a
+                href={updateResult.releaseUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-emerald-700 dark:text-emerald-300 inline-flex items-center gap-1 hover:underline"
+              >
+                <span>{t.ext.openReleaseBtn}</span>
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+            </div>
+            {updateResult.apkAssetUrl && (
+              <a
+                href={updateResult.apkAssetUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold inline-flex items-center gap-1.5"
+              >
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>
+                  {t.ext.downloadApkBtn} ({updateResult.apkAssetName})
+                </span>
+              </a>
+            )}
+            {updateResult.releaseNotes && (
+              <p className="text-slate-600 dark:text-slate-300 whitespace-pre-line pt-1">
+                {updateResult.releaseNotes}
+              </p>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* Live Announcements (Visible when signed in & online) */}
+      <section className="rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-3">
+        <div className="flex items-center gap-2">
+          <Megaphone className="w-5 h-5 text-amber-500 shrink-0" aria-hidden="true" />
+          <h3 className="text-base font-extrabold text-[#0F1E3D] dark:text-white">
+            {t.ext.liveNoticesTitle}
+          </h3>
+        </div>
+        {liveAnnouncements.length === 0 ? (
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            {t.ext.liveNoticesOfflineNote}
+          </p>
+        ) : (
+          <ul className="space-y-2.5">
+            {liveAnnouncements.map((item) => (
+              <li
+                key={item.id}
+                className="rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-200 dark:border-slate-800 p-3.5 text-xs"
+              >
+                <p className="font-bold text-[#0F1E3D] dark:text-white">{item.title}</p>
+                <p className="text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                  {item.body}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* In-App Changelog & Privacy Audit */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <section className="lg:col-span-7 rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="flex items-center gap-2">
+            <History className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+            <h3 className="text-base font-extrabold text-[#0F1E3D] dark:text-white">
+              {t.ext.changelogTitle}
+            </h3>
+          </div>
+          <div className="space-y-3">
+            {APP_CHANGELOG.map((entry) => (
+              <article
+                key={entry.version}
+                className="rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-200 dark:border-slate-800 p-4 space-y-1.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
+                    v{entry.version} · {entry.title}
+                  </span>
+                  <span className="text-[11px] font-mono text-slate-500">{entry.date}</span>
+                </div>
+                <ul className="list-disc ps-4 space-y-1 text-xs text-slate-600 dark:text-slate-300">
+                  {entry.highlights.map((h, i) => (
+                    <li key={i}>{h}</li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="lg:col-span-5 rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-3">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+            <h3 className="text-base font-extrabold text-[#0F1E3D] dark:text-white">
+              {t.ext.privacyAuditTitle}
+            </h3>
+          </div>
+          <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300 list-disc ps-4 leading-relaxed">
+            {APP_PRIVACY_AUDIT.map((pt, i) => (
+              <li key={i}>{pt}</li>
+            ))}
+          </ul>
+        </section>
+      </div>
 
       {/* Voluntary Support Development & QRIS Summary */}
       <section className="rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">

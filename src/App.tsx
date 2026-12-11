@@ -3,13 +3,18 @@ import {
   AppState,
   CategoryBudget,
   DebtRecord,
+  DreamIconType,
   ExperienceMode,
+  ExpenseCategory,
   NavTab,
+  RecurringRule,
   SavingsGoal,
+  SplitTransactionItem,
   Transaction,
   TransactionCategory,
   TransactionType,
   UserProfile,
+  WalletType,
 } from './types/dompet';
 import {
   I18nProvider,
@@ -19,10 +24,27 @@ import {
   localeManager,
 } from './i18n';
 import { loadAppState, saveAppState, wipeAllLocalData } from './storage/localDb';
-import { calculateBalance } from './utils/financeMath';
 import { DEBT_XP_REWARDS } from './utils/debtPayoffEngine';
 import { claimCompletedMission } from './utils/missionClaimGuard';
 import { generateMoneyMysteries } from './utils/mysteryEngine';
+import {
+  applyBudgetDelete,
+  applyGoalDepositWithOptionalWalletTx,
+  calculateGlobalBalance,
+  deleteRecurringRule,
+  deleteWalletSafely,
+  getEffectiveWallets,
+  postDueRecurringRule,
+  transferBetweenWallets,
+  upsertGoalRecord,
+  upsertRecurringRule,
+  upsertWalletAccount,
+} from './utils/walletEngine';
+import {
+  addImpulseVaultItem,
+  resolveImpulseVaultItem,
+} from './utils/detectiveIntelligence';
+import { ParsedCsvRow, commitImportedCsvRows } from './utils/csvImporter';
 import {
   applyTransactionDeleteToState,
   applyTransactionSaveToState,
@@ -33,11 +55,13 @@ import {
 import { OnboardingView } from './components/OnboardingView';
 import { HomeDashboard } from './components/HomeDashboard';
 import { WalletView } from './components/WalletView';
-import { InvestigateView } from './components/InvestigateView';
+import { InvestigateSectionTab, InvestigateView } from './components/InvestigateView';
 import { MissionsView } from './components/MissionsView';
 import { ProfileView } from './components/ProfileView';
 import { TransactionModal } from './components/TransactionModal';
 import { QrisViewerModal } from './components/QrisViewerModal';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { applySupportPermanentDismiss, applySupportSnooze } from './founder/founderConfig';
 import {
   Award,
@@ -55,7 +79,7 @@ import {
 export default function App() {
   const [state, setState] = useState<AppState | null>(null);
   const [activeTab, setActiveTab] = useState<NavTab>('home');
-  const [investigateSection, setInvestigateSection] = useState<'mysteries' | 'savings' | 'timemachine'>('mysteries');
+  const [investigateSection, setInvestigateSection] = useState<InvestigateSectionTab>('mysteries');
   const [missionsSection, setMissionsSection] = useState<'missions' | 'academy'>('missions');
 
   const [txModalOpen, setTxModalOpen] = useState(false);
@@ -101,7 +125,6 @@ export default function App() {
     );
   }, []);
 
-  // Keep LocaleManager aligned with the persisted preference and listen for OS/browser locale changes
   useEffect(() => {
     localeManager.setPreference(languagePreference);
   }, [languagePreference]);
@@ -124,7 +147,6 @@ export default function App() {
     );
   }, [languagePreference, setLanguagePreference, systemLocaleTick, privacyMaskEnabled]);
 
-  // Sync dark mode, document lang, RTL direction, title, and persist state
   useEffect(() => {
     applyDocumentLocale(i18n.lang, i18n.t);
   }, [i18n.lang, i18n.t]);
@@ -141,7 +163,7 @@ export default function App() {
   }, [state]);
 
   const balance = useMemo(
-    () => (state ? calculateBalance(state.transactions) : 0),
+    () => (state ? calculateGlobalBalance(state) : 0),
     [state]
   );
 
@@ -202,7 +224,15 @@ export default function App() {
 
   const handleNavigate = (tab: NavTab, subSection?: string) => {
     setActiveTab(tab);
-    if (tab === 'investigate' && (subSection === 'mysteries' || subSection === 'savings' || subSection === 'timemachine')) {
+    if (
+      tab === 'investigate' &&
+      (subSection === 'mysteries' ||
+        subSection === 'leakmap' ||
+        subSection === 'report' ||
+        subSection === 'savings' ||
+        subSection === 'timemachine' ||
+        subSection === 'dna')
+    ) {
       setInvestigateSection(subSection);
     }
     if (tab === 'missions' && (subSection === 'missions' || subSection === 'academy')) {
@@ -218,6 +248,9 @@ export default function App() {
     note: string;
     date: string;
     isNeed?: boolean;
+    walletId?: string;
+    splitItems?: SplitTransactionItem[];
+    linkedExpenseId?: string;
   }) => {
     setState((prev) => (prev ? applyTransactionSaveToState(prev, data) : prev));
   };
@@ -239,6 +272,141 @@ export default function App() {
         : [...prev.budgets, stampedBudget];
       return { ...prev, budgets: nextBudgets };
     });
+  };
+
+  const handleDeleteBudget = (category: ExpenseCategory) => {
+    setState((prev) => (prev ? applyBudgetDelete(prev, category) : prev));
+  };
+
+  const handleUpdateCycleStartDay = (day: number) => {
+    setState((prev) =>
+      prev
+        ? {
+            ...prev,
+            profile: { ...prev.profile, paydayStartDay: Math.max(1, Math.min(28, day)) },
+          }
+        : prev
+    );
+  };
+
+  const handleUpsertWallet = (input: {
+    id?: string;
+    name: string;
+    type: WalletType;
+    initialBalanceIdr: number;
+    isDefault?: boolean;
+  }) => {
+    setState((prev) => (prev ? upsertWalletAccount(prev, input) : prev));
+  };
+
+  const handleDeleteWallet = (walletId: string) => {
+    setState((prev) => (prev ? deleteWalletSafely(prev, walletId).nextState : prev));
+  };
+
+  const handleTransferBetweenWallets = (input: {
+    fromWalletId: string;
+    toWalletId: string;
+    amount: number;
+    feeIdr?: number;
+    date: string;
+    note?: string;
+  }) => {
+    if (!state) return { success: false, error: 'State not loaded' };
+    const result = transferBetweenWallets(state, input);
+    if (result.success) {
+      setState(result.nextState);
+    }
+    return { success: result.success, error: result.error };
+  };
+
+  const handleUpsertRecurringRule = (
+    input: Omit<RecurringRule, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+  ) => {
+    setState((prev) => (prev ? upsertRecurringRule(prev, input) : prev));
+  };
+
+  const handleToggleRecurringRule = (ruleId: string) => {
+    setState((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        recurringRules: (prev.recurringRules ?? []).map((r) =>
+          r.id === ruleId ? { ...r, active: !r.active, updatedAt: new Date().toISOString() } : r
+        ),
+      };
+    });
+  };
+
+  const handleDeleteRecurringRule = (ruleId: string) => {
+    setState((prev) => (prev ? deleteRecurringRule(prev, ruleId) : prev));
+  };
+
+  const handlePostRecurringRule = (ruleId: string) => {
+    setState((prev) => (prev ? postDueRecurringRule(prev, ruleId) : prev));
+  };
+
+  const handleImportCsvRows = (
+    rows: ParsedCsvRow[],
+    options: { walletId: string; skipDuplicates: boolean }
+  ): number => {
+    if (!state) return 0;
+    const preview = commitImportedCsvRows(state, rows, options);
+    if (preview.importedCount === 0) return 0;
+    setState((prev) =>
+      prev ? commitImportedCsvRows(prev, rows, options).nextState : prev
+    );
+    return preview.importedCount;
+  };
+
+  const handleToggleSurvivalMode = () => {
+    setState((prev) => {
+      if (!prev) return prev;
+      const nextActive = !prev.survivalMode?.active;
+      return {
+        ...prev,
+        survivalMode: {
+          ...prev.survivalMode,
+          active: nextActive,
+          activatedAtIso: nextActive ? new Date().toISOString() : prev.survivalMode?.activatedAtIso,
+        },
+      };
+    });
+  };
+
+  const handleDismissAnomaly = (fingerprint: string) => {
+    setState((prev) => {
+      if (!prev) return prev;
+      const existing = prev.dismissedAlerts ?? [];
+      if (existing.some((d) => d.fingerprint === fingerprint)) return prev;
+      return {
+        ...prev,
+        dismissedAlerts: [
+          { fingerprint, dismissedAtIso: new Date().toISOString() },
+          ...existing,
+        ],
+      };
+    });
+  };
+
+  const handleAddImpulseItem = (input: {
+    title: string;
+    category: ExpenseCategory;
+    amount: number;
+    coolHours: 24 | 48 | 72;
+    walletId?: string;
+  }) => {
+    setState((prev) => (prev ? addImpulseVaultItem(prev, input) : prev));
+  };
+
+  const handleResolveImpulseItem = (
+    itemId: string,
+    decision: 'skipped' | 'bought',
+    saveToGoalId?: string
+  ) => {
+    if (decision === 'skipped') triggerCelebration();
+    setState((prev) =>
+      prev ? resolveImpulseVaultItem(prev, itemId, decision, { saveToGoalId }) : prev
+    );
   };
 
   const handleAddDebt = (debt: Omit<DebtRecord, 'id' | 'createdAt' | 'settled'>) => {
@@ -288,7 +456,8 @@ export default function App() {
           debtPaymentsCount: (prev.gamification.debtPaymentsCount ?? 0) + 1,
           rewardedDebtIds: shouldGrantSettlementBonus ? [...rewardedIds, id] : rewardedIds,
         },
-        getLocalCalendarDateISO()
+        getLocalCalendarDateISO(),
+        { allowFreeze: true }
       ).nextGamification;
 
       return {
@@ -408,7 +577,8 @@ export default function App() {
             b.id === 'badge-case-cracker' ? { ...b, unlocked: true } : b
           ),
         },
-        getLocalCalendarDateISO()
+        getLocalCalendarDateISO(),
+        { allowFreeze: true }
       ).nextGamification;
       return {
         ...prev,
@@ -450,7 +620,8 @@ export default function App() {
             b.id === 'badge-dream-starter' ? { ...b, unlocked: true } : b
           ),
         },
-        getLocalCalendarDateISO()
+        getLocalCalendarDateISO(),
+        { allowFreeze: true }
       ).nextGamification;
       return {
         ...prev,
@@ -460,26 +631,41 @@ export default function App() {
     });
   };
 
-  const handleDepositGoal = (goalId: string, amount: number) => {
+  const handleEditGoal = (input: {
+    id: string;
+    name: string;
+    targetAmount: number;
+    currentAmount: number;
+    icon: DreamIconType;
+    targetDate?: string;
+  }) => {
+    setState((prev) => (prev ? upsertGoalRecord(prev, input) : prev));
+  };
+
+  const handleDepositGoal = (
+    goalId: string,
+    amount: number,
+    options?: { walletId?: string; recordLedgerTransfer?: boolean }
+  ) => {
     if (!Number.isFinite(amount) || amount <= 0) return;
     setState((prev) => {
       if (!prev) return prev;
-      const targetExists = prev.goals.some((g) => g.id === goalId);
-      if (!targetExists) return prev;
-      let hitGoal = false;
-      const nowIso = new Date().toISOString();
-      const nextGoals = prev.goals.map((g) => {
-        if (g.id !== goalId) return g;
-        const nextCurrent = g.currentAmount + Math.round(amount);
-        if (nextCurrent >= g.targetAmount) hitGoal = true;
-        return { ...g, currentAmount: nextCurrent, isDemo: false, updatedAt: nowIso };
-      });
+      const targetBefore = prev.goals.find((g) => g.id === goalId);
+      if (!targetBefore) return prev;
+      const hitGoal = targetBefore.currentAmount + Math.round(amount) >= targetBefore.targetAmount;
       if (hitGoal) triggerCelebration();
+
+      const updated = applyGoalDepositWithOptionalWalletTx(prev, {
+        goalId,
+        amount,
+        walletId: options?.walletId,
+        recordLedgerTransfer: options?.recordLedgerTransfer,
+      });
+
       const nextGamification = updateStreakOnActivity(
         {
-          ...prev.gamification,
-          xp: prev.gamification.xp + (hitGoal ? 60 : 20),
-          missions: prev.gamification.missions.map((m) => {
+          ...updated.gamification,
+          missions: updated.gamification.missions.map((m) => {
             if (m.id === 'challenge-7d-savings') {
               const nextCount = Math.min(m.targetCount, m.progressCount + 1);
               return {
@@ -491,11 +677,12 @@ export default function App() {
             return m;
           }),
         },
-        getLocalCalendarDateISO()
+        getLocalCalendarDateISO(),
+        { allowFreeze: true }
       ).nextGamification;
+
       return {
-        ...prev,
-        goals: nextGoals,
+        ...updated,
         gamification: nextGamification,
       };
     });
@@ -555,7 +742,8 @@ export default function App() {
             b.id === 'badge-quiz-whiz' ? { ...b, unlocked: true } : b
           ),
         },
-        getLocalCalendarDateISO()
+        getLocalCalendarDateISO(),
+        { allowFreeze: true }
       ).nextGamification;
       return {
         ...prev,
@@ -578,7 +766,8 @@ export default function App() {
             b.id === 'badge-quiz-whiz' ? { ...b, unlocked: true } : b
           ),
         },
-        getLocalCalendarDateISO()
+        getLocalCalendarDateISO(),
+        { allowFreeze: true }
       ).nextGamification;
       return {
         ...prev,
@@ -601,7 +790,8 @@ export default function App() {
             b.id === 'badge-mini-ceo' && profit > 0 ? { ...b, unlocked: true } : b
           ),
         },
-        getLocalCalendarDateISO()
+        getLocalCalendarDateISO(),
+        { allowFreeze: true }
       ).nextGamification;
       return {
         ...prev,
@@ -657,14 +847,18 @@ export default function App() {
     );
   };
 
-  const renderMainApp = (activeState: AppState) => (
+  const renderMainApp = (activeState: AppState) => {
+    const wallets = getEffectiveWallets(activeState);
+    const recentExpenses = activeState.transactions.filter((tx) => tx.type === 'expense');
+
+    return (
       <div
         dir={i18n.isRtl ? 'rtl' : 'ltr'}
         className="min-h-screen bg-slate-50 dark:bg-[#0B1528] text-slate-900 dark:text-slate-100 transition-colors pb-24 md:pb-10"
       >
-        {/* Top Bar (3-zone contract on desktop, compact 48px on mobile) */}
+        {/* Top Bar */}
         <header className="sticky top-0 z-30 h-14 md:h-16 bg-white/90 dark:bg-[#0F1E3D]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-          <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-8">
+          <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4 sm:gap-8">
             <button
               type="button"
               onClick={() => handleNavigate('home')}
@@ -695,6 +889,7 @@ export default function App() {
             </nav>
 
             <div className="flex items-center gap-2 shrink-0">
+              <PWAInstallButton compact />
               <button
                 type="button"
                 data-testid="privacy-mask-toggle-btn"
@@ -766,6 +961,7 @@ export default function App() {
                 setTxModalOpen(true);
               }}
               onNavigate={handleNavigate}
+              onToggleSurvivalMode={handleToggleSurvivalMode}
               onClearDemoData={handleClearDemoData}
               onOpenQrisModal={() => setQrisModalOpen(true)}
               onSnoozeSupportPrompt={handleSnoozeSupportPrompt}
@@ -788,6 +984,16 @@ export default function App() {
               }}
               onDeleteTx={handleDeleteTx}
               onUpdateBudget={handleUpdateBudget}
+              onDeleteBudget={handleDeleteBudget}
+              onUpdateCycleStartDay={handleUpdateCycleStartDay}
+              onUpsertWallet={handleUpsertWallet}
+              onDeleteWallet={handleDeleteWallet}
+              onTransferBetweenWallets={handleTransferBetweenWallets}
+              onUpsertRecurringRule={handleUpsertRecurringRule}
+              onToggleRecurringRule={handleToggleRecurringRule}
+              onDeleteRecurringRule={handleDeleteRecurringRule}
+              onPostRecurringRule={handlePostRecurringRule}
+              onImportCsvRows={handleImportCsvRows}
               onAddDebt={handleAddDebt}
               onPayDebt={handlePayDebt}
               onToggleDebtSettled={handleToggleDebtSettled}
@@ -803,9 +1009,13 @@ export default function App() {
               cases={cases}
               initialSection={investigateSection}
               onSolveCase={handleSolveCase}
+              onDismissAnomaly={handleDismissAnomaly}
               onCreateGoal={handleCreateGoal}
+              onEditGoal={handleEditGoal}
               onDepositGoal={handleDepositGoal}
               onDeleteGoal={handleDeleteGoal}
+              onAddImpulseItem={handleAddImpulseItem}
+              onResolveImpulseItem={handleResolveImpulseItem}
             />
           )}
 
@@ -817,6 +1027,7 @@ export default function App() {
               onCompleteQuiz={handleCompleteQuiz}
               onSolveEscapeRoom={handleSolveEscapeRoom}
               onFinishMiniBusiness={handleFinishMiniBusiness}
+              onNavigate={handleNavigate}
             />
           )}
 
@@ -833,7 +1044,7 @@ export default function App() {
           )}
         </main>
 
-        {/* Mobile Bottom Navigation Bar (5 tabs, <= 64px height) */}
+        {/* Mobile Bottom Navigation Bar */}
         <nav
           aria-label={i18n.t.nav.bottomLabel}
           className="md:hidden fixed bottom-0 start-0 end-0 z-40 h-16 bg-white/95 dark:bg-[#0F1E3D]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 items-center"
@@ -863,11 +1074,17 @@ export default function App() {
           })}
         </nav>
 
+        <OfflineIndicator />
+
         {/* Add / Edit Transaction Modal */}
         <TransactionModal
           open={txModalOpen}
           initialType={txModalType}
           editingTransaction={editingTx}
+          wallets={wallets}
+          recentExpenses={recentExpenses}
+          survivalActive={Boolean(activeState.survivalMode?.active)}
+          onParkInCoolingVault={handleAddImpulseItem}
           onClose={() => {
             setTxModalOpen(false);
             setEditingTx(null);
@@ -881,7 +1098,8 @@ export default function App() {
           onClose={() => setQrisModalOpen(false)}
         />
       </div>
-  );
+    );
+  };
 
   return (
     <I18nProvider value={i18n}>

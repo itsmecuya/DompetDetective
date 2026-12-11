@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  FOUNDER_CONTACT_CHANNELS,
+  FOUNDER_DONATION_CHANNELS,
   FOUNDER_IDENTITY,
   FOUNDER_SOCIAL_CHANNELS,
+  FOUNDER_WEBSITE_CHANNEL,
   QRIS_CONFIG,
   SUPPORT_SNOOZE_DURATION_MS,
   applySupportPermanentDismiss,
@@ -18,18 +21,35 @@ import { createDemoSeedState } from '../data/seedData';
 
 test('Founder & QRIS official identity constants match specification exactly', () => {
   assert.equal(FOUNDER_IDENTITY.founderName, 'SURYA ALFARIZKY');
+  assert.equal(FOUNDER_IDENTITY.locationLabel, 'Bandar Lampung, Indonesia');
   assert.equal(FOUNDER_IDENTITY.brandHandle, 'ITSME.CUYA');
   assert.equal(FOUNDER_IDENTITY.role, 'Founder & Creator');
   assert.equal(FOUNDER_IDENTITY.productName, 'DOMPET DETECTIVE');
   assert.equal(FOUNDER_IDENTITY.tagline, 'Misi Kecil, Keuangan Lebih Pintar!');
   assert.equal(FOUNDER_IDENTITY.developmentYear, 2026);
+  assert.equal(FOUNDER_IDENTITY.appVersion, '2.0.0');
   assert.equal(FOUNDER_IDENTITY.copyrightNotice, '© 2026 SURYA ALFARIZKY');
   assert.deepEqual(
     FOUNDER_SOCIAL_CHANNELS.map((c) => [c.id, c.url]),
     [
-      ['instagram', 'https://instagram.com/itsme.cuya'],
+      ['github', 'https://github.com/itsmecuya'],
+      ['instagram', 'https://www.instagram.com/itsme.cuya'],
       ['tiktok', 'https://www.tiktok.com/@itsme.cuya'],
-      ['whatsapp', 'https://wa.me/628172300004'],
+      ['youtube', 'https://youtube.com/@ITSME-CUYA'],
+    ]
+  );
+  assert.equal(FOUNDER_WEBSITE_CHANNEL.url, 'https://itsmecuya.vercel.app/');
+  assert.deepEqual(
+    FOUNDER_DONATION_CHANNELS.map((c) => [c.id, c.url]),
+    [
+      ['saweria', 'https://saweria.co/halocuya'],
+      ['trakteer', 'https://trakteer.id/itsme.cuya'],
+    ]
+  );
+  assert.deepEqual(
+    FOUNDER_CONTACT_CHANNELS.map((c) => [c.id, c.url]),
+    [
+      ['whatsapp', 'https://api.whatsapp.com/send/?phone=628172300004&text&type=phone_number&app_absent=0'],
     ]
   );
   assert.equal(QRIS_CONFIG.recipientName, 'PapSky');

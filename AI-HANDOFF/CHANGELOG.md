@@ -53,3 +53,11 @@
   - Expanded `LocaleManagerTest.kt` (`Auto -> id -> en -> Auto` sequence, blank tag fallback, all-12-locale round-trip, RTL check) and `FinanceMathTest.kt` (ID vs US IDR grouping separators).
   - Added `LocalizationResourcesTest.kt` verifying all 12 `values*/strings.xml` + `locales_config.xml`, EN/ID key & placeholder parity, lint `MissingTranslation` coverage, and Kotlin `R.string`/`R.array` resolution.
 
+
+## [2026-12-11] Checkpoint 8 — DD-CONTINUATION-003 (Phase 3–6 Web/PWA Completion, 12-Language Parity & Docs)
+- Completed all Phase 3–6 engines (`walletEngine.ts`, `detectiveIntelligence.ts`, `academyCoach.ts`, `csvImporter.ts`, `updateChecker.ts`, `aiCoachService.ts`) and wired them into real local ledger data across `HomeDashboard`, `WalletView`, `InvestigateView`, `MissionsView`, `ProfileView`, `TransactionModal`, and `App.tsx`.
+- Built official Surya Alfarizky (Bandar Lampung, Indonesia) Developer Profile (`AboutView`, `AboutDompetView`, `SupportDevelopmentView`) with categorized Social/Website/Support/Contact/QRIS channels, in-app changelog, and live GitHub Releases checker, plus matching Kotlin static updates (`FounderDashboardContract.kt`, `SocialBrandIconsRow.kt`, `AboutDompetScreen.kt`, `UpdateChecker.kt`).
+- Configured full installable Offline PWA via `vite-plugin-pwa` (`vite.config.ts`, `public/icon.svg`, `public/pwa-192x192.png`, `public/pwa-512x512.png`, `public/pwa-maskable-512x512.png`, `public/apple-touch-icon.png`, `PWAInstallButton.tsx`, `OfflineIndicator.tsx`, `vercel.json`).
+- Completed full 12-language `ext` dictionary parity across `src/i18n/translations/*.ts` and `src/i18n.ts`.
+- Added `README.md`, `CHANGELOG.md`, `docs/USER_GUIDE.md`, `docs/ARCHITECTURE.md`, `docs/DEPLOYMENT_VERCEL.md`, and updated `DD_EXECUTION_CHECKPOINT.md`, `DD_TASK_QUEUE.md`, and `AI-HANDOFF/*`.
+- Verified **79/79 `node:test`**, `tsc --noEmit`, `npx eslint firestore.rules`, `compile_applet`, and `npm run build`; browser screenshots unavailable in container and Android Gradle verification marked pending local JDK/SDK environment.

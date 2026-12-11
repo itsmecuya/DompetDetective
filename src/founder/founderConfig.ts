@@ -1,32 +1,120 @@
 import { AppState } from '../types/dompet';
 
+export type FounderChannelCategory = 'social' | 'website' | 'support' | 'contact';
+
 export interface SocialChannel {
-  id: 'instagram' | 'tiktok' | 'whatsapp';
+  id:
+    | 'github'
+    | 'instagram'
+    | 'tiktok'
+    | 'youtube'
+    | 'website'
+    | 'saweria'
+    | 'trakteer'
+    | 'whatsapp';
+  category: FounderChannelCategory;
+  label: string;
+  handle: string;
   url: string;
 }
 
 export const FOUNDER_IDENTITY = {
   founderName: 'SURYA ALFARIZKY',
+  displayName: 'Surya Alfarizky',
+  locationLabel: 'Bandar Lampung, Indonesia',
   brandHandle: 'ITSME.CUYA',
+  githubHandle: '@itsmecuya',
+  githubUrl: 'https://github.com/itsmecuya',
+  githubRepoUrl: 'https://github.com/itsmecuya/DompetDetective',
+  repoOwner: 'itsmecuya',
+  repoName: 'DompetDetective',
   instagramHandle: '@itsme.cuya',
-  instagramUrl: 'https://instagram.com/itsme.cuya',
+  instagramUrl: 'https://www.instagram.com/itsme.cuya',
   tiktokHandle: '@itsme.cuya',
   tiktokUrl: 'https://www.tiktok.com/@itsme.cuya',
+  youtubeHandle: '@ITSME-CUYA',
+  youtubeUrl: 'https://youtube.com/@ITSME-CUYA',
+  websiteDisplay: 'itsmecuya.vercel.app',
+  websiteUrl: 'https://itsmecuya.vercel.app/',
+  saweriaUrl: 'https://saweria.co/halocuya',
+  trakteerUrl: 'https://trakteer.id/itsme.cuya',
   whatsappDisplay: '08172300004',
-  whatsappUrl: 'https://wa.me/628172300004',
+  whatsappUrl:
+    'https://api.whatsapp.com/send/?phone=628172300004&text&type=phone_number&app_absent=0',
   role: 'Founder & Creator',
   productName: 'DOMPET DETECTIVE',
   tagline: 'Misi Kecil, Keuangan Lebih Pintar!',
   developmentYear: 2026,
-  appVersion: '1.0.0',
+  appVersion: '2.0.0',
   copyrightNotice: '© 2026 SURYA ALFARIZKY',
 } as const;
 
 export const FOUNDER_SOCIAL_CHANNELS: readonly SocialChannel[] = [
-  { id: 'instagram', url: FOUNDER_IDENTITY.instagramUrl },
-  { id: 'tiktok', url: FOUNDER_IDENTITY.tiktokUrl },
-  { id: 'whatsapp', url: FOUNDER_IDENTITY.whatsappUrl },
+  {
+    id: 'github',
+    category: 'social',
+    label: 'GitHub',
+    handle: FOUNDER_IDENTITY.githubHandle,
+    url: FOUNDER_IDENTITY.githubUrl,
+  },
+  {
+    id: 'instagram',
+    category: 'social',
+    label: 'Instagram',
+    handle: FOUNDER_IDENTITY.instagramHandle,
+    url: FOUNDER_IDENTITY.instagramUrl,
+  },
+  {
+    id: 'tiktok',
+    category: 'social',
+    label: 'TikTok',
+    handle: FOUNDER_IDENTITY.tiktokHandle,
+    url: FOUNDER_IDENTITY.tiktokUrl,
+  },
+  {
+    id: 'youtube',
+    category: 'social',
+    label: 'YouTube',
+    handle: FOUNDER_IDENTITY.youtubeHandle,
+    url: FOUNDER_IDENTITY.youtubeUrl,
+  },
 ];
+
+export const FOUNDER_WEBSITE_CHANNEL: SocialChannel = {
+  id: 'website',
+  category: 'website',
+  label: 'Website',
+  handle: FOUNDER_IDENTITY.websiteDisplay,
+  url: FOUNDER_IDENTITY.websiteUrl,
+};
+
+export const FOUNDER_DONATION_CHANNELS: readonly SocialChannel[] = [
+  {
+    id: 'saweria',
+    category: 'support',
+    label: 'Saweria',
+    handle: 'saweria.co/halocuya',
+    url: FOUNDER_IDENTITY.saweriaUrl,
+  },
+  {
+    id: 'trakteer',
+    category: 'support',
+    label: 'Trakteer',
+    handle: 'trakteer.id/itsme.cuya',
+    url: FOUNDER_IDENTITY.trakteerUrl,
+  },
+];
+
+export const FOUNDER_CONTACT_CHANNELS: readonly SocialChannel[] = [
+  {
+    id: 'whatsapp',
+    category: 'contact',
+    label: 'WhatsApp',
+    handle: FOUNDER_IDENTITY.whatsappDisplay,
+    url: FOUNDER_IDENTITY.whatsappUrl,
+  },
+];
+
 
 export const QRIS_CONFIG = {
   recipientName: 'PapSky',

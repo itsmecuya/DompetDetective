@@ -193,6 +193,11 @@ fun AboutDompetScreen(
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.ExtraBold
                                 )
+                                Text(
+                                    text = FounderIdentity.LOCATION,
+                                    color = Color(0xFF6EE7B7),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
                             }
                         }
 

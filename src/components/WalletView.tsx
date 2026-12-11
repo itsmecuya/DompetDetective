@@ -4,8 +4,12 @@ import {
   CategoryBudget,
   DebtRecord,
   ExpenseCategory,
+  RecurringRule,
   Transaction,
+  TransactionCategory,
   TransactionType,
+  WalletAccount,
+  WalletType,
 } from '../types/dompet';
 import {
   EXPENSE_CATEGORIES,
@@ -13,19 +17,36 @@ import {
   parseIDRInput,
   validateAmount,
 } from '../utils/currency';
-import { calculateBalance, getTodayISO, summarizePeriod } from '../utils/financeMath';
+import { getTodayISO, summarizePeriod } from '../utils/financeMath';
+import {
+  calculateGlobalBalance,
+  calculateWalletBalance,
+  evaluateBudgetAlerts,
+  getDueRecurringRules,
+  getEffectiveWallets,
+  getPaydayCycleWindow,
+} from '../utils/walletEngine';
+import { ParsedCsvRow } from '../utils/csvImporter';
 import { useI18n } from '../i18n';
 import {
   ArrowDownLeft,
+  ArrowLeftRight,
   ArrowUpRight,
   Check,
   Coins,
+  FileSpreadsheet,
+  Pause,
   Pencil,
+  Play,
   Plus,
+  Repeat,
   Search,
   Trash2,
+  Wallet,
+  X,
 } from 'lucide-react';
 import { DebtInterestCalculator } from './DebtInterestCalculator';
+import { CsvImportModal } from './CsvImportModal';
 
 interface WalletViewProps {
   state: AppState;
@@ -33,6 +54,34 @@ interface WalletViewProps {
   onEditTx: (tx: Transaction) => void;
   onDeleteTx: (id: string) => void;
   onUpdateBudget: (budget: CategoryBudget) => void;
+  onDeleteBudget: (category: ExpenseCategory) => void;
+  onUpdateCycleStartDay: (day: number) => void;
+  onUpsertWallet: (input: {
+    id?: string;
+    name: string;
+    type: WalletType;
+    initialBalanceIdr: number;
+    isDefault?: boolean;
+  }) => void;
+  onDeleteWallet: (walletId: string) => void;
+  onTransferBetweenWallets: (input: {
+    fromWalletId: string;
+    toWalletId: string;
+    amount: number;
+    feeIdr?: number;
+    date: string;
+    note?: string;
+  }) => { success: boolean; error?: string };
+  onUpsertRecurringRule: (
+    input: Omit<RecurringRule, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+  ) => void;
+  onToggleRecurringRule: (ruleId: string) => void;
+  onDeleteRecurringRule: (ruleId: string) => void;
+  onPostRecurringRule: (ruleId: string) => void;
+  onImportCsvRows: (
+    rows: ParsedCsvRow[],
+    options: { walletId: string; skipDuplicates: boolean }
+  ) => number;
   onAddDebt: (debt: Omit<DebtRecord, 'id' | 'createdAt' | 'settled'>) => void;
   onPayDebt: (id: string, paymentAmount: number) => void;
   onToggleDebtSettled: (id: string) => void;
@@ -50,6 +99,16 @@ export function WalletView({
   onEditTx,
   onDeleteTx,
   onUpdateBudget,
+  onDeleteBudget,
+  onUpdateCycleStartDay,
+  onUpsertWallet,
+  onDeleteWallet,
+  onTransferBetweenWallets,
+  onUpsertRecurringRule,
+  onToggleRecurringRule,
+  onDeleteRecurringRule,
+  onPostRecurringRule,
+  onImportCsvRows,
   onAddDebt,
   onPayDebt,
   onToggleDebtSettled,
@@ -62,13 +121,42 @@ export function WalletView({
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<'all' | TransactionType>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [walletFilter, setWalletFilter] = useState<string>('all');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [walletTab, setWalletTab] = useState<'transactions' | 'budgets' | 'debts'>('transactions');
 
-  // Pro budget quick editor state
+  // Wallet modals state
+  const [walletModalOpen, setWalletModalOpen] = useState(false);
+  const [editingWallet, setEditingWallet] = useState<WalletAccount | null>(null);
+  const [walletNameInput, setWalletNameInput] = useState('');
+  const [walletTypeInput, setWalletTypeInput] = useState<WalletType>('bank');
+  const [walletInitRaw, setWalletInitRaw] = useState('0');
+  const [walletDefaultInput, setWalletDefaultInput] = useState(false);
+  const [walletNotice, setWalletNotice] = useState<string | null>(null);
+
+  const [transferModalOpen, setTransferModalOpen] = useState(false);
+  const [fromWalletId, setFromWalletId] = useState('');
+  const [toWalletId, setToWalletId] = useState('');
+  const [transferAmountRaw, setTransferAmountRaw] = useState('');
+  const [transferFeeRaw, setTransferFeeRaw] = useState('0');
+  const [transferNote, setTransferNote] = useState('');
+  const [transferError, setTransferError] = useState<string | null>(null);
+
+  const [csvModalOpen, setCsvModalOpen] = useState(false);
+
+  // Budget quick editor state
   const [budgetCat, setBudgetCat] = useState<ExpenseCategory>('Snacks & Drinks');
   const [budgetInput, setBudgetInput] = useState('120000');
   const [budgetError, setBudgetError] = useState<string | null>(null);
+
+  // Recurring rules form state
+  const [ruleTitle, setRuleTitle] = useState('');
+  const [ruleType, setRuleType] = useState<TransactionType>('expense');
+  const [ruleCategory, setRuleCategory] = useState<TransactionCategory>('Bills & Data');
+  const [ruleAmountRaw, setRuleAmountRaw] = useState('');
+  const [ruleCadence, setRuleCadence] = useState<'weekly' | 'monthly'>('monthly');
+  const [ruleNextDue, setRuleNextDue] = useState(getTodayISO());
+  const [ruleWalletId, setRuleWalletId] = useState('');
 
   // Debt / Receivable form state
   const [debtKind, setDebtKind] = useState<'debt' | 'receivable'>('debt');
@@ -83,18 +171,35 @@ export function WalletView({
   const [payError, setPayError] = useState<string | null>(null);
 
   const today = getTodayISO();
-  const balance = calculateBalance(state.transactions);
+  const wallets = getEffectiveWallets(state);
+  const transfers = state.transfers ?? [];
+  const balance = calculateGlobalBalance(state);
   const summary = summarizePeriod(state.transactions, period, today);
+  const paydayStartDay = state.profile.paydayStartDay ?? 1;
+  const cycleWindow = getPaydayCycleWindow(today, paydayStartDay);
+  const budgetStatuses = evaluateBudgetAlerts(
+    state.budgets,
+    state.transactions,
+    paydayStartDay,
+    today
+  );
+  const dueRules = getDueRecurringRules(state.recurringRules ?? [], today);
 
   const allCategories = useMemo(() => [...INCOME_CATEGORIES, ...EXPENSE_CATEGORIES], []);
+  const walletNameMap = useMemo(
+    () => new Map(wallets.map((w) => [w.id, w.name])),
+    [wallets]
+  );
 
   const filteredTransactions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    const defaultId = wallets.find((w) => w.isDefault)?.id ?? wallets[0]?.id;
     return [...state.transactions]
       .sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt))
       .filter((tx) => {
         if (typeFilter !== 'all' && tx.type !== typeFilter) return false;
         if (categoryFilter !== 'all' && tx.category !== categoryFilter) return false;
+        if (walletFilter !== 'all' && (tx.walletId ?? defaultId) !== walletFilter) return false;
         if (q) {
           const translatedCat = categoryLabel(tx.category);
           const hay = `${tx.note} ${tx.category} ${translatedCat} ${tx.date}`.toLowerCase();
@@ -102,18 +207,68 @@ export function WalletView({
         }
         return true;
       });
-  }, [state.transactions, searchQuery, typeFilter, categoryFilter, categoryLabel]);
+  }, [state.transactions, searchQuery, typeFilter, categoryFilter, walletFilter, wallets, categoryLabel]);
 
-  const monthExpensesByCat = useMemo(() => {
-    const prefix = today.slice(0, 7);
-    const map = new Map<string, number>();
-    for (const tx of state.transactions) {
-      if (tx.type === 'expense' && tx.date.startsWith(prefix)) {
-        map.set(tx.category, (map.get(tx.category) ?? 0) + tx.amount);
-      }
+  const openNewWalletModal = () => {
+    setEditingWallet(null);
+    setWalletNameInput('');
+    setWalletTypeInput('ewallet');
+    setWalletInitRaw('0');
+    setWalletDefaultInput(false);
+    setWalletModalOpen(true);
+  };
+
+  const openEditWalletModal = (w: WalletAccount) => {
+    setEditingWallet(w);
+    setWalletNameInput(w.name);
+    setWalletTypeInput(w.type);
+    setWalletInitRaw(String(w.initialBalanceIdr));
+    setWalletDefaultInput(w.isDefault);
+    setWalletModalOpen(true);
+  };
+
+  const handleSaveWallet = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!walletNameInput.trim()) return;
+    const parsedInit = parseIDRInput(walletInitRaw) ?? 0;
+    onUpsertWallet({
+      id: editingWallet?.id,
+      name: walletNameInput.trim(),
+      type: walletTypeInput,
+      initialBalanceIdr: Math.max(0, parsedInit),
+      isDefault: walletDefaultInput,
+    });
+    setWalletModalOpen(false);
+  };
+
+  const openTransferModal = () => {
+    setFromWalletId(wallets[0]?.id ?? '');
+    setToWalletId(wallets[1]?.id ?? wallets[0]?.id ?? '');
+    setTransferAmountRaw('');
+    setTransferFeeRaw('0');
+    setTransferNote('');
+    setTransferError(null);
+    setTransferModalOpen(true);
+  };
+
+  const handleExecuteTransfer = (e: React.FormEvent) => {
+    e.preventDefault();
+    const amt = parseIDRInput(transferAmountRaw) ?? 0;
+    const fee = parseIDRInput(transferFeeRaw) ?? 0;
+    const res = onTransferBetweenWallets({
+      fromWalletId,
+      toWalletId,
+      amount: amt,
+      feeIdr: fee,
+      date: today,
+      note: transferNote.trim(),
+    });
+    if (!res.success) {
+      setTransferError(res.error ?? t.validation.invalidAmount);
+      return;
     }
-    return map;
-  }, [state.transactions, today]);
+    setTransferModalOpen(false);
+  };
 
   const handleSaveBudget = (e: React.FormEvent) => {
     e.preventDefault();
@@ -125,6 +280,26 @@ export function WalletView({
     }
     setBudgetError(null);
     onUpdateBudget({ category: budgetCat, limitAmount: parsed });
+  };
+
+  const handleSaveRecurring = (e: React.FormEvent) => {
+    e.preventDefault();
+    const amt = parseIDRInput(ruleAmountRaw);
+    const check = validateAmount(amt, 1_000_000_000, t, lang);
+    if (!ruleTitle.trim() || !check.valid || amt === null) return;
+    onUpsertRecurringRule({
+      title: ruleTitle.trim(),
+      type: ruleType,
+      amount: amt,
+      category: ruleCategory,
+      walletId: ruleWalletId || wallets[0]?.id,
+      cadence: ruleCadence,
+      nextDueDate: ruleNextDue || today,
+      isNeed: ruleType === 'expense' ? true : undefined,
+      active: true,
+    });
+    setRuleTitle('');
+    setRuleAmountRaw('');
   };
 
   const handleSaveDebt = (e: React.FormEvent) => {
@@ -178,8 +353,8 @@ export function WalletView({
 
   return (
     <div className="space-y-6">
-      {/* Header & Summary */}
-      <section className="rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 shadow-xs">
+      {/* Header & Global Balance */}
+      <section className="rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
@@ -196,8 +371,16 @@ export function WalletView({
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
+              onClick={() => setCsvModalOpen(true)}
+              className="min-h-[42px] px-3.5 py-2 rounded-2xl border border-slate-300 dark:border-slate-700 text-xs font-bold inline-flex items-center gap-1.5"
+            >
+              <FileSpreadsheet className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+              <span>{t.ext.importCsvBtn}</span>
+            </button>
+            <button
+              type="button"
               onClick={() => onOpenAddTx('income')}
-              className="min-h-[44px] px-4 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold inline-flex items-center gap-1.5"
+              className="min-h-[42px] px-4 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold inline-flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
               {t.wallet.addIncome}
@@ -205,7 +388,7 @@ export function WalletView({
             <button
               type="button"
               onClick={() => onOpenAddTx('expense')}
-              className="min-h-[44px] px-4 py-2 rounded-2xl bg-[#0F1E3D] dark:bg-amber-400 text-white dark:text-[#0F1E3D] text-sm font-bold inline-flex items-center gap-1.5"
+              className="min-h-[42px] px-4 py-2 rounded-2xl bg-[#0F1E3D] dark:bg-amber-400 text-white dark:text-[#0F1E3D] text-sm font-bold inline-flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
               {t.wallet.addExpense}
@@ -213,8 +396,106 @@ export function WalletView({
           </div>
         </div>
 
+        {/* Multi-Wallet Accounts Strip */}
+        <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 inline-flex items-center gap-1.5">
+              <Wallet className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t.ext.walletsTitle}</span>
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {wallets.length >= 2 && (
+                <button
+                  type="button"
+                  onClick={openTransferModal}
+                  className="min-h-[34px] px-3 py-1 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold inline-flex items-center gap-1"
+                >
+                  <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t.ext.transferBtn}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={openNewWalletModal}
+                className="min-h-[34px] px-3 py-1 rounded-xl bg-slate-100 dark:bg-[#0B1528] text-xs font-bold text-[#0F1E3D] dark:text-white inline-flex items-center gap-1"
+              >
+                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{t.ext.addWalletBtn}</span>
+              </button>
+            </div>
+          </div>
+
+          {walletNotice && (
+            <p className="text-xs font-semibold text-amber-700 dark:text-amber-300">{walletNotice}</p>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            {wallets.map((w) => {
+              const bal = calculateWalletBalance(w.id, wallets, state.transactions, transfers);
+              const selected = walletFilter === w.id;
+              return (
+                <div
+                  key={w.id}
+                  className={`rounded-2xl p-3 border transition-colors ${
+                    selected
+                      ? 'bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-400'
+                      : 'bg-slate-50 dark:bg-[#0B1528] border-slate-200 dark:border-slate-800'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setWalletFilter((prev) => (prev === w.id ? 'all' : w.id))}
+                      className="text-start min-w-0 flex-1"
+                    >
+                      <p className="text-xs font-bold text-[#0F1E3D] dark:text-white truncate">
+                        {w.name}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {t.ext.walletTypes[w.type]}
+                        {w.isDefault ? ` · ${t.ext.setDefaultWallet}` : ''}
+                      </p>
+                      <p className="mt-1 font-money text-sm font-extrabold text-[#0F1E3D] dark:text-emerald-300">
+                        {formatMoney(bal)}
+                      </p>
+                    </button>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => openEditWalletModal(w)}
+                        aria-label={`${t.common.edit} ${w.name}`}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-[#0F1E3D] dark:hover:text-white"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      {!w.isDefault && wallets.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const hasLinkedTx = state.transactions.some((tx) => tx.walletId === w.id);
+                            if (hasLinkedTx) {
+                              setWalletNotice(t.ext.deleteWalletProtected);
+                              setTimeout(() => setWalletNotice(null), 3000);
+                              return;
+                            }
+                            onDeleteWallet(w.id);
+                          }}
+                          aria-label={`${t.common.delete} ${w.name}`}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Period Tabs */}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
           <div
             className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#0B1528]"
             role="tablist"
@@ -370,6 +651,7 @@ export function WalletView({
             <ul className="divide-y divide-slate-100 dark:divide-slate-800" data-testid="transaction-list">
               {filteredTransactions.map((tx) => {
                 const catDisplay = categoryLabel(tx.category);
+                const wName = tx.walletId ? walletNameMap.get(tx.walletId) : undefined;
                 return (
                   <li
                     key={tx.id}
@@ -395,6 +677,11 @@ export function WalletView({
                         </p>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                           {catDisplay} · {formatDate(tx.date)}
+                          {wName ? ` · ${wName}` : ''}
+                          {tx.splitItems && tx.splitItems.length > 0
+                            ? ` · ${tx.splitItems.length}x`
+                            : ''}
+                          {tx.linkedExpenseId ? ` · ${t.ext.refundLinkLabel}` : ''}
                           {tx.type === 'expense' && tx.isNeed !== undefined
                             ? tx.isNeed
                               ? ` · ${t.common.needTag}`
@@ -466,98 +753,306 @@ export function WalletView({
       )}
 
       {walletTab === 'budgets' && (
-        <section className="rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-5">
-          <div>
-            <h3 className="text-base font-bold text-[#0F1E3D] dark:text-white">
-              {t.wallet.budgetsTitle}
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              {t.wallet.budgetsDesc}
-            </p>
-          </div>
+        <div className="space-y-5">
+          <section className="rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 className="text-base font-bold text-[#0F1E3D] dark:text-white">
+                  {t.wallet.budgetsTitle}
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  {t.wallet.budgetsDesc} ({cycleWindow.startISO} – {cycleWindow.endISO})
+                </p>
+              </div>
+              <div className="flex items-center gap-2 text-xs">
+                <label htmlFor="budget-cycle-day" className="font-semibold text-slate-600 dark:text-slate-300">
+                  {t.ext.cycleStartDayLabel}
+                </label>
+                <input
+                  id="budget-cycle-day"
+                  type="number"
+                  min={1}
+                  max={28}
+                  value={paydayStartDay}
+                  onChange={(e) =>
+                    onUpdateCycleStartDay(Math.max(1, Math.min(28, Number(e.target.value) || 1)))
+                  }
+                  className="w-16 min-h-[38px] px-2.5 py-1 rounded-xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 font-money font-bold text-center"
+                />
+              </div>
+            </div>
 
-          <form onSubmit={handleSaveBudget} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-            <div className="sm:col-span-5">
-              <label htmlFor="budget-cat" className="block text-xs font-semibold mb-1">
-                {t.wallet.categoryLabel}
-              </label>
-              <select
-                id="budget-cat"
-                value={budgetCat}
-                onChange={(e) => setBudgetCat(e.target.value as ExpenseCategory)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-sm"
-              >
-                {EXPENSE_CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {categoryLabel(c)}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="sm:col-span-4">
-              <label htmlFor="budget-limit" className="block text-xs font-semibold mb-1">
-                {t.wallet.monthlyLimitLabel}
-              </label>
-              <input
-                id="budget-limit"
-                type="text"
-                inputMode="numeric"
-                value={budgetInput}
-                onChange={(e) => setBudgetInput(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-sm font-money"
-              />
-            </div>
-            <div className="sm:col-span-3">
-              <button
-                type="submit"
-                className="w-full min-h-[44px] px-4 py-2 rounded-2xl bg-[#0F1E3D] dark:bg-emerald-600 text-white text-sm font-bold"
-              >
-                {t.wallet.setBudgetBtn}
-              </button>
-            </div>
-          </form>
-          {budgetError && <p className="text-xs font-semibold text-rose-600">{budgetError}</p>}
-
-          <div className="space-y-3 pt-2">
-            {state.budgets.map((b) => {
-              const spent = monthExpensesByCat.get(b.category) ?? 0;
-              const pct = Math.min(100, Math.round((spent / Math.max(1, b.limitAmount)) * 100));
-              const over = spent > b.limitAmount;
-              return (
-                <div
-                  key={b.category}
-                  className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-200 dark:border-slate-800"
+            <form onSubmit={handleSaveBudget} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+              <div className="sm:col-span-5">
+                <label htmlFor="budget-cat" className="block text-xs font-semibold mb-1">
+                  {t.wallet.categoryLabel}
+                </label>
+                <select
+                  id="budget-cat"
+                  value={budgetCat}
+                  onChange={(e) => setBudgetCat(e.target.value as ExpenseCategory)}
+                  className="w-full min-h-[44px] px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-sm"
                 >
-                  <div className="flex items-center justify-between gap-2 text-sm">
-                    <span className="font-bold text-[#0F1E3D] dark:text-white">
-                      {categoryLabel(b.category)}
-                    </span>
-                    <span
-                      className={`font-money font-bold ${
-                        over ? 'text-rose-600 dark:text-rose-400' : 'text-slate-700 dark:text-slate-200'
-                      }`}
+                  {EXPENSE_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {categoryLabel(c)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="sm:col-span-4">
+                <label htmlFor="budget-limit" className="block text-xs font-semibold mb-1">
+                  {t.wallet.monthlyLimitLabel}
+                </label>
+                <input
+                  id="budget-limit"
+                  type="text"
+                  inputMode="numeric"
+                  value={budgetInput}
+                  onChange={(e) => setBudgetInput(e.target.value)}
+                  className="w-full min-h-[44px] px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-sm font-money"
+                />
+              </div>
+              <div className="sm:col-span-3">
+                <button
+                  type="submit"
+                  className="w-full min-h-[44px] px-4 py-2 rounded-2xl bg-[#0F1E3D] dark:bg-emerald-600 text-white text-sm font-bold"
+                >
+                  {t.wallet.setBudgetBtn}
+                </button>
+              </div>
+            </form>
+            {budgetError && <p className="text-xs font-semibold text-rose-600">{budgetError}</p>}
+
+            <div className="space-y-3 pt-2">
+              {budgetStatuses.map((b) => {
+                const pct = Math.min(100, b.ratioPercent);
+                const over = b.severity === 'over_100';
+                const warn80 = b.severity === 'warning_80';
+                return (
+                  <div
+                    key={b.category}
+                    className={`p-3.5 rounded-2xl border ${
+                      over
+                        ? 'bg-rose-50/70 dark:bg-rose-950/25 border-rose-300 dark:border-rose-800'
+                        : warn80
+                        ? 'bg-amber-50/70 dark:bg-amber-950/25 border-amber-300 dark:border-amber-800'
+                        : 'bg-slate-50 dark:bg-[#0B1528] border-slate-200 dark:border-slate-800'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 text-sm">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="font-bold text-[#0F1E3D] dark:text-white truncate">
+                          {categoryLabel(b.category)}
+                        </span>
+                        {over && (
+                          <span className="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[10px] font-bold">
+                            {t.ext.budgetOver100}
+                          </span>
+                        )}
+                        {warn80 && (
+                          <span className="px-2 py-0.5 rounded-lg bg-amber-400 text-[#0F1E3D] text-[10px] font-bold">
+                            {t.ext.budgetWarning80}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span
+                          className={`font-money font-bold ${
+                            over
+                              ? 'text-rose-600 dark:text-rose-400'
+                              : warn80
+                              ? 'text-amber-700 dark:text-amber-300'
+                              : 'text-slate-700 dark:text-slate-200'
+                          }`}
+                        >
+                          {formatMoney(b.spent)} / {formatMoney(b.limitAmount)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteBudget(b.category)}
+                          aria-label={`${t.common.delete} ${categoryLabel(b.category)}`}
+                          className="p-1 text-slate-400 hover:text-rose-600"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                    <div className="mt-2 h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${
+                          over ? 'bg-rose-500' : warn80 ? 'bg-amber-400' : 'bg-emerald-500'
+                        }`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                      {over
+                        ? tr(t.wallet.overLimitBy, { amount: formatMoney(b.spent - b.limitAmount) })
+                        : tr(t.wallet.remainingThisMonth, {
+                            amount: formatMoney(b.limitAmount - b.spent),
+                          })}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Recurring Bills & Allowance Rules */}
+          <section className="rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+            <div>
+              <h3 className="text-base font-bold text-[#0F1E3D] dark:text-white inline-flex items-center gap-2">
+                <Repeat className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                <span>{t.ext.recurringTitle}</span>
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t.ext.recurringSub}</p>
+            </div>
+
+            <form onSubmit={handleSaveRecurring} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+              <div className="sm:col-span-3">
+                <label htmlFor="rec-title" className="block text-xs font-semibold mb-1">
+                  {t.ext.ruleTitle}
+                </label>
+                <input
+                  id="rec-title"
+                  type="text"
+                  value={ruleTitle}
+                  onChange={(e) => setRuleTitle(e.target.value)}
+                  placeholder="Internet"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-xs"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="rec-type" className="block text-xs font-semibold mb-1">
+                  {t.wallet.recordTypeLabel}
+                </label>
+                <select
+                  id="rec-type"
+                  value={ruleType}
+                  onChange={(e) => {
+                    const nt = e.target.value as TransactionType;
+                    setRuleType(nt);
+                    setRuleCategory(nt === 'income' ? INCOME_CATEGORIES[0] : EXPENSE_CATEGORIES[6]);
+                  }}
+                  className="w-full min-h-[42px] px-2.5 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-xs"
+                >
+                  <option value="expense">{t.txModal.expenseTab}</option>
+                  <option value="income">{t.txModal.incomeTab}</option>
+                </select>
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="rec-amt" className="block text-xs font-semibold mb-1">
+                  {t.txModal.amountLabel}
+                </label>
+                <input
+                  id="rec-amt"
+                  type="text"
+                  inputMode="numeric"
+                  value={ruleAmountRaw}
+                  onChange={(e) => setRuleAmountRaw(e.target.value)}
+                  placeholder="100000"
+                  className="w-full min-h-[42px] px-2.5 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-xs font-money"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="rec-cadence" className="block text-xs font-semibold mb-1">
+                  Cadence
+                </label>
+                <select
+                  id="rec-cadence"
+                  value={ruleCadence}
+                  onChange={(e) => setRuleCadence(e.target.value as 'weekly' | 'monthly')}
+                  className="w-full min-h-[42px] px-2.5 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-xs"
+                >
+                  <option value="monthly">{t.ext.cadenceMonthly}</option>
+                  <option value="weekly">{t.ext.cadenceWeekly}</option>
+                </select>
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="rec-due" className="block text-xs font-semibold mb-1">
+                  {t.ext.nextDueDate}
+                </label>
+                <input
+                  id="rec-due"
+                  type="date"
+                  value={ruleNextDue}
+                  onChange={(e) => setRuleNextDue(e.target.value)}
+                  className="w-full min-h-[42px] px-2.5 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-xs"
+                />
+              </div>
+              <div className="sm:col-span-1">
+                <button
+                  type="submit"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-2xl bg-[#0F1E3D] dark:bg-emerald-600 text-white text-xs font-bold"
+                >
+                  {t.ext.addRuleBtn}
+                </button>
+              </div>
+            </form>
+
+            {(state.recurringRules ?? []).length > 0 && (
+              <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+                {(state.recurringRules ?? []).map((rule) => {
+                  const isDue = dueRules.some((d) => d.id === rule.id);
+                  return (
+                    <li
+                      key={rule.id}
+                      className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
                     >
-                      {formatMoney(spent)} / {formatMoney(b.limitAmount)}
-                    </span>
-                  </div>
-                  <div className="mt-2 h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${over ? 'bg-rose-500' : 'bg-emerald-500'}`}
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                    {over
-                      ? tr(t.wallet.overLimitBy, { amount: formatMoney(spent - b.limitAmount) })
-                      : tr(t.wallet.remainingThisMonth, {
-                          amount: formatMoney(b.limitAmount - spent),
-                        })}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-sm text-[#0F1E3D] dark:text-white">
+                            {rule.title}
+                          </span>
+                          {isDue && (
+                            <span className="px-2 py-0.5 rounded-lg bg-amber-400 text-[#0F1E3D] text-[10px] font-extrabold">
+                              {t.ext.dueBadge}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-slate-500 dark:text-slate-400 mt-0.5">
+                          {categoryLabel(rule.category)} · {rule.cadence === 'weekly' ? t.ext.cadenceWeekly : t.ext.cadenceMonthly} · {t.ext.nextDueDate}: {formatDate(rule.nextDueDate)}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-money font-bold text-sm">
+                          {rule.type === 'income' ? '+' : '-'}
+                          {formatMoney(rule.amount)}
+                        </span>
+                        {isDue && rule.active && (
+                          <button
+                            type="button"
+                            onClick={() => onPostRecurringRule(rule.id)}
+                            className="min-h-[34px] px-3 py-1 rounded-xl bg-emerald-600 text-white font-bold"
+                          >
+                            {t.ext.postDueBtn}
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => onToggleRecurringRule(rule.id)}
+                          className="min-h-[34px] px-2.5 py-1 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold inline-flex items-center gap-1"
+                        >
+                          {rule.active ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+                          <span>{rule.active ? t.ext.pauseBtn : t.ext.resumeBtn}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteRecurringRule(rule.id)}
+                          aria-label={`${t.common.delete} ${rule.title}`}
+                          className="p-1.5 text-slate-400 hover:text-rose-600"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        </div>
       )}
 
       {walletTab === 'debts' && (
@@ -811,6 +1306,221 @@ export function WalletView({
           />
         </div>
       )}
+
+      {/* Wallet Upsert Modal */}
+      {walletModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <form
+            onSubmit={handleSaveWallet}
+            className="w-full max-w-md rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-700 p-5 shadow-xl space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-extrabold text-[#0F1E3D] dark:text-white">
+                {editingWallet ? t.common.edit : t.ext.addWalletBtn}
+              </h3>
+              <button type="button" onClick={() => setWalletModalOpen(false)} aria-label={t.common.close}>
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div>
+              <label htmlFor="w-name" className="block text-xs font-semibold mb-1">
+                {t.ext.walletNameLabel}
+              </label>
+              <input
+                id="w-name"
+                type="text"
+                value={walletNameInput}
+                onChange={(e) => setWalletNameInput(e.target.value)}
+                required
+                className="w-full min-h-[42px] px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-sm"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="w-type" className="block text-xs font-semibold mb-1">
+                  {t.ext.walletTypeLabel}
+                </label>
+                <select
+                  id="w-type"
+                  value={walletTypeInput}
+                  onChange={(e) => setWalletTypeInput(e.target.value as WalletType)}
+                  className="w-full min-h-[42px] px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-sm"
+                >
+                  <option value="cash">{t.ext.walletTypes.cash}</option>
+                  <option value="bank">{t.ext.walletTypes.bank}</option>
+                  <option value="ewallet">{t.ext.walletTypes.ewallet}</option>
+                  <option value="savings">{t.ext.walletTypes.savings}</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="w-init" className="block text-xs font-semibold mb-1">
+                  {t.ext.initialBalanceLabel}
+                </label>
+                <input
+                  id="w-init"
+                  type="text"
+                  inputMode="numeric"
+                  value={walletInitRaw}
+                  onChange={(e) => setWalletInitRaw(e.target.value)}
+                  className="w-full min-h-[42px] px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-sm font-money"
+                />
+              </div>
+            </div>
+            <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+              <input
+                type="checkbox"
+                checked={walletDefaultInput}
+                onChange={(e) => setWalletDefaultInput(e.target.checked)}
+                className="w-4 h-4 accent-emerald-600 rounded"
+              />
+              <span>{t.ext.setDefaultWallet}</span>
+            </label>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setWalletModalOpen(false)}
+                className="min-h-[40px] px-4 py-2 rounded-2xl border border-slate-300 dark:border-slate-700 text-xs font-semibold"
+              >
+                {t.common.cancel}
+              </button>
+              <button
+                type="submit"
+                className="min-h-[40px] px-4 py-2 rounded-2xl bg-[#0F1E3D] dark:bg-emerald-600 text-white text-xs font-bold"
+              >
+                {t.txModal.saveChanges}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Inter-Wallet Transfer Modal */}
+      {transferModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <form
+            onSubmit={handleExecuteTransfer}
+            className="w-full max-w-md rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-700 p-5 shadow-xl space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-extrabold text-[#0F1E3D] dark:text-white">
+                {t.ext.transferBtn}
+              </h3>
+              <button type="button" onClick={() => setTransferModalOpen(false)} aria-label={t.common.close}>
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="tr-from" className="block text-xs font-semibold mb-1">
+                  {t.ext.fromWallet}
+                </label>
+                <select
+                  id="tr-from"
+                  value={fromWalletId}
+                  onChange={(e) => setFromWalletId(e.target.value)}
+                  className="w-full min-h-[42px] px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-xs"
+                >
+                  {wallets.map((w) => (
+                    <option key={w.id} value={w.id}>
+                      {w.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="tr-to" className="block text-xs font-semibold mb-1">
+                  {t.ext.toWallet}
+                </label>
+                <select
+                  id="tr-to"
+                  value={toWalletId}
+                  onChange={(e) => setToWalletId(e.target.value)}
+                  className="w-full min-h-[42px] px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-xs"
+                >
+                  {wallets.map((w) => (
+                    <option key={w.id} value={w.id}>
+                      {w.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="tr-amt" className="block text-xs font-semibold mb-1">
+                  {t.ext.transferAmount}
+                </label>
+                <input
+                  id="tr-amt"
+                  type="text"
+                  inputMode="numeric"
+                  value={transferAmountRaw}
+                  onChange={(e) => setTransferAmountRaw(e.target.value)}
+                  placeholder="50000"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-sm font-money"
+                />
+              </div>
+              <div>
+                <label htmlFor="tr-fee" className="block text-xs font-semibold mb-1">
+                  {t.ext.transferFee}
+                </label>
+                <input
+                  id="tr-fee"
+                  type="text"
+                  inputMode="numeric"
+                  value={transferFeeRaw}
+                  onChange={(e) => setTransferFeeRaw(e.target.value)}
+                  className="w-full min-h-[42px] px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-sm font-money"
+                />
+              </div>
+            </div>
+            <div>
+              <label htmlFor="tr-note" className="block text-xs font-semibold mb-1">
+                {t.ext.transferNote}
+              </label>
+              <input
+                id="tr-note"
+                type="text"
+                value={transferNote}
+                onChange={(e) => setTransferNote(e.target.value)}
+                className="w-full min-h-[42px] px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-sm"
+              />
+            </div>
+            {transferError && <p className="text-xs font-semibold text-rose-600">{transferError}</p>}
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setTransferModalOpen(false)}
+                className="min-h-[40px] px-4 py-2 rounded-2xl border border-slate-300 dark:border-slate-700 text-xs font-semibold"
+              >
+                {t.common.cancel}
+              </button>
+              <button
+                type="submit"
+                className="min-h-[40px] px-4 py-2 rounded-2xl bg-emerald-600 text-white text-xs font-bold"
+              >
+                {t.ext.executeTransfer}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      <CsvImportModal
+        open={csvModalOpen}
+        wallets={wallets}
+        existingTransactions={state.transactions}
+        onClose={() => setCsvModalOpen(false)}
+        onImportRows={onImportCsvRows}
+      />
     </div>
   );
 }

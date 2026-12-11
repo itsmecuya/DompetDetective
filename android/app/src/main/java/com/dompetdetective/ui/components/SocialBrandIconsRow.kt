@@ -151,6 +151,7 @@ fun WhatsAppBrandIcon(modifier: Modifier = Modifier) {
 }
 
 private data class FounderChannelSpec(
+    val categoryLabel: String,
     val platformName: String,
     val handleText: String,
     val url: String,
@@ -161,7 +162,7 @@ private data class FounderChannelSpec(
 
 /**
  * Full-width vertical list of official Founder channels, pairing recognizable custom Canvas
- * brand logos with platform name, official handle/number, and accessible tap targets.
+ * brand logos with category grouping (Social, Website, Support/Donations, Contact).
  */
 @Composable
 fun FounderSocialChannelsSection(
@@ -175,6 +176,23 @@ fun FounderSocialChannelsSection(
 
     val channels = listOf(
         FounderChannelSpec(
+            categoryLabel = "Social",
+            platformName = "GitHub",
+            handleText = FounderIdentity.GITHUB_HANDLE,
+            url = FounderIdentity.GITHUB_URL,
+            contentDescriptionText = "GitHub ${FounderIdentity.GITHUB_HANDLE}",
+            badgeColor = Color.White.copy(alpha = 0.14f),
+            icon = {
+                Text(
+                    text = "GH",
+                    color = Color.White,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.ExtraBold
+                )
+            }
+        ),
+        FounderChannelSpec(
+            categoryLabel = "Social",
             platformName = "Instagram",
             handleText = FounderIdentity.INSTAGRAM_HANDLE,
             url = FounderIdentity.INSTAGRAM_URL,
@@ -183,6 +201,7 @@ fun FounderSocialChannelsSection(
             icon = { InstagramBrandIcon(modifier = Modifier.size(24.dp)) }
         ),
         FounderChannelSpec(
+            categoryLabel = "Social",
             platformName = "TikTok",
             handleText = FounderIdentity.TIKTOK_HANDLE,
             url = FounderIdentity.TIKTOK_URL,
@@ -191,6 +210,71 @@ fun FounderSocialChannelsSection(
             icon = { TikTokBrandIcon(primaryTint = Color.White, modifier = Modifier.size(24.dp)) }
         ),
         FounderChannelSpec(
+            categoryLabel = "Social",
+            platformName = "YouTube",
+            handleText = FounderIdentity.YOUTUBE_HANDLE,
+            url = FounderIdentity.YOUTUBE_URL,
+            contentDescriptionText = "YouTube ${FounderIdentity.YOUTUBE_HANDLE}",
+            badgeColor = Color(0xFFFF0000).copy(alpha = 0.22f),
+            icon = {
+                Text(
+                    text = "YT",
+                    color = Color.White,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.ExtraBold
+                )
+            }
+        ),
+        FounderChannelSpec(
+            categoryLabel = "Website",
+            platformName = "Website",
+            handleText = FounderIdentity.WEBSITE_DISPLAY,
+            url = FounderIdentity.WEBSITE_URL,
+            contentDescriptionText = "Website ${FounderIdentity.WEBSITE_DISPLAY}",
+            badgeColor = Color(0xFF10B981).copy(alpha = 0.20f),
+            icon = {
+                Text(
+                    text = "WEB",
+                    color = Color(0xFF6EE7B7),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.ExtraBold
+                )
+            }
+        ),
+        FounderChannelSpec(
+            categoryLabel = "Support / Donations",
+            platformName = "Saweria",
+            handleText = FounderIdentity.SAWERIA_HANDLE,
+            url = FounderIdentity.SAWERIA_URL,
+            contentDescriptionText = "Saweria ${FounderIdentity.SAWERIA_HANDLE}",
+            badgeColor = Color(0xFFF59E0B).copy(alpha = 0.20f),
+            icon = {
+                Text(
+                    text = "SW",
+                    color = Color(0xFFFCD34D),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.ExtraBold
+                )
+            }
+        ),
+        FounderChannelSpec(
+            categoryLabel = "Support / Donations",
+            platformName = "Trakteer",
+            handleText = FounderIdentity.TRAKTEER_HANDLE,
+            url = FounderIdentity.TRAKTEER_URL,
+            contentDescriptionText = "Trakteer ${FounderIdentity.TRAKTEER_HANDLE}",
+            badgeColor = Color(0xFFFB7185).copy(alpha = 0.20f),
+            icon = {
+                Text(
+                    text = "TR",
+                    color = Color(0xFFFDA4AF),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.ExtraBold
+                )
+            }
+        ),
+        FounderChannelSpec(
+            categoryLabel = "Contact",
             platformName = "WhatsApp",
             handleText = FounderIdentity.WHATSAPP_DISPLAY,
             url = FounderIdentity.WHATSAPP_URL,
@@ -204,66 +288,74 @@ fun FounderSocialChannelsSection(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        channels.forEach { channel ->
-            Surface(
-                onClick = {
-                    if (onOpenUrl != null) {
-                        onOpenUrl(channel.url)
-                    } else {
-                        openFounderChannelUrl(context, channel.url)
-                    }
-                },
-                shape = RoundedCornerShape(14.dp),
-                color = Color.White.copy(alpha = 0.08f),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics {
-                        role = Role.Button
-                        contentDescription = channel.contentDescriptionText
-                    }
-            ) {
-                Row(
+        channels.groupBy { it.categoryLabel }.forEach { (groupName, groupChannels) ->
+            Text(
+                text = groupName.uppercase(),
+                color = Color(0xFFFCD34D),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.ExtraBold
+            )
+            groupChannels.forEach { channel ->
+                Surface(
+                    onClick = {
+                        if (onOpenUrl != null) {
+                            onOpenUrl(channel.url)
+                        } else {
+                            openFounderChannelUrl(context, channel.url)
+                        }
+                    },
+                    shape = RoundedCornerShape(14.dp),
+                    color = Color.White.copy(alpha = 0.08f),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = channel.badgeColor,
-                        modifier = Modifier.size(42.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                            channel.icon()
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = channel.contentDescriptionText
                         }
-                    }
-
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = channel.platformName,
-                            color = Color.White,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = channel.handleText,
-                            color = Color(0xFF6EE7B7),
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.SemiBold
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = channel.badgeColor,
+                            modifier = Modifier.size(42.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                                channel.icon()
+                            }
+                        }
+
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                text = channel.platformName,
+                                color = Color.White,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = channel.handleText,
+                                color = Color(0xFF6EE7B7),
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                            contentDescription = null,
+                            tint = Color.White.copy(alpha = 0.72f),
+                            modifier = Modifier.size(18.dp)
                         )
                     }
-
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                        contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.72f),
-                        modifier = Modifier.size(18.dp)
-                    )
                 }
             }
         }

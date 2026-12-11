@@ -1,6 +1,7 @@
 import {
   AppState,
   GamificationState,
+  SplitTransactionItem,
   Transaction,
   TransactionCategory,
   TransactionType,
@@ -46,6 +47,7 @@ export type StreakUpdateReason =
   | 'initialized'
   | 'same_day_noop'
   | 'incremented'
+  | 'preserved_with_freeze'
   | 'reset_after_gap'
   | 'past_date_ignored'
   | 'invalid_date';
@@ -66,6 +68,9 @@ export interface SaveTransactionInput {
   note: string;
   date: string;
   isNeed?: boolean;
+  walletId?: string;
+  splitItems?: SplitTransactionItem[];
+  linkedExpenseId?: string;
 }
 
 function parseCalendarDateParts(
@@ -169,7 +174,8 @@ export function diffCalendarDaysISO(fromDateISO: string, toDateISO: string): num
  */
 export function updateStreakOnActivity(
   gamification: GamificationState,
-  activityDateISO: string
+  activityDateISO: string,
+  options?: { allowFreeze?: boolean }
 ): StreakUpdateResult {
   const rawLastDate =
     typeof gamification?.lastActiveDate === 'string' ? gamification.lastActiveDate.trim() : '';
@@ -253,16 +259,38 @@ export function updateStreakOnActivity(
 
   if (deltaDays === 1) {
     const nextStreak = prevStreak + 1;
+    const currentFreezes = Math.max(0, Math.min(2, gamification.streakFreezeCount ?? 0));
+    const earnedMilestoneFreeze = nextStreak % 7 === 0 && currentFreezes < 2 ? 1 : 0;
     return {
       nextGamification: {
         ...gamification,
         streakDays: nextStreak,
         lastActiveDate: normalizedActivityDate,
+        streakFreezeCount: Math.min(2, currentFreezes + earnedMilestoneFreeze),
       },
       updated: true,
       streakDays: nextStreak,
       lastActiveDate: normalizedActivityDate,
       reason: 'incremented',
+    };
+  }
+
+  // Missing exactly 1 calendar day (deltaDays === 2) can consume 1 Streak Freeze token if enabled
+  const availableFreezes = Math.max(0, Math.floor(gamification.streakFreezeCount ?? 0));
+  if (options?.allowFreeze && deltaDays === 2 && availableFreezes > 0) {
+    const nextStreak = prevStreak + 1;
+    return {
+      nextGamification: {
+        ...gamification,
+        streakDays: nextStreak,
+        lastActiveDate: normalizedActivityDate,
+        streakFreezeCount: availableFreezes - 1,
+        lastFreezeUsedDate: normalizedActivityDate,
+      },
+      updated: true,
+      streakDays: nextStreak,
+      lastActiveDate: normalizedActivityDate,
+      reason: 'preserved_with_freeze',
     };
   }
 
@@ -314,6 +342,13 @@ export function applyTransactionSaveToState(
   const cleanAmount = Math.round(data.amount);
   const cleanNote = typeof data.note === 'string' ? data.note : '';
 
+  const cleanSplits =
+    data.type === 'expense' && Array.isArray(data.splitItems) && data.splitItems.length > 0
+      ? data.splitItems
+          .filter((s) => s.amount > 0)
+          .map((s) => ({ ...s, amount: Math.round(s.amount) }))
+      : undefined;
+
   if (data.id) {
     const targetExists = state.transactions.some((t) => t.id === data.id);
     if (!targetExists) {
@@ -330,6 +365,9 @@ export function applyTransactionSaveToState(
             note: cleanNote,
             date: data.date,
             isNeed: data.isNeed,
+            walletId: data.walletId ?? t.walletId,
+            splitItems: cleanSplits,
+            linkedExpenseId: data.linkedExpenseId,
             isDemo: false,
             updatedAt: nowIso,
           }
@@ -343,6 +381,12 @@ export function applyTransactionSaveToState(
     };
   }
 
+  const defaultWalletId =
+    data.walletId ??
+    state.wallets?.find((w) => w.isDefault)?.id ??
+    state.wallets?.[0]?.id ??
+    'wallet-main';
+
   const newTx: Transaction = {
     id: `tx-${now.getTime()}-${Math.random().toString(36).slice(2, 6)}`,
     type: data.type,
@@ -353,6 +397,9 @@ export function applyTransactionSaveToState(
     createdAt: nowIso,
     updatedAt: nowIso,
     isNeed: data.isNeed,
+    walletId: defaultWalletId,
+    splitItems: cleanSplits,
+    linkedExpenseId: data.linkedExpenseId,
     isDemo: false,
   };
   const nextTransactions = [newTx, ...state.transactions];
@@ -392,7 +439,8 @@ export function applyTransactionSaveToState(
       missions: nextMissions,
       badges: nextBadges,
     },
-    activityDate
+    activityDate,
+    { allowFreeze: true }
   );
 
   return {

@@ -1,7 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AppState } from '../types/dompet';
+import { AppState, NavTab } from '../types/dompet';
 import { EDUCATION_CARDS, ESCAPE_ROOM_STAGES, FINANCIAL_QUIZZES } from '../data/education';
 import { DETECTIVE_LEVELS, getDetectiveLevel } from '../utils/financeMath';
+import {
+  computeFinancialDna,
+  computeSafeToSpend,
+  detectAnomalies,
+} from '../utils/detectiveIntelligence';
+import { recommendAcademyModules } from '../utils/academyCoach';
 import { useI18n } from '../i18n';
 import {
   Award,
@@ -9,10 +15,12 @@ import {
   Brain,
   CheckCircle2,
   Coins,
+  Compass,
   Flame,
   KeyRound,
   Search,
   ShieldCheck,
+  Snowflake,
   Sparkles,
   Store,
   Trophy,
@@ -33,6 +41,7 @@ interface MissionsViewProps {
   onCompleteQuiz: (quizId: string, xpReward: number) => void;
   onSolveEscapeRoom: () => void;
   onFinishMiniBusiness: (profit: number) => void;
+  onNavigate?: (tab: NavTab, subSection?: string) => void;
 }
 
 export function MissionsView({
@@ -42,10 +51,13 @@ export function MissionsView({
   onCompleteQuiz,
   onSolveEscapeRoom,
   onFinishMiniBusiness,
+  onNavigate,
 }: MissionsViewProps) {
   const { t, formatMoney, tr } = useI18n();
   const [tab, setTab] = useState<'missions' | 'academy'>(initialSection);
-  const [academyMode, setAcademyMode] = useState<'quizzes' | 'needswants' | 'escape' | 'business' | 'lessons'>('quizzes');
+  const [academyMode, setAcademyMode] = useState<
+    'quizzes' | 'needswants' | 'escape' | 'business' | 'lessons'
+  >('quizzes');
   const [nwIndex, setNwIndex] = useState(0);
   const [nwScore, setNwScore] = useState(0);
   const [nwFeedback, setNwFeedback] = useState<string | null>(null);
@@ -72,6 +84,18 @@ export function MissionsView({
   >([]);
 
   const levelInfo = getDetectiveLevel(state.gamification.xp, t);
+  const minimalMode = Boolean(state.profile.minimalGamificationMode);
+  const freezeCount = state.gamification.streakFreezeCount ?? 0;
+
+  const hasReal = state.transactions.some((tx) => !tx.isDemo);
+  const coachRecommendations = useMemo(() => {
+    const dna = computeFinancialDna(state, { includeDemo: !hasReal });
+    const safeToSpend = computeSafeToSpend(state);
+    const anomalies = detectAnomalies(state.transactions, state.dismissedAlerts ?? [], {
+      includeDemo: !hasReal,
+    });
+    return recommendAcademyModules({ state, dna, safeToSpend, anomalies });
+  }, [state, hasReal]);
 
   const modeQuizzes = useMemo(
     () => FINANCIAL_QUIZZES.filter((q) => q.modes.includes(state.profile.mode)),
@@ -92,6 +116,25 @@ export function MissionsView({
         return Brain;
       default:
         return Trophy;
+    }
+  };
+
+  const handleOpenRecommendation = (
+    module: 'quiz' | 'escape_room' | 'mini_business' | 'debt_strategy' | 'impulse_vault'
+  ) => {
+    if (module === 'quiz') {
+      setTab('academy');
+      setAcademyMode('quizzes');
+    } else if (module === 'escape_room') {
+      setTab('academy');
+      setAcademyMode('escape');
+    } else if (module === 'mini_business') {
+      setTab('academy');
+      setAcademyMode('business');
+    } else if (module === 'debt_strategy') {
+      onNavigate?.('wallet');
+    } else if (module === 'impulse_vault') {
+      onNavigate?.('investigate', 'savings');
     }
   };
 
@@ -147,49 +190,114 @@ export function MissionsView({
 
   return (
     <div className="space-y-6">
-      {/* Rank Banner */}
-      <section className="rounded-3xl bg-[#0F1E3D] text-white p-5 sm:p-6 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-amber-400 text-[#0F1E3D] flex items-center justify-center shrink-0">
-              <Award className="w-6 h-6" aria-hidden="true" />
+      {/* Rank Banner or Calm Mode Notice */}
+      {minimalMode ? (
+        <section className="rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 shadow-xs flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+            <Compass className="w-5 h-5" aria-hidden="true" />
+          </div>
+          <p className="text-sm font-semibold text-[#0F1E3D] dark:text-white">
+            {t.ext.minimalModeNotice}
+          </p>
+        </section>
+      ) : (
+        <section className="rounded-3xl bg-[#0F1E3D] text-white p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-amber-400 text-[#0F1E3D] flex items-center justify-center shrink-0">
+                <Award className="w-6 h-6" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="text-xs text-slate-300">
+                  {tr(t.missions.rankHeader, {
+                    level: levelInfo.level,
+                    total: DETECTIVE_LEVELS.length,
+                  })}
+                </p>
+                <h2 className="text-xl font-extrabold text-white">{levelInfo.title}</h2>
+              </div>
             </div>
-            <div>
-              <p className="text-xs text-slate-300">
-                {tr(t.missions.rankHeader, {
-                  level: levelInfo.level,
-                  total: DETECTIVE_LEVELS.length,
-                })}
+
+            <div className="text-start sm:text-end space-y-1">
+              <p className="font-money text-2xl font-extrabold text-amber-300">
+                {levelInfo.currentXp} XP
               </p>
-              <h2 className="text-xl font-extrabold text-white">{levelInfo.title}</h2>
+              <p className="text-xs text-emerald-300">
+                {tr(t.missions.streakGentle, { days: state.gamification.streakDays })}
+              </p>
             </div>
           </div>
 
-          <div className="text-start sm:text-end">
-            <p className="font-money text-2xl font-extrabold text-amber-300">
-              {levelInfo.currentXp} XP
-            </p>
-            <p className="text-xs text-emerald-300">
-              {tr(t.missions.streakGentle, { days: state.gamification.streakDays })}
-            </p>
-            <p
-              className="text-[11px] text-sky-300 font-semibold mt-0.5"
-              title={t.extended.phase36.streakFreezeHint}
-            >
-              {tr(t.extended.phase36.streakFreezeBadge, {
-                count: state.gamification.streakFreezeCount ?? 0,
-              })}
-            </p>
+          <div className="h-2.5 w-full rounded-full bg-white/15 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-emerald-400 transition-all duration-300"
+              style={{ width: `${levelInfo.progressPercent}%` }}
+            />
           </div>
-        </div>
 
-        <div className="mt-4 h-2.5 w-full rounded-full bg-white/15 overflow-hidden">
-          <div
-            className="h-full rounded-full bg-emerald-400 transition-all duration-300"
-            style={{ width: `${levelInfo.progressPercent}%` }}
-          />
-        </div>
-      </section>
+          {/* Streak Freeze Protection Pill */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-xs">
+            <span className="inline-flex items-center gap-1.5 font-bold text-sky-200">
+              <Snowflake className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>
+                {t.ext.streakFreezeLabel}: {freezeCount}/2
+              </span>
+            </span>
+            <span className="text-slate-300">{t.ext.freezeProtectedHint}</span>
+          </div>
+        </section>
+      )}
+
+      {/* Adaptive Academy Coach */}
+      {coachRecommendations.length > 0 && (
+        <section className="rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3">
+          <div>
+            <h3 className="text-base font-extrabold text-[#0F1E3D] dark:text-white inline-flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              <span>{t.ext.coachTitle}</span>
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t.ext.coachSub}</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {coachRecommendations.map((rec) => (
+              <div
+                key={rec.id}
+                className="rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-200 dark:border-slate-800 p-3.5 flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <span
+                    className={`inline-block px-2 py-0.5 rounded-lg text-[10px] font-extrabold ${
+                      rec.priority === 'high'
+                        ? 'bg-amber-400 text-[#0F1E3D]'
+                        : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200'
+                    }`}
+                  >
+                    {rec.priority === 'high' ? t.ext.priorityHigh : t.ext.priorityMedium}
+                  </span>
+                  <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-2 leading-relaxed">
+                    {rec.reason}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleOpenRecommendation(rec.module)}
+                  className="min-h-[34px] px-3 py-1 rounded-xl bg-[#0F1E3D] dark:bg-emerald-600 text-white text-xs font-bold self-start"
+                >
+                  {rec.module === 'quiz'
+                    ? t.missions.academyTabs.quizzes
+                    : rec.module === 'escape_room'
+                    ? t.missions.academyTabs.escape
+                    : rec.module === 'mini_business'
+                    ? t.missions.academyTabs.business
+                    : rec.module === 'impulse_vault'
+                    ? t.ext.vaultTitle
+                    : t.wallet.debtsTitle}
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Main sub-tabs */}
       <div className="flex items-center gap-2">
@@ -242,7 +350,8 @@ export function MissionsView({
                   >
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                        {cadenceText} · +{m.xpReward} XP
+                        {cadenceText}
+                        {!minimalMode ? ` · +${m.xpReward} XP` : ''}
                       </p>
                       <p className="font-bold text-sm text-[#0F1E3D] dark:text-white mt-0.5">
                         {missionCopy?.title ?? m.title}
@@ -275,7 +384,7 @@ export function MissionsView({
                           onClick={() => onClaimMission(m.id)}
                           className="min-h-[40px] px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#0F1E3D] text-xs font-extrabold transition-colors"
                         >
-                          {tr(t.missions.claimXp, { xp: m.xpReward })}
+                          {minimalMode ? t.common.confirm : tr(t.missions.claimXp, { xp: m.xpReward })}
                         </button>
                       ) : (
                         <button
@@ -294,49 +403,51 @@ export function MissionsView({
             </div>
           </section>
 
-          {/* Virtual Badges */}
-          <section className="rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 shadow-xs">
-            <h3 className="text-base font-bold text-[#0F1E3D] dark:text-white mb-3">
-              {t.missions.badgesTitle}
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {state.gamification.badges.map((b) => {
-                const Icon = badgeIcon(b.iconKey);
-                const badgeCopy = t.missions.badges[b.id];
-                return (
-                  <div
-                    key={b.id}
-                    className={`p-4 rounded-2xl border flex items-start gap-3 ${
-                      b.unlocked
-                        ? 'bg-amber-50/60 dark:bg-amber-950/25 border-amber-200 dark:border-amber-700/60'
-                        : 'bg-slate-50 dark:bg-[#0B1528] border-slate-200 dark:border-slate-800 opacity-70'
-                    }`}
-                  >
+          {/* Virtual Badges (hidden in minimal calm mode) */}
+          {!minimalMode && (
+            <section className="rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 shadow-xs">
+              <h3 className="text-base font-bold text-[#0F1E3D] dark:text-white mb-3">
+                {t.missions.badgesTitle}
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {state.gamification.badges.map((b) => {
+                  const Icon = badgeIcon(b.iconKey);
+                  const badgeCopy = t.missions.badges[b.id];
+                  return (
                     <div
-                      className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                      key={b.id}
+                      className={`p-4 rounded-2xl border flex items-start gap-3 ${
                         b.unlocked
-                          ? 'bg-amber-400 text-[#0F1E3D]'
-                          : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
+                          ? 'bg-amber-50/60 dark:bg-amber-950/25 border-amber-200 dark:border-amber-700/60'
+                          : 'bg-slate-50 dark:bg-[#0B1528] border-slate-200 dark:border-slate-800 opacity-70'
                       }`}
                     >
-                      <Icon className="w-5 h-5" aria-hidden="true" />
+                      <div
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                          b.unlocked
+                            ? 'bg-amber-400 text-[#0F1E3D]'
+                            : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
+                        }`}
+                      >
+                        <Icon className="w-5 h-5" aria-hidden="true" />
+                      </div>
+                      <div>
+                        <p className="font-bold text-sm text-[#0F1E3D] dark:text-white">
+                          {badgeCopy?.title ?? b.title}
+                        </p>
+                        <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                          {badgeCopy?.description ?? b.description}
+                        </p>
+                        <p className="text-[11px] font-semibold mt-1 text-emerald-700 dark:text-emerald-300">
+                          {b.unlocked ? t.missions.unlocked : t.missions.lockedHint}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="font-bold text-sm text-[#0F1E3D] dark:text-white">
-                        {badgeCopy?.title ?? b.title}
-                      </p>
-                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-                        {badgeCopy?.description ?? b.description}
-                      </p>
-                      <p className="text-[11px] font-semibold mt-1 text-emerald-700 dark:text-emerald-300">
-                        {b.unlocked ? t.missions.unlocked : t.missions.lockedHint}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
+                  );
+                })}
+              </div>
+            </section>
+          )}
         </div>
       )}
 
@@ -370,16 +481,6 @@ export function MissionsView({
                 </button>
               );
             })}
-          </div>
-
-          {/* Educational Disclaimer */}
-          <div
-            role="note"
-            data-testid="academy-educational-disclaimer"
-            className="rounded-2xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 px-4 py-3 text-xs text-sky-900 dark:text-sky-200 flex items-start gap-2.5"
-          >
-            <BookOpen className="w-4 h-4 shrink-0 mt-0.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-            <span>{t.extended.phase36.eduDisclaimer}</span>
           </div>
 
           {academyMode === 'needswants' && (
@@ -519,7 +620,8 @@ export function MissionsView({
                   >
                     <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                       <span className="font-semibold text-emerald-700 dark:text-emerald-300">
-                        {quizCopy?.topic ?? q.topic} · +{q.xpReward} XP
+                        {quizCopy?.topic ?? q.topic}
+                        {!minimalMode ? ` · +${q.xpReward} XP` : ''}
                       </span>
                       {alreadyDone && (
                         <span className="font-bold text-amber-600">{t.missions.quizCompleted}</span>

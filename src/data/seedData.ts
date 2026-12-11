@@ -1,5 +1,26 @@
-import { AppState, BadgeItem, MissionItem } from '../types/dompet';
+import { AppState, BadgeItem, MissionItem, WalletAccount } from '../types/dompet';
 import { addDaysISO, getTodayISO } from '../utils/financeMath';
+
+export function createDefaultWallets(createdAt = `${getTodayISO()}T00:00:00Z`): WalletAccount[] {
+  return [
+    {
+      id: 'wallet-main',
+      name: 'Main Wallet',
+      type: 'cash',
+      initialBalanceIdr: 0,
+      isDefault: true,
+      createdAt,
+    },
+    {
+      id: 'wallet-ewallet',
+      name: 'E-Wallet',
+      type: 'ewallet',
+      initialBalanceIdr: 0,
+      isDefault: false,
+      createdAt,
+    },
+  ];
+}
 
 export function createDefaultMissions(): MissionItem[] {
   return [
@@ -134,7 +155,15 @@ export function createDemoSeedState(mode: 'junior' | 'teen' | 'pro' = 'teen'): A
       theme: 'light',
       autoBackupEnabled: false,
       languagePreference: 'auto',
+      paydayStartDay: 1,
+      minimalGamificationMode: false,
     },
+    wallets: createDefaultWallets(`${d5}T08:00:00Z`),
+    transfers: [],
+    recurringRules: [],
+    dismissedAlerts: [],
+    survivalMode: { active: false },
+    impulseVault: [],
     transactions: [
       {
         id: 'demo-tx-1',
@@ -144,6 +173,7 @@ export function createDemoSeedState(mode: 'junior' | 'teen' | 'pro' = 'teen'): A
         note: 'Weekly allowance (Sample)',
         date: d5,
         createdAt: `${d5}T08:00:00Z`,
+        walletId: 'wallet-main',
         isDemo: true,
       },
       {
@@ -154,6 +184,7 @@ export function createDemoSeedState(mode: 'junior' | 'teen' | 'pro' = 'teen'): A
         note: 'Es boba & cimol after school (Sample)',
         date: d3,
         createdAt: `${d3}T15:30:00Z`,
+        walletId: 'wallet-ewallet',
         isNeed: false,
         isDemo: true,
       },
@@ -165,6 +196,7 @@ export function createDemoSeedState(mode: 'junior' | 'teen' | 'pro' = 'teen'): A
         note: 'Martabak mini sharing (Sample)',
         date: d2,
         createdAt: `${d2}T18:20:00Z`,
+        walletId: 'wallet-ewallet',
         isNeed: false,
         isDemo: true,
       },
@@ -176,6 +208,7 @@ export function createDemoSeedState(mode: 'junior' | 'teen' | 'pro' = 'teen'): A
         note: 'Science workbook & pens (Sample)',
         date: d1,
         createdAt: `${d1}T11:00:00Z`,
+        walletId: 'wallet-main',
         isNeed: true,
         isDemo: true,
       },
@@ -187,6 +220,7 @@ export function createDemoSeedState(mode: 'junior' | 'teen' | 'pro' = 'teen'): A
         note: 'Iced matcha & toast (Sample)',
         date: today,
         createdAt: `${today}T12:15:00Z`,
+        walletId: 'wallet-ewallet',
         isNeed: false,
         isDemo: true,
       },
@@ -198,6 +232,7 @@ export function createDemoSeedState(mode: 'junior' | 'teen' | 'pro' = 'teen'): A
         note: 'Sold handmade stickers (Sample)',
         date: today,
         createdAt: `${today}T14:00:00Z`,
+        walletId: 'wallet-main',
         isDemo: true,
       },
     ],
@@ -272,6 +307,8 @@ export function createDemoSeedState(mode: 'junior' | 'teen' | 'pro' = 'teen'): A
       xp: 185,
       streakDays: 3,
       lastActiveDate: today,
+      streakFreezeCount: 1,
+      impulseResistedCount: 0,
       solvedCaseIds: [],
       completedQuizIds: [],
       escapeRoomSolved: false,

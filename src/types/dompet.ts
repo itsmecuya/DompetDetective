@@ -28,6 +28,37 @@ export type IncomeCategory =
 
 export type TransactionCategory = ExpenseCategory | IncomeCategory;
 
+export interface SplitTransactionItem {
+  category: ExpenseCategory;
+  amount: number;
+  isNeed?: boolean;
+  note?: string;
+}
+
+export type WalletType = 'cash' | 'bank' | 'ewallet' | 'savings';
+
+export interface WalletAccount {
+  id: string;
+  name: string;
+  type: WalletType;
+  initialBalanceIdr: number;
+  isDefault: boolean;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface WalletTransfer {
+  id: string;
+  fromWalletId: string;
+  toWalletId: string;
+  amount: number;
+  feeIdr: number;
+  date: string;
+  note: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
 export interface Transaction {
   id: string;
   type: TransactionType;
@@ -39,6 +70,9 @@ export interface Transaction {
   updatedAt?: string;
   isNeed?: boolean; // helpful for Junior/Teen needs vs wants learning
   isDemo?: boolean;
+  walletId?: string;
+  splitItems?: SplitTransactionItem[];
+  linkedExpenseId?: string; // optional link for refunds/cashbacks offsetting an expense
 }
 
 export type DreamIconType = 'bicycle' | 'laptop' | 'books' | 'headphones' | 'emergency' | 'travel' | 'camera' | 'gift';
@@ -59,6 +93,54 @@ export interface CategoryBudget {
   category: ExpenseCategory;
   limitAmount: number;
   updatedAt?: string;
+}
+
+export interface RecurringRule {
+  id: string;
+  title: string;
+  type: TransactionType;
+  amount: number;
+  category: TransactionCategory;
+  walletId?: string;
+  cadence: 'weekly' | 'monthly';
+  dayOfMonth?: number;
+  nextDueDate: string; // YYYY-MM-DD
+  isNeed?: boolean;
+  active: boolean;
+  lastPostedDate?: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface AlertDismissal {
+  fingerprint: string;
+  dismissedAtIso: string;
+}
+
+export interface SurvivalModeConfig {
+  active: boolean;
+  activatedAtIso?: string;
+  dailyLimitOverrideIdr?: number;
+}
+
+export interface ImpulseVaultItem {
+  id: string;
+  title: string;
+  category: ExpenseCategory;
+  amount: number;
+  walletId?: string;
+  coolHours: 24 | 48 | 72;
+  unlockAtIso: string;
+  status: 'cooling' | 'skipped' | 'bought';
+  savedToGoalId?: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface AiCoachPreferences {
+  enabled: boolean;
+  endpointUrl?: string;
+  model?: string;
 }
 
 export interface DebtRecord {
@@ -128,12 +210,19 @@ export interface UserProfile {
   autoBackupEnabled: boolean; // future architecture preference only
   privacyMaskEnabled?: boolean;
   languagePreference?: 'auto' | 'id' | 'en' | 'ms' | 'ar' | 'es' | 'pt' | 'fr' | 'de' | 'ja' | 'ko' | 'zh-CN' | 'hi';
+  paydayStartDay?: number; // 1..28 cycle reset day
+  monthlyEssentialNeedIdr?: number;
+  minimalGamificationMode?: boolean;
+  aiCoach?: AiCoachPreferences;
 }
 
 export interface GamificationState {
   xp: number;
   streakDays: number;
   lastActiveDate: string;
+  streakFreezeCount?: number;
+  lastFreezeUsedDate?: string;
+  impulseResistedCount?: number;
   solvedCaseIds: string[];
   completedQuizIds: string[];
   escapeRoomSolved: boolean;
@@ -192,7 +281,15 @@ export interface DriveSyncState {
 }
 
 export interface VaultTombstone {
-  kind: 'transaction' | 'goal' | 'budget' | 'debt';
+  kind:
+    | 'transaction'
+    | 'goal'
+    | 'budget'
+    | 'debt'
+    | 'wallet'
+    | 'transfer'
+    | 'recurring'
+    | 'impulse';
   id: string;
   deletedAtIso: string;
 }
@@ -203,6 +300,12 @@ export interface AppState {
   goals: SavingsGoal[];
   budgets: CategoryBudget[];
   debts: DebtRecord[];
+  wallets?: WalletAccount[];
+  transfers?: WalletTransfer[];
+  recurringRules?: RecurringRule[];
+  dismissedAlerts?: AlertDismissal[];
+  survivalMode?: SurvivalModeConfig;
+  impulseVault?: ImpulseVaultItem[];
   tombstones?: VaultTombstone[];
   gamification: GamificationState;
   supportPreferences?: SupportPreferencesState;

@@ -1,13 +1,20 @@
 import {
+  AlertDismissal,
   AppState,
   CategoryBudget,
   DebtRecord,
   DreamIconType,
   ExpenseCategory,
+  ImpulseVaultItem,
+  RecurringRule,
   SavingsGoal,
+  SplitTransactionItem,
   Transaction,
   TransactionCategory,
   VaultTombstone,
+  WalletAccount,
+  WalletTransfer,
+  WalletType,
 } from '../types/dompet';
 import { createDefaultBadges, createDefaultMissions } from '../data/seedData';
 
@@ -106,10 +113,20 @@ export function serializeBackupPayload(
   appVersion: string,
   exportedAtIso = new Date().toISOString()
 ): DriveBackupPayload {
+  const validKinds = new Set<VaultTombstone['kind']>([
+    'transaction',
+    'goal',
+    'budget',
+    'debt',
+    'wallet',
+    'transfer',
+    'recurring',
+    'impulse',
+  ]);
   const cleanTombstones: VaultTombstone[] = (appState.tombstones ?? [])
     .filter(
       (t) =>
-        (t.kind === 'transaction' || t.kind === 'goal' || t.kind === 'budget' || t.kind === 'debt') &&
+        validKinds.has(t.kind) &&
         typeof t.id === 'string' &&
         t.id.trim().length > 0 &&
         typeof t.deletedAtIso === 'string' &&
@@ -118,11 +135,31 @@ export function serializeBackupPayload(
     .map((t) => ({ kind: t.kind, id: t.id.trim(), deletedAtIso: t.deletedAtIso.trim() }));
 
   const cleanState: AppState = {
-    profile: { ...appState.profile },
-    transactions: appState.transactions.map((t) => ({ ...t })),
+    profile: {
+      ...appState.profile,
+      aiCoach: appState.profile.aiCoach ? { ...appState.profile.aiCoach } : undefined,
+    },
+    transactions: appState.transactions.map((t) => ({
+      ...t,
+      splitItems: Array.isArray(t.splitItems) ? t.splitItems.map((s) => ({ ...s })) : undefined,
+    })),
     goals: appState.goals.map((g) => ({ ...g })),
     budgets: appState.budgets.map((b) => ({ ...b })),
     debts: appState.debts.map((d) => ({ ...d })),
+    wallets: Array.isArray(appState.wallets) ? appState.wallets.map((w) => ({ ...w })) : undefined,
+    transfers: Array.isArray(appState.transfers)
+      ? appState.transfers.map((tr) => ({ ...tr }))
+      : undefined,
+    recurringRules: Array.isArray(appState.recurringRules)
+      ? appState.recurringRules.map((r) => ({ ...r }))
+      : undefined,
+    dismissedAlerts: Array.isArray(appState.dismissedAlerts)
+      ? appState.dismissedAlerts.map((a) => ({ ...a }))
+      : undefined,
+    survivalMode: appState.survivalMode ? { ...appState.survivalMode } : undefined,
+    impulseVault: Array.isArray(appState.impulseVault)
+      ? appState.impulseVault.map((i) => ({ ...i }))
+      : undefined,
     tombstones: cleanTombstones.length > 0 ? cleanTombstones : undefined,
     gamification: { ...appState.gamification },
     supportPreferences: appState.supportPreferences
@@ -183,6 +220,29 @@ function validateAndNormalizeTransaction(raw: unknown, idx: number): Transaction
       ? r.createdAt
       : `${r.date.slice(0, 10)}T00:00:00.000Z`;
 
+  const rawSplits = Array.isArray(r.splitItems)
+    ? (r.splitItems as unknown[])
+        .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+        .map((item): SplitTransactionItem | null => {
+          if (
+            typeof item.category !== 'string' ||
+            !item.category.trim() ||
+            typeof item.amount !== 'number' ||
+            !Number.isFinite(item.amount) ||
+            item.amount <= 0
+          ) {
+            return null;
+          }
+          return {
+            category: item.category.trim() as ExpenseCategory,
+            amount: Math.round(item.amount),
+            isNeed: typeof item.isNeed === 'boolean' ? item.isNeed : undefined,
+            note: typeof item.note === 'string' ? item.note.slice(0, 120) : undefined,
+          };
+        })
+        .filter((x): x is SplitTransactionItem => x !== null)
+    : undefined;
+
   return {
     id: r.id.trim(),
     type: r.type,
@@ -194,6 +254,12 @@ function validateAndNormalizeTransaction(raw: unknown, idx: number): Transaction
     updatedAt: typeof r.updatedAt === 'string' && r.updatedAt.trim() ? r.updatedAt : undefined,
     isNeed: typeof r.isNeed === 'boolean' ? r.isNeed : undefined,
     isDemo: typeof r.isDemo === 'boolean' ? r.isDemo : false,
+    walletId: typeof r.walletId === 'string' && r.walletId.trim() ? r.walletId.trim() : undefined,
+    splitItems: rawSplits && rawSplits.length > 0 ? rawSplits : undefined,
+    linkedExpenseId:
+      typeof r.linkedExpenseId === 'string' && r.linkedExpenseId.trim()
+        ? r.linkedExpenseId.trim()
+        : undefined,
   };
 }
 
@@ -429,18 +495,39 @@ export function validateAndNormalizeBackupPayload(raw: unknown): ParsedDriveBack
       Number.isFinite(rawGamification.debtPaymentsCount)
         ? Math.max(0, Math.round(rawGamification.debtPaymentsCount))
         : 0,
+    streakFreezeCount:
+      typeof rawGamification.streakFreezeCount === 'number' &&
+      Number.isFinite(rawGamification.streakFreezeCount)
+        ? Math.max(0, Math.min(2, Math.round(rawGamification.streakFreezeCount)))
+        : 1,
+    lastFreezeUsedDate:
+      typeof rawGamification.lastFreezeUsedDate === 'string'
+        ? rawGamification.lastFreezeUsedDate.slice(0, 10)
+        : undefined,
+    impulseResistedCount:
+      typeof rawGamification.impulseResistedCount === 'number' &&
+      Number.isFinite(rawGamification.impulseResistedCount)
+        ? Math.max(0, Math.round(rawGamification.impulseResistedCount))
+        : 0,
   };
 
+  const validTombKinds = new Set<VaultTombstone['kind']>([
+    'transaction',
+    'goal',
+    'budget',
+    'debt',
+    'wallet',
+    'transfer',
+    'recurring',
+    'impulse',
+  ]);
   const normalizedTombstones: VaultTombstone[] = Array.isArray(candidateState.tombstones)
     ? candidateState.tombstones
         .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
         .map((item): VaultTombstone => {
-          const kind: VaultTombstone['kind'] =
-            item.kind === 'transaction' ||
-            item.kind === 'goal' ||
-            item.kind === 'budget' ||
-            item.kind === 'debt'
-              ? item.kind
+          const kind =
+            typeof item.kind === 'string' && validTombKinds.has(item.kind as VaultTombstone['kind'])
+              ? (item.kind as VaultTombstone['kind'])
               : 'transaction';
           return {
             kind,
@@ -454,6 +541,111 @@ export function validateAndNormalizeBackupPayload(raw: unknown): ParsedDriveBack
         .filter((t) => t.id.length > 0 && t.deletedAtIso.length > 0)
     : [];
 
+  const validWalletTypes = new Set<WalletType>(['cash', 'bank', 'ewallet', 'savings']);
+  const normalizedWallets: WalletAccount[] | undefined = Array.isArray(candidateState.wallets)
+    ? candidateState.wallets
+        .filter((w): w is Record<string, unknown> => Boolean(w && typeof w === 'object'))
+        .filter((w) => typeof w.id === 'string' && w.id.trim() && typeof w.name === 'string' && w.name.trim())
+        .map((w): WalletAccount => ({
+          id: String(w.id).trim(),
+          name: String(w.name).trim().slice(0, 48),
+          type: validWalletTypes.has(w.type as WalletType) ? (w.type as WalletType) : 'cash',
+          initialBalanceIdr:
+            typeof w.initialBalanceIdr === 'number' && Number.isFinite(w.initialBalanceIdr)
+              ? Math.round(w.initialBalanceIdr)
+              : 0,
+          isDefault: Boolean(w.isDefault),
+          createdAt: typeof w.createdAt === 'string' && w.createdAt ? w.createdAt : new Date().toISOString(),
+          updatedAt: typeof w.updatedAt === 'string' && w.updatedAt ? w.updatedAt : undefined,
+        }))
+    : undefined;
+
+  const normalizedTransfers: WalletTransfer[] | undefined = Array.isArray(candidateState.transfers)
+    ? candidateState.transfers
+        .filter((tr): tr is Record<string, unknown> => Boolean(tr && typeof tr === 'object'))
+        .filter(
+          (tr) =>
+            typeof tr.id === 'string' &&
+            typeof tr.fromWalletId === 'string' &&
+            typeof tr.toWalletId === 'string' &&
+            typeof tr.amount === 'number' &&
+            tr.amount > 0
+        )
+        .map((tr): WalletTransfer => ({
+          id: String(tr.id).trim(),
+          fromWalletId: String(tr.fromWalletId).trim(),
+          toWalletId: String(tr.toWalletId).trim(),
+          amount: Math.round(Number(tr.amount)),
+          feeIdr:
+            typeof tr.feeIdr === 'number' && Number.isFinite(tr.feeIdr) && tr.feeIdr >= 0
+              ? Math.round(tr.feeIdr)
+              : 0,
+          date: typeof tr.date === 'string' ? tr.date.slice(0, 10) : new Date().toISOString().slice(0, 10),
+          note: typeof tr.note === 'string' ? tr.note.slice(0, 160) : '',
+          createdAt: typeof tr.createdAt === 'string' && tr.createdAt ? tr.createdAt : new Date().toISOString(),
+          updatedAt: typeof tr.updatedAt === 'string' && tr.updatedAt ? tr.updatedAt : undefined,
+        }))
+    : undefined;
+
+  const normalizedRecurring: RecurringRule[] | undefined = Array.isArray(candidateState.recurringRules)
+    ? candidateState.recurringRules
+        .filter((r): r is Record<string, unknown> => Boolean(r && typeof r === 'object'))
+        .filter(
+          (r) =>
+            typeof r.id === 'string' &&
+            typeof r.title === 'string' &&
+            (r.type === 'income' || r.type === 'expense') &&
+            typeof r.amount === 'number' &&
+            r.amount > 0
+        )
+        .map((r): RecurringRule => ({
+          id: String(r.id).trim(),
+          title: String(r.title).trim().slice(0, 80),
+          type: r.type as 'income' | 'expense',
+          amount: Math.round(Number(r.amount)),
+          category: (typeof r.category === 'string' && r.category.trim()
+            ? r.category.trim()
+            : 'Bills & Data') as TransactionCategory,
+          walletId: typeof r.walletId === 'string' && r.walletId.trim() ? r.walletId.trim() : undefined,
+          cadence: r.cadence === 'weekly' ? 'weekly' : 'monthly',
+          dayOfMonth: typeof r.dayOfMonth === 'number' ? Math.max(1, Math.min(28, Math.round(r.dayOfMonth))) : undefined,
+          nextDueDate: typeof r.nextDueDate === 'string' ? r.nextDueDate.slice(0, 10) : new Date().toISOString().slice(0, 10),
+          isNeed: typeof r.isNeed === 'boolean' ? r.isNeed : undefined,
+          active: r.active !== false,
+          lastPostedDate: typeof r.lastPostedDate === 'string' ? r.lastPostedDate.slice(0, 10) : undefined,
+          createdAt: typeof r.createdAt === 'string' && r.createdAt ? r.createdAt : new Date().toISOString(),
+          updatedAt: typeof r.updatedAt === 'string' && r.updatedAt ? r.updatedAt : undefined,
+        }))
+    : undefined;
+
+  const normalizedDismissedAlerts: AlertDismissal[] | undefined = Array.isArray(candidateState.dismissedAlerts)
+    ? candidateState.dismissedAlerts
+        .filter((a): a is Record<string, unknown> => Boolean(a && typeof a === 'object'))
+        .filter((a) => typeof a.fingerprint === 'string' && typeof a.dismissedAtIso === 'string')
+        .map((a) => ({ fingerprint: String(a.fingerprint), dismissedAtIso: String(a.dismissedAtIso) }))
+    : undefined;
+
+  const normalizedImpulseVault: ImpulseVaultItem[] | undefined = Array.isArray(candidateState.impulseVault)
+    ? candidateState.impulseVault
+        .filter((i): i is Record<string, unknown> => Boolean(i && typeof i === 'object'))
+        .filter((i) => typeof i.id === 'string' && typeof i.title === 'string' && typeof i.amount === 'number' && i.amount > 0)
+        .map((i): ImpulseVaultItem => ({
+          id: String(i.id).trim(),
+          title: String(i.title).trim().slice(0, 80),
+          category: (typeof i.category === 'string' && i.category.trim()
+            ? i.category.trim()
+            : 'Shopping') as ExpenseCategory,
+          amount: Math.round(Number(i.amount)),
+          walletId: typeof i.walletId === 'string' && i.walletId.trim() ? i.walletId.trim() : undefined,
+          coolHours: i.coolHours === 48 ? 48 : i.coolHours === 72 ? 72 : 24,
+          unlockAtIso: typeof i.unlockAtIso === 'string' ? i.unlockAtIso : new Date().toISOString(),
+          status: i.status === 'skipped' || i.status === 'bought' ? i.status : 'cooling',
+          savedToGoalId: typeof i.savedToGoalId === 'string' ? i.savedToGoalId : undefined,
+          createdAt: typeof i.createdAt === 'string' && i.createdAt ? i.createdAt : new Date().toISOString(),
+          updatedAt: typeof i.updatedAt === 'string' && i.updatedAt ? i.updatedAt : undefined,
+        }))
+    : undefined;
+
   const normalizedState: AppState = {
     profile: {
       ...(profile as unknown as AppState['profile']),
@@ -465,11 +657,36 @@ export function validateAndNormalizeBackupPayload(raw: unknown): ParsedDriveBack
         typeof profile.languagePreference === 'string'
           ? (profile.languagePreference as AppState['profile']['languagePreference'])
           : 'auto',
+      paydayStartDay:
+        typeof profile.paydayStartDay === 'number' && Number.isFinite(profile.paydayStartDay)
+          ? Math.max(1, Math.min(28, Math.round(profile.paydayStartDay)))
+          : 1,
     },
     transactions: normalizedTransactions,
     goals: normalizedGoals,
     budgets: normalizedBudgets,
     debts: normalizedDebts,
+    wallets: normalizedWallets,
+    transfers: normalizedTransfers,
+    recurringRules: normalizedRecurring,
+    dismissedAlerts: normalizedDismissedAlerts,
+    survivalMode:
+      candidateState.survivalMode && typeof candidateState.survivalMode === 'object'
+        ? {
+            active: Boolean((candidateState.survivalMode as Record<string, unknown>).active),
+            activatedAtIso:
+              typeof (candidateState.survivalMode as Record<string, unknown>).activatedAtIso === 'string'
+                ? ((candidateState.survivalMode as Record<string, unknown>).activatedAtIso as string)
+                : undefined,
+            dailyLimitOverrideIdr:
+              typeof (candidateState.survivalMode as Record<string, unknown>).dailyLimitOverrideIdr === 'number'
+                ? Math.round(
+                    (candidateState.survivalMode as Record<string, unknown>).dailyLimitOverrideIdr as number
+                  )
+                : undefined,
+          }
+        : undefined,
+    impulseVault: normalizedImpulseVault,
     tombstones: normalizedTombstones,
     gamification: normalizedGamification,
     supportPreferences:

@@ -1,6 +1,6 @@
-import { QRIS_CONFIG } from '../founder/founderConfig';
+import { FOUNDER_DONATION_CHANNELS, QRIS_CONFIG } from '../founder/founderConfig';
 import { useI18n } from '../i18n';
-import { ArrowLeft, Heart, QrCode } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Heart, QrCode } from 'lucide-react';
 
 interface SupportDevelopmentViewProps {
   onBack: () => void;
@@ -51,15 +51,28 @@ export function SupportDevelopmentView({
             </p>
           </div>
 
-          <div className="pt-2">
+          <div className="pt-2 flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={onOpenQrisModal}
-              className="min-h-[48px] px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold inline-flex items-center gap-2 shadow-xs transition-colors"
+              className="min-h-[48px] px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold inline-flex items-center gap-2 shadow-xs transition-colors"
             >
               <QrCode className="w-5 h-5" aria-hidden="true" />
               <span>{t.support.supportViaQrisBtn}</span>
             </button>
+
+            {FOUNDER_DONATION_CHANNELS.map((ch) => (
+              <a
+                key={ch.id}
+                href={ch.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[48px] px-4 py-3 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1528] text-xs font-extrabold text-[#0F1E3D] dark:text-white hover:border-emerald-500 inline-flex items-center gap-1.5"
+              >
+                <span>{ch.label}</span>
+                <ExternalLink className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+              </a>
+            ))}
           </div>
         </section>
 

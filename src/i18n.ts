@@ -271,6 +271,7 @@ function buildAppDictionary(base: TranslationDictionary): AppTranslationDictiona
     localVault: base.localVault,
     privacy: base.privacy,
     feedback: base.feedback,
+    ext: base.ext,
     levels: base.levels,
     categories: base.categories,
     dreamIcons: base.dreamIcons,

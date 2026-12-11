@@ -1,5 +1,4 @@
 import mascotHappy from '../assets/images/mascot_happy_1796005577040.jpg';
-import { OFFLINE_CHANGELOG } from '../data/changelog';
 import { FOUNDER_IDENTITY } from '../founder/founderConfig';
 import { FOUNDER_AUTH_POLICY } from '../founder/founderDashboardArchitecture';
 import { useI18n } from '../i18n';
@@ -71,8 +70,8 @@ export function AboutDompetView({
           </div>
         </div>
 
-        <div className="mt-6 pt-5 border-t border-white/10 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-          <div className="md:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div className="mt-6 pt-5 border-t border-white/10 space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
             <div>
               <p className="text-slate-400">{t.about.founderLabel}</p>
               <p className="text-sm font-extrabold text-white mt-0.5">
@@ -91,16 +90,31 @@ export function AboutDompetView({
                 {FOUNDER_IDENTITY.role}
               </p>
             </div>
+            <div>
+              <p className="text-slate-400">{t.ext.locationLabel}</p>
+              <p className="text-sm font-bold text-white mt-0.5">
+                {FOUNDER_IDENTITY.locationLabel}
+              </p>
+            </div>
           </div>
 
-          <div className="md:col-span-5 flex flex-col sm:items-end gap-2">
+          <div className="space-y-2">
             <p className="text-xs font-semibold text-slate-300">
               {t.about.officialChannelsTitle}
             </p>
             <SocialBrandIconsRow
+              variant="categorized"
               instagramAria={t.about.instagramAria}
               tiktokAria={t.about.tiktokAria}
               whatsappAria={t.about.whatsappAria}
+              groupLabels={{
+                social: t.ext.socialLabel,
+                website: t.ext.websiteLabel,
+                support: t.ext.supportChannelsLabel,
+                contact: t.ext.contactLabel,
+              }}
+              onOpenQris={onOpenQrisModal}
+              qrisLabel={t.support.supportViaQrisBtn}
             />
           </div>
         </div>
@@ -195,36 +209,6 @@ export function AboutDompetView({
           >
             {t.about.openFounderDashboardBtn}
           </button>
-        </div>
-      </section>
-
-      {/* Offline Release Notes & Changelog */}
-      <section
-        data-testid="offline-changelog-section"
-        className="rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-3"
-      >
-        <h3 className="text-base font-extrabold text-[#0F1E3D] dark:text-white">
-          {t.extended.phase36.changelogTitle}
-        </h3>
-        <div className="space-y-3">
-          {OFFLINE_CHANGELOG.map((rel) => (
-            <article
-              key={rel.version}
-              className="p-4 rounded-2xl bg-slate-50 dark:bg-[#0B1528] border border-slate-200/80 dark:border-slate-800 space-y-1.5"
-            >
-              <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="font-extrabold text-[#0F1E3D] dark:text-white">
-                  v{rel.version} — {rel.title}
-                </span>
-                <span className="font-money text-slate-500 dark:text-slate-400">{rel.dateIso}</span>
-              </div>
-              <ul className="list-disc ps-4 space-y-1 text-xs text-slate-600 dark:text-slate-300">
-                {rel.highlights.map((item, idx) => (
-                  <li key={idx}>{item}</li>
-                ))}
-              </ul>
-            </article>
-          ))}
         </div>
       </section>
     </div>
