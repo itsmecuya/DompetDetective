@@ -1,5 +1,10 @@
 package com.dompetdetective.ui.screens
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -33,9 +38,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.dompetdetective.R
 import com.dompetdetective.data.local.ExperienceMode
 import com.dompetdetective.domain.FinanceMath
@@ -57,6 +64,10 @@ fun ProfileScreen(
     onSaveNickname: (String) -> Unit,
     onToggleTheme: () -> Unit,
     onTogglePrivacyMask: () -> Unit,
+    onSetRemindersEnabled: (Boolean) -> Unit,
+    onSetReminderHour: (Int) -> Unit,
+    onRunReminderCheckNow: () -> Unit,
+    onNotifyMessage: (String) -> Unit,
     onSetAppLockPin: (String) -> Boolean,
     onDisableAppLock: () -> Unit,
     onClearDemoData: () -> Unit,
@@ -69,12 +80,25 @@ fun ProfileScreen(
     onOpenSupport: () -> Unit,
     onOpenQrisDialog: () -> Unit
 ) {
+    val context = LocalContext.current
     val locale = Locale.forLanguageTag(uiState.activeLanguage.languageTag)
     val defaultNickname = stringResource(R.string.default_detective_nickname)
     var nicknameInput by remember(uiState.prefs.nickname, defaultNickname) {
         mutableStateOf(if (uiState.prefs.nickname == "Detective") defaultNickname else uiState.prefs.nickname)
     }
     var confirmWipeOpen by remember { mutableStateOf(false) }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            onSetRemindersEnabled(true)
+            onNotifyMessage(context.getString(R.string.reminders_enabled_notice))
+        } else {
+            onSetRemindersEnabled(false)
+            onNotifyMessage(context.getString(R.string.reminders_permission_denied_notice))
+        }
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -359,6 +383,82 @@ fun ProfileScreen(
                             ) {
                                 Text(stringResource(R.string.profile_set_pin_btn))
                             }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Offline Smart Reminders Card (WorkManager)
+        item {
+            Card(shape = RoundedCornerShape(20.dp)) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.reminders_profile_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = stringResource(R.string.reminders_profile_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.reminders_toggle_label),
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(
+                            checked = uiState.prefs.remindersEnabled,
+                            onCheckedChange = { wantEnable ->
+                                if (!wantEnable) {
+                                    onSetRemindersEnabled(false)
+                                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                    ContextCompat.checkSelfPermission(
+                                        context,
+                                        Manifest.permission.POST_NOTIFICATIONS
+                                    ) != PackageManager.PERMISSION_GRANTED
+                                ) {
+                                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                } else {
+                                    onSetRemindersEnabled(true)
+                                    onNotifyMessage(context.getString(R.string.reminders_enabled_notice))
+                                }
+                            }
+                        )
+                    }
+                    if (uiState.prefs.remindersEnabled) {
+                        Text(
+                            text = stringResource(R.string.reminders_hour_label),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf(9, 12, 19, 21).forEach { hr ->
+                                FilterChip(
+                                    selected = uiState.prefs.reminderHour == hr,
+                                    onClick = { onSetReminderHour(hr) },
+                                    label = { Text("%02d:00".format(hr)) }
+                                )
+                            }
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                onRunReminderCheckNow()
+                                onNotifyMessage(context.getString(R.string.reminders_check_dispatched))
+                            }
+                        ) {
+                            Text(stringResource(R.string.reminders_check_now_btn))
                         }
                     }
                 }

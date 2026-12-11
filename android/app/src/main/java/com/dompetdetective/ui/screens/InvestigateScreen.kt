@@ -22,12 +22,13 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -42,6 +43,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.dompetdetective.R
 import com.dompetdetective.data.local.CanonicalCategories
+import com.dompetdetective.domain.CoolingVaultEngine
+import com.dompetdetective.domain.CoolingVaultItem
 import com.dompetdetective.domain.FinanceMath
 import com.dompetdetective.ui.theme.AmberClue
 import com.dompetdetective.ui.theme.NeonGreen
@@ -52,6 +55,8 @@ import java.util.Locale
 @Composable
 fun InvestigateScreen(
     uiState: DompetUiState,
+    requestedSubTab: Int? = null,
+    onSubTabConsumed: () -> Unit = {},
     onSolveCase: (caseId: String) -> Unit,
     onCreateGoal: (
         name: String,
@@ -61,13 +66,25 @@ fun InvestigateScreen(
         iconKey: String
     ) -> Unit,
     onDepositGoal: (goalId: String, amountIdr: Long) -> Unit,
-    onDeleteGoal: (goalId: String) -> Unit
+    onDeleteGoal: (goalId: String) -> Unit,
+    onAddCoolingItem: (name: String, amountIdr: Long, categoryKey: String, hours: Int) -> Unit,
+    onSkipCoolingItem: (itemId: String, depositGoalId: String?) -> Unit,
+    onPurchaseCoolingItem: (CoolingVaultItem) -> Unit,
+    onDeleteCoolingItem: (itemId: String) -> Unit
 ) {
     val locale = Locale.forLanguageTag(uiState.activeLanguage.languageTag)
     var selectedTab by remember { mutableIntStateOf(0) }
+    val activeCoolingCount = uiState.coolingItems.count { it.status == CoolingVaultEngine.STATUS_COOLING }
+
+    LaunchedEffect(requestedSubTab) {
+        if (requestedSubTab != null && requestedSubTab in 0..3) {
+            selectedTab = requestedSubTab
+            onSubTabConsumed()
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        TabRow(selectedTabIndex = selectedTab) {
+        ScrollableTabRow(selectedTabIndex = selectedTab, edgePadding = 8.dp) {
             Tab(
                 selected = selectedTab == 0,
                 onClick = { selectedTab = 0 },
@@ -82,6 +99,11 @@ fun InvestigateScreen(
                 selected = selectedTab == 2,
                 onClick = { selectedTab = 2 },
                 text = { Text(stringResource(R.string.investigate_tabs_timemachine)) }
+            )
+            Tab(
+                selected = selectedTab == 3,
+                onClick = { selectedTab = 3 },
+                text = { Text(stringResource(R.string.investigate_tabs_cooling, activeCoolingCount)) }
             )
         }
 
@@ -357,7 +379,7 @@ fun InvestigateScreen(
                     }
                 }
             }
-            else -> {
+            2 -> {
                 var selectedGoalId by remember(uiState.goals) {
                     mutableStateOf(uiState.goals.firstOrNull()?.id)
                 }
@@ -460,6 +482,213 @@ fun InvestigateScreen(
                                                 fontWeight = FontWeight.Bold,
                                                 style = MaterialTheme.typography.bodySmall
                                             )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            else -> {
+                var itemName by remember { mutableStateOf("") }
+                var amountText by remember { mutableStateOf("") }
+                var selectedCategory by remember { mutableStateOf("Shopping") }
+                var selectedHours by remember { mutableIntStateOf(24) }
+                val nowMs = System.currentTimeMillis()
+                val activeItems = uiState.coolingItems.filter { it.status == CoolingVaultEngine.STATUS_COOLING }
+                val skippedItems = uiState.coolingItems.filter { it.status == CoolingVaultEngine.STATUS_SKIPPED }
+                val totalSavedBySkipping = skippedItems.sumOf { it.amountIdr }
+                val firstGoal = uiState.goals.firstOrNull()
+
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    item {
+                        Text(
+                            text = stringResource(R.string.cooling_kicker),
+                            color = NeonGreen,
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                        Text(
+                            text = stringResource(R.string.cooling_title),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        Text(
+                            text = stringResource(R.string.cooling_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    if (skippedItems.isNotEmpty()) {
+                        item {
+                            Card(
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                                shape = RoundedCornerShape(16.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(14.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.cooling_saved_summary_label, skippedItems.size),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        text = FinanceMath.formatIdr(totalSavedBySkipping, locale, masked = uiState.prefs.privacyMaskEnabled),
+                                        color = NeonGreen,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    item {
+                        Card(shape = RoundedCornerShape(18.dp)) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.cooling_form_title),
+                                    fontWeight = FontWeight.Bold
+                                )
+                                OutlinedTextField(
+                                    value = itemName,
+                                    onValueChange = { itemName = it.take(60) },
+                                    label = { Text(stringResource(R.string.cooling_item_label)) },
+                                    placeholder = { Text(stringResource(R.string.cooling_item_placeholder)) },
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                OutlinedTextField(
+                                    value = amountText,
+                                    onValueChange = { amountText = it.filter(Char::isDigit).take(12) },
+                                    label = { Text(stringResource(R.string.tx_modal_amount_label)) },
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    listOf("Shopping", "Snacks & Drinks", "Games & Hobbies", "Other Expense").forEach { cat ->
+                                        FilterChip(
+                                            selected = selectedCategory == cat,
+                                            onClick = { selectedCategory = cat },
+                                            label = { Text(stringResource(CanonicalCategories.labelRes(cat))) }
+                                        )
+                                    }
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    CoolingVaultEngine.ALLOWED_HOURS.forEach { hrs ->
+                                        FilterChip(
+                                            selected = selectedHours == hrs,
+                                            onClick = { selectedHours = hrs },
+                                            label = { Text(stringResource(R.string.cooling_hours_chip, hrs)) }
+                                        )
+                                    }
+                                }
+                                Button(
+                                    onClick = {
+                                        val amt = amountText.toLongOrNull() ?: 0L
+                                        if (itemName.trim().length >= 2 && amt > 0L) {
+                                            onAddCoolingItem(itemName.trim(), amt, selectedCategory, selectedHours)
+                                            itemName = ""
+                                            amountText = ""
+                                        }
+                                    },
+                                    colors = ButtonDefaults.buttonColors(containerColor = NeonGreen),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(stringResource(R.string.cooling_freeze_btn))
+                                }
+                            }
+                        }
+                    }
+
+                    if (activeItems.isEmpty()) {
+                        item {
+                            Text(
+                                text = stringResource(R.string.cooling_empty_state),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    } else {
+                        items(activeItems, key = { it.id }) { item ->
+                            val remMs = CoolingVaultEngine.remainingMs(item, nowMs)
+                            val remHours = remMs / (60L * 60L * 1000L)
+                            val remMins = (remMs % (60L * 60L * 1000L)) / (60L * 1000L)
+                            val ready = CoolingVaultEngine.isReadyForDecision(item, nowMs)
+
+                            Card(shape = RoundedCornerShape(18.dp)) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(text = item.itemName, fontWeight = FontWeight.ExtraBold)
+                                            Text(
+                                                text = stringResource(CanonicalCategories.labelRes(item.categoryKey)),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        Text(
+                                            text = FinanceMath.formatIdr(item.amountIdr, locale, masked = uiState.prefs.privacyMaskEnabled),
+                                            color = AmberClue,
+                                            fontWeight = FontWeight.ExtraBold
+                                        )
+                                    }
+                                    Text(
+                                        text = if (ready) {
+                                            stringResource(R.string.cooling_ready_to_decide)
+                                        } else {
+                                            stringResource(R.string.cooling_time_left, remHours.toInt(), remMins.toInt())
+                                        },
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = if (ready) NeonGreen else AmberClue,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Button(
+                                            onClick = { onSkipCoolingItem(item.id, firstGoal?.id) },
+                                            colors = ButtonDefaults.buttonColors(containerColor = NeonGreen)
+                                        ) {
+                                            Text(
+                                                if (firstGoal != null) {
+                                                    stringResource(R.string.cooling_skip_to_goal_btn)
+                                                } else {
+                                                    stringResource(R.string.cooling_skip_xp_btn)
+                                                }
+                                            )
+                                        }
+                                        OutlinedButton(onClick = { onPurchaseCoolingItem(item) }) {
+                                            Text(stringResource(R.string.cooling_still_buy_btn))
+                                        }
+                                        TextButton(onClick = { onDeleteCoolingItem(item.id) }) {
+                                            Text(stringResource(R.string.common_delete))
                                         }
                                     }
                                 }

@@ -51,6 +51,7 @@ object DetectiveXpRules {
     const val GOAL_DEPOSIT_XP = 20
     const val GOAL_HIT_XP = 60
     const val CASE_SOLVED_XP = 30
+    const val COOLING_SKIP_XP = 40
     const val ESCAPE_ROOM_FIRST_XP = 100
 }
 

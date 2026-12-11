@@ -197,7 +197,16 @@ object AndroidUpdateChecker {
         }
 
         val tagName = json.optString("tag_name", "").trim()
-        val releaseUrl = json.optString("html_url", contract.releasesPageUrl).ifBlank { contract.releasesPageUrl }
+        val rawHtmlUrl = json.optString("html_url", "").trim()
+        val expectedRepoPrefix = "${FounderIdentity.GITHUB_REPO_URL}/".lowercase()
+        val releaseUrl = if (
+            rawHtmlUrl.lowercase().startsWith(expectedRepoPrefix) ||
+            rawHtmlUrl.equals(FounderIdentity.GITHUB_REPO_URL, ignoreCase = true)
+        ) {
+            rawHtmlUrl
+        } else {
+            contract.releasesPageUrl
+        }
         if (!isValidSemverTag(tagName)) {
             return ReleaseMetadata(
                 status = UpdateCheckStatus.ERROR,
@@ -523,8 +532,8 @@ object AndroidUpdateChecker {
         val installedInfo = pm.getPackageInfo(context.packageName, archiveFlags)
         val installedCerts = extractCertSha256Set(installedInfo)
         val archiveCerts = extractCertSha256Set(archiveInfo)
-        if (installedCerts.isNotEmpty() && archiveCerts.intersect(installedCerts).isEmpty()) {
-            return ApkVerificationResult.Rejected("APK signing certificate does not match installed app.")
+        if (installedCerts.isEmpty() || archiveCerts.isEmpty() || archiveCerts.intersect(installedCerts).isEmpty()) {
+            return ApkVerificationResult.Rejected("APK signing certificate verification failed.")
         }
 
         return ApkVerificationResult.Verified(apkFile = apkFile, sha256Hex = actualSha256)
@@ -580,6 +589,10 @@ class ApkDownloadController {
             }
             if (conn.responseCode !in 200..299) {
                 return@withContext Result.failure(IllegalStateException("Download HTTP ${conn.responseCode}"))
+            }
+            val resolvedProtocol = conn.url?.protocol?.lowercase()
+            if (resolvedProtocol != "https") {
+                return@withContext Result.failure(SecurityException("Insecure non-HTTPS APK redirect rejected"))
             }
 
             val totalBytes = conn.contentLengthLong

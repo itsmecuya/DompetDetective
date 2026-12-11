@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="quick_add_expense"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/shortcut_quick_expense_short"
+        android:shortcutLongLabel="@string/shortcut_quick_expense_long">
+        <intent
+            android:action="com.dompetdetective.ACTION_QUICK_ADD_EXPENSE"
+            android:targetPackage="com.dompetdetective"
+            android:targetClass="com.dompetdetective.MainActivity">
+            <extra
+                android:name="dompet_quick_add_type"
+                android:value="expense" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="scan_receipt"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/shortcut_scan_receipt_short"
+        android:shortcutLongLabel="@string/shortcut_scan_receipt_long">
+        <intent
+            android:action="com.dompetdetective.ACTION_SCAN_RECEIPT"
+            android:targetPackage="com.dompetdetective"
+            android:targetClass="com.dompetdetective.MainActivity">
+            <extra
+                android:name="dompet_quick_add_type"
+                android:value="expense" />
+            <extra
+                android:name="dompet_open_scan_receipt"
+                android:value="true" />
+        </intent>
+    </shortcut>
+</shortcuts>

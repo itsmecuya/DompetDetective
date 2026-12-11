@@ -1,11 +1,11 @@
 # RESUME — DOMPET DETECTIVE
 
-## 1. Completed Milestone (`DD-FINAL-RELEASE-CANDIDATE-005`)
-- **Update Checker & Notification Audit + Fix:** Audited Web (`updateChecker.ts`, `UpdateNotification.tsx`, `AboutView.tsx`, `App.tsx`) and Android (`UpdateChecker.kt`, `UpdateNotificationManager.kt`, `UpdateBannerComponents.kt`, `AndroidManifest.xml`, `file_paths.xml`). Fixed unstable `onUpdateChecked` callback prop in `src/App.tsx` (`useCallback`) and `src/components/AboutView.tsx` (`useRef` guard) so opening About does not re-trigger update checks across re-renders.
-- **Responsive Preview Screenshots (21/21 Web PWA):** Located container Chromium headless shell + Playwright and captured 21 genuine PNGs using synthetic demo data (`desktop/` 8 at `1440x900`, `tablet/` 5 at `768x1024`, `mobile/` 8 at `390x844`).
-- **Documentation & Final Verification:** Embedded the 21-screenshot responsive gallery into `README.md`, updated `CHANGELOG.md` `[Unreleased]`, `assets/screenshots/README.md`, `AI-HANDOFF/*`, and `DD_*` checkpoints; verified **91/91** `node:test`, `tsc --noEmit`, `eslint firestore.rules`, `vite build`, 85/85 Markdown links, and Android static parity.
+## 1. Completed Milestone (`DD-ANDROID-RELEASE-SAFETY-AUDIT-001`)
+- **Android Security & Play Protect Audit:** Audited entire Android manifest, permissions, FileProvider, updater, crypto, logging, R8, and dependencies in [`docs/ANDROID_PLAY_PROTECT_READINESS_AUDIT.md`](../docs/ANDROID_PLAY_PROTECT_READINESS_AUDIT.md). Traced `REQUEST_INSTALL_PACKAGES` exclusively to GitHub APK updater (`UpdateChecker.kt`), added `usesCleartextTraffic="false"`, `network_security_config.xml`, `data_extraction_rules.xml`, `backup_rules.xml`, and hardened updater redirect/cert/URL checks.
+- **Android 16 Baseline & Android 17 Compatibility:** Updated AGP `8.9.1`, Gradle `8.11.1`, `compileSdk = 36`, `targetSdk = 36` (preserving `minSdk = 26`, Kotlin `2.0.21`, Room v1, JVM 17); added `enableEdgeToEdge()` + `WindowInsets.safeDrawing` / `imePadding()` on `OnboardingScreen.kt` and the App Lock PIN overlay in `MainActivity.kt`.
+- **GitHub Actions CI & Checklist:** Created quota-efficient [`.github/workflows/android-verify.yml`](../.github/workflows/android-verify.yml) (API 36 `testDebugUnitTest` + `lintDebug` on Android changes, opt-in `workflow_dispatch` API 37 emulator check, zero APK builds) and [`docs/ANDROID_RELEASE_SAFETY_CHECKLIST.md`](../docs/ANDROID_RELEASE_SAFETY_CHECKLIST.md).
 
-## 2. Next Actions for User (Local Terminal / Android Studio)
-1. Pull updated files from AI Studio into local branch `main`, inspect `git status` / `git diff`, and commit/push manually when ready.
-2. Run Android Gradle QA on JDK 17 + Android SDK (`cd android && ./gradlew testDebugUnitTest lintDebug`) and verify on Redmi Note 8 Pro / emulator per [`docs/ANDROID_VERIFICATION.md`](../docs/ANDROID_VERIFICATION.md).
-3. Deploy Web PWA on Vercel (`npx vercel --prod` or import `itsmecuya/DompetDetective` in Vercel Dashboard) per [`docs/PWA_DEPLOYMENT.md`](../docs/PWA_DEPLOYMENT.md), and sync any external `itsmecuya.vercel.app` updates separately.
+## 2. Next Actions for User
+1. **Pull Changes & Sync to GitHub:** Pull changes from AI Studio into local `main` and push when ready so GitHub Actions executes `Verify Android (API 36 Baseline)` automatically.
+2. **Optional API 37 Emulator Test:** Trigger `Android Verify (Quota-Efficient)` manually via GitHub Actions `Run workflow` with `run_api37_emulator = true` when ready to validate Android 17 runtime behavior.
+3. **Pre-Release Local Verification:** Complete [`docs/ANDROID_RELEASE_SAFETY_CHECKLIST.md`](../docs/ANDROID_RELEASE_SAFETY_CHECKLIST.md) (release keystore signing locally, `apksigner verify`, SHA-256 checksum in release notes, **Android Developer Console** registration for Indonesia enforcement, and real-device Play Protect sideload testing).

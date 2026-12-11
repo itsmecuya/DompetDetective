@@ -1,0 +1,168 @@
+name: Android Verify (Quota-Efficient)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'android/**'
+      - '.github/workflows/android-verify.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'android/**'
+      - '.github/workflows/android-verify.yml'
+  workflow_dispatch:
+    inputs:
+      run_api37_emulator:
+        description: 'Run optional Android 17 (API 37) emulator compatibility check (uses macOS runner quota)'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-android-api36:
+    name: Verify Android (API 36 Baseline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Verify Manifest, SDK Baseline, Wrapper Checksum & Permissions
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q 'compileSdk = 36' android/app/build.gradle.kts
+          grep -q 'targetSdk = 36' android/app/build.gradle.kts
+          grep -q 'minSdk = 26' android/app/build.gradle.kts
+          grep -q 'distributionSha256Sum=' android/gradle/wrapper/gradle-wrapper.properties
+          grep -q 'android:allowBackup="false"' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:usesCleartextTraffic="false"' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:networkSecurityConfig="@xml/network_security_config"' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:dataExtractionRules="@xml/data_extraction_rules"' android/app/src/main/AndroidManifest.xml
+
+          # Block sensitive/Play-Protect-red-flag permissions unconditionally
+          if grep -rnE 'READ_SMS|RECEIVE_SMS|SEND_SMS|BIND_ACCESSIBILITY_SERVICE|BIND_NOTIFICATION_LISTENER_SERVICE|SYSTEM_ALERT_WINDOW|QUERY_ALL_PACKAGES|MANAGE_EXTERNAL_STORAGE|RECEIVE_BOOT_COMPLETED' android/app/src/main/AndroidManifest.xml; then
+            echo "::error::Disallowed high-risk Android permission detected in AndroidManifest.xml"
+            exit 1
+          fi
+
+          # Block accidental cleartext HTTP URLs in Android main sources (ignore XML namespace URIs and binaries)
+          if grep -rnI 'http://' android/app/src/main/ | grep -v 'http://schemas.android.com/'; then
+            echo "::error::Cleartext HTTP URL found in android/app/src/main/"
+            exit 1
+          fi
+
+      - name: Initialize Android SDK Environment
+        uses: android-actions/setup-android@v3
+
+      - name: Cache Minimal Android SDK Platforms (API 36)
+        id: sdk-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.ANDROID_HOME }}/platforms/android-36
+            ${{ env.ANDROID_HOME }}/build-tools/36.0.0
+          key: android-sdk-api36-${{ runner.os }}-${{ hashFiles('android/app/build.gradle.kts', 'android/build.gradle.kts') }}
+
+      - name: Install Android 16 SDK Components (Cache Miss Only)
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+
+      - name: Setup Gradle & Cache Wrapper/Dependencies
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-root-directory: android
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      - name: Grant Execute Permission to Gradle Wrapper
+        working-directory: android
+        run: chmod +x gradlew
+
+      - name: Run JVM Unit Tests (testDebugUnitTest)
+        working-directory: android
+        run: ./gradlew testDebugUnitTest --no-daemon --stacktrace
+
+      - name: Run Android Lint (lintDebug)
+        working-directory: android
+        run: ./gradlew lintDebug --no-daemon --stacktrace
+
+      - name: Upload Test & Lint Reports (Failure Only)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-api36-failure-reports-${{ github.run_id }}
+          path: |
+            android/app/build/reports/tests/testDebugUnitTest/
+            android/app/build/reports/lint-results-debug.html
+            android/app/build/reports/lint-results-debug.xml
+          retention-days: 5
+          if-no-files-found: ignore
+
+  verify-android-17-emulator:
+    name: Android 17 (API 37) Runtime Compatibility Emulator
+    needs: verify-android-api36
+    if: github.event_name == 'workflow_dispatch' && inputs.run_api37_emulator == true
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle Cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-root-directory: android
+
+      - name: Grant Execute Permission to Gradle Wrapper
+        working-directory: android
+        run: chmod +x gradlew
+
+      - name: Boot Android 17 (API 37) Emulator & Check Runtime Compatibility
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 37
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: |
+            set -euo pipefail
+            adb shell getprop ro.build.version.sdk
+            cd android
+            ./gradlew connectedDebugAndroidTest --no-daemon --stacktrace
+
+      - name: Upload Emulator Reports (Failure Only)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-api37-emulator-failure-${{ github.run_id }}
+          path: android/app/build/reports/androidTests/connected/
+          retention-days: 3
+          if-no-files-found: ignore

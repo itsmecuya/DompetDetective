@@ -1,6 +1,6 @@
 # DD_TASK_QUEUE — Dompet Detective
 
-**Task ID:** `DD-MASTER-PRODUCT-STRATEGY-001` (Latest Release Candidate Audit: `DD-FINAL-RELEASE-CANDIDATE-005`)  
+**Task ID:** `DD-MASTER-PRODUCT-STRATEGY-001` (Latest Audit: `DD-ANDROID-RELEASE-SAFETY-AUDIT-001`)  
 **Execution Order:** Sequential per Priority Gate (`P0` -> `P1` -> `P2` -> `P3` -> `P4`), selaras dengan `DD_IMPLEMENTATION_ROADMAP.md` dan `DD_PRODUCT_FEATURE_CATALOG.md`.
 
 ---
@@ -8,6 +8,8 @@
 ## Legend
 - **Platform:** `Android` | `Web` | `Both`
 - **Status:** `READY` | `BLOCKED_BY_DEP` | `PENDING_LOCAL_BUILD` | `DONE`
+
+> **Release Safety & CI Audit (`DD-ANDROID-RELEASE-SAFETY-AUDIT-001`):** `DONE` statically — AGP `8.9.1`, Gradle `8.11.1`, `compileSdk = 36`, `targetSdk = 36`, `minSdk = 26`, Edge-to-Edge insets, `network_security_config.xml`, `data_extraction_rules.xml`, `UpdateChecker.kt` hardening, `.github/workflows/android-verify.yml`, [`docs/ANDROID_PLAY_PROTECT_READINESS_AUDIT.md`](docs/ANDROID_PLAY_PROTECT_READINESS_AUDIT.md), and [`docs/ANDROID_RELEASE_SAFETY_CHECKLIST.md`](docs/ANDROID_RELEASE_SAFETY_CHECKLIST.md). Gradle execution & real-device Play Protect test remain `PENDING CI / MANUAL VERIFICATION`.
 
 ---
 

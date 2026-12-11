@@ -668,4 +668,60 @@
     <string name="update_detail_version_compare" tools:ignore="MissingTranslation">Installed: v%1$s -> Latest: v%2$s</string>
     <string name="update_detail_published" tools:ignore="MissingTranslation">Published: %1$s</string>
     <string name="update_detail_download_btn" tools:ignore="MissingTranslation">Download Update</string>
+    <string name="home_scan_receipt_btn" tools:ignore="MissingTranslation">Scan Receipt (Offline)</string>
+    <string name="ocr_section_title" tools:ignore="MissingTranslation">Offline Receipt Scanner</string>
+    <string name="ocr_section_desc" tools:ignore="MissingTranslation">Reads receipt totals &amp; store name on-device with zero uploads. Review before saving.</string>
+    <string name="ocr_camera_btn" tools:ignore="MissingTranslation">Camera</string>
+    <string name="ocr_gallery_btn" tools:ignore="MissingTranslation">Gallery</string>
+    <string name="ocr_scanning_label" tools:ignore="MissingTranslation">Scanning receipt offline…</string>
+    <string name="ocr_scan_success" tools:ignore="MissingTranslation">Receipt scanned offline. Please review the details below.</string>
+    <string name="ocr_scan_partial_amount_missing" tools:ignore="MissingTranslation">Text detected, but total amount was unclear. Please enter the amount manually.</string>
+    <string name="ocr_scan_no_text" tools:ignore="MissingTranslation">No readable receipt text found. Try a clearer photo or enter manually.</string>
+    <string name="ocr_camera_unavailable" tools:ignore="MissingTranslation">Unable to launch camera on this device.</string>
+    <string name="wallet_debt_due_date_label" tools:ignore="MissingTranslation">Due date (optional, YYYY-MM-DD)</string>
+    <string name="wallet_debt_due_badge" tools:ignore="MissingTranslation">Due: %1$s</string>
+    <string name="investigate_tabs_cooling" tools:ignore="MissingTranslation">Cooling (%1$d)</string>
+    <string name="cooling_kicker" tools:ignore="MissingTranslation">IMPULSE COOLING VAULT</string>
+    <string name="cooling_title" tools:ignore="MissingTranslation">Freeze Impulse Cravings</string>
+    <string name="cooling_subtitle" tools:ignore="MissingTranslation">Wait 24h–72h before buying non-essential wants. Skip after cooling to earn +40 XP!</string>
+    <string name="cooling_saved_summary_label" tools:ignore="MissingTranslation">Skipped cravings (%1$d)</string>
+    <string name="cooling_form_title" tools:ignore="MissingTranslation">Put a Craving on Ice</string>
+    <string name="cooling_item_label" tools:ignore="MissingTranslation">Item or temptation name</string>
+    <string name="cooling_item_placeholder" tools:ignore="MissingTranslation">e.g. Mechanical keyboard / Iced boba</string>
+    <string name="cooling_hours_chip" tools:ignore="MissingTranslation">%1$dh</string>
+    <string name="cooling_freeze_btn" tools:ignore="MissingTranslation">Freeze in Cooling Vault</string>
+    <string name="cooling_empty_state" tools:ignore="MissingTranslation">No active cooling items right now. Freeze an impulse buy above to test your willpower.</string>
+    <string name="cooling_ready_to_decide" tools:ignore="MissingTranslation">Cooling finished — ready for your decision!</string>
+    <string name="cooling_time_left" tools:ignore="MissingTranslation">%1$dh %2$dm remaining</string>
+    <string name="cooling_skip_to_goal_btn" tools:ignore="MissingTranslation">Skip &amp; Divert to Goal (+40 XP)</string>
+    <string name="cooling_skip_xp_btn" tools:ignore="MissingTranslation">Skip &amp; Save (+40 XP)</string>
+    <string name="cooling_still_buy_btn" tools:ignore="MissingTranslation">Still Buy</string>
+    <string name="reminders_channel_name" tools:ignore="MissingTranslation">Offline Detective Reminders</string>
+    <string name="reminders_channel_desc" tools:ignore="MissingTranslation">Privacy-safe offline alerts for debt due dates, Cooling Vault timers, and daily streak logs.</string>
+    <string name="reminders_profile_title" tools:ignore="MissingTranslation">Offline Smart Reminders</string>
+    <string name="reminders_profile_desc" tools:ignore="MissingTranslation">Runs locally on-device with zero servers and hides Rupiah balances in notifications.</string>
+    <string name="reminders_toggle_label" tools:ignore="MissingTranslation">Enable local reminders</string>
+    <string name="reminders_hour_label" tools:ignore="MissingTranslation">Daily streak check hour</string>
+    <string name="reminders_check_now_btn" tools:ignore="MissingTranslation">Check Due Reminders Now</string>
+    <string name="reminders_enabled_notice" tools:ignore="MissingTranslation">Offline reminders enabled.</string>
+    <string name="reminders_permission_denied_notice" tools:ignore="MissingTranslation">Notification permission was not granted. Reminders remain off.</string>
+    <string name="reminders_check_dispatched" tools:ignore="MissingTranslation">Reminder check scheduled locally.</string>
+    <string name="reminders_cooling_notif_title" tools:ignore="MissingTranslation">Cooling Vault Timer Finished</string>
+    <string name="reminders_cooling_notif_single" tools:ignore="MissingTranslation">Ready to decide on &quot;%1$s&quot;? Skip it to earn +40 Detective XP.</string>
+    <string name="reminders_cooling_notif_multi" tools:ignore="MissingTranslation">%1$d cooled wishlist items are ready for your decision.</string>
+    <string name="reminders_debt_notif_title" tools:ignore="MissingTranslation">Debt &amp; Receivable Due Soon</string>
+    <string name="reminders_debt_notif_body" tools:ignore="MissingTranslation">%1$d debt/receivable records have upcoming or overdue dates. Tap to review.</string>
+    <string name="reminders_daily_notif_title" tools:ignore="MissingTranslation">Keep Your Detective Streak Alive</string>
+    <string name="reminders_daily_notif_body" tools:ignore="MissingTranslation">Log at least one transaction today to keep your streak and XP growing.</string>
+    <string name="widget_name" tools:ignore="MissingTranslation">Dompet Detective Quick Vault</string>
+    <string name="widget_description" tools:ignore="MissingTranslation">Shows your local balance, today spend, streak, and 1-tap quick add buttons.</string>
+    <string name="widget_header_title" tools:ignore="MissingTranslation">DOMPET DETECTIVE</string>
+    <string name="widget_streak_badge" tools:ignore="MissingTranslation">Streak %1$dd</string>
+    <string name="widget_today_spend" tools:ignore="MissingTranslation">Today spend: %1$s</string>
+    <string name="widget_quick_expense_btn" tools:ignore="MissingTranslation">- Expense</string>
+    <string name="widget_quick_income_btn" tools:ignore="MissingTranslation">+ Income</string>
+    <string name="shortcut_quick_expense_short" tools:ignore="MissingTranslation">Quick Expense</string>
+    <string name="shortcut_quick_expense_long" tools:ignore="MissingTranslation">Add Quick Expense</string>
+    <string name="shortcut_scan_receipt_short" tools:ignore="MissingTranslation">Scan Receipt</string>
+    <string name="shortcut_scan_receipt_long" tools:ignore="MissingTranslation">Scan Receipt Offline</string>
 </resources>

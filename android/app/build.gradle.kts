@@ -7,12 +7,12 @@ plugins {
 
 android {
     namespace = "com.dompetdetective"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.dompetdetective"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 200
         versionName = "2.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -72,6 +72,16 @@ dependencies {
 
     // Preferences DataStore
     implementation("androidx.datastore:datastore-preferences:1.1.1")
+
+    // Offline On-Device Receipt OCR (bundled Latin model — works offline)
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+
+    // Offline Local Reminders (WorkManager)
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
+
+    // Home Screen Widget (Jetpack Glance)
+    implementation("androidx.glance:glance-appwidget:1.1.1")
+    implementation("androidx.glance:glance-material3:1.1.1")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")

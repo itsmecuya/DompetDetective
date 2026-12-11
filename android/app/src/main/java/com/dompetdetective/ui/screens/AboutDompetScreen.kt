@@ -100,7 +100,9 @@ fun AboutDompetScreen(
     }
 
     fun openExternalUrl(url: String) {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+        val parsed = runCatching { Uri.parse(url) }.getOrNull() ?: return
+        if (!parsed.scheme.equals("https", ignoreCase = true)) return
+        val intent = Intent(Intent.ACTION_VIEW, parsed)
         val hostActivity = context.findActivity()
         if (hostActivity == null) {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

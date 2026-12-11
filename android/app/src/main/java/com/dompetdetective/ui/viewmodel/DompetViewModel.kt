@@ -20,6 +20,8 @@ import com.dompetdetective.data.local.SavingsGoalEntity
 import com.dompetdetective.data.local.TransactionEntity
 import com.dompetdetective.data.local.WalletAccountEntity
 import com.dompetdetective.data.local.WalletTransferEntity
+import com.dompetdetective.domain.CoolingVaultEngine
+import com.dompetdetective.domain.CoolingVaultItem
 import com.dompetdetective.domain.DailyBarPoint
 import com.dompetdetective.domain.DetectiveLevelInfo
 import com.dompetdetective.domain.DetectiveXpRules
@@ -33,6 +35,8 @@ import com.dompetdetective.domain.TransactionSavePlanner
 import com.dompetdetective.founder.SupportPromptEvaluator
 import com.dompetdetective.i18n.LocaleManager
 import com.dompetdetective.i18n.SupportedAppLanguage
+import com.dompetdetective.reminders.ReminderScheduler
+import com.dompetdetective.widget.WidgetUpdater
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -64,6 +68,7 @@ data class DompetUiState(
     val weeklyBars: List<DailyBarPoint> = emptyList(),
     val levelInfo: DetectiveLevelInfo = FinanceMath.detectiveLevel(0),
     val cases: List<InvestigationCase> = emptyList(),
+    val coolingItems: List<CoolingVaultItem> = emptyList(),
     val showGentleSupportPrompt: Boolean = false,
     val hasPreRestoreSnapshot: Boolean = false,
     val statusNotice: String? = null
@@ -171,6 +176,8 @@ class DompetViewModel(application: Application) : AndroidViewModel(application) 
             completedQuizzesCount = effectivePrefs.completedQuizIds.size
         )
 
+        val coolingItems = CoolingVaultEngine.parseList(effectivePrefs.coolingVaultJson)
+
         DompetUiState(
             ready = true,
             prefs = effectivePrefs,
@@ -189,6 +196,7 @@ class DompetViewModel(application: Application) : AndroidViewModel(application) 
             weeklyBars = weeklyBars,
             levelInfo = levelInfo,
             cases = cases,
+            coolingItems = coolingItems,
             showGentleSupportPrompt = showPrompt,
             hasPreRestoreSnapshot = hasSnap,
             statusNotice = notice
@@ -233,6 +241,8 @@ class DompetViewModel(application: Application) : AndroidViewModel(application) 
             context = localizedCtx,
             onSeedCompleted = { prefsStore.markDemoSeeded() }
         )
+        ReminderScheduler.syncPeriodicSchedule(appCtx, prefs.remindersEnabled)
+        WidgetUpdater.refreshAll(appCtx)
         localeRefreshSignal.value += 1
     }
 
@@ -331,12 +341,14 @@ class DompetViewModel(application: Application) : AndroidViewModel(application) 
                 advanceMissionProgress("mission-log-today", 1)
                 advanceMissionProgress("challenge-30d-budget", 1)
             }
+            WidgetUpdater.refreshAll(getApplication())
         }
     }
 
     fun deleteTransaction(id: String) {
         viewModelScope.launch {
             dao.deleteTransactionById(id)
+            WidgetUpdater.refreshAll(getApplication())
         }
     }
 
@@ -353,12 +365,14 @@ class DompetViewModel(application: Application) : AndroidViewModel(application) 
                     isDefault = false
                 )
             )
+            WidgetUpdater.refreshAll(getApplication())
         }
     }
 
     fun deleteWallet(walletId: String) {
         viewModelScope.launch {
             dao.deleteNonDefaultWallet(walletId)
+            WidgetUpdater.refreshAll(getApplication())
         }
     }
 
@@ -382,6 +396,7 @@ class DompetViewModel(application: Application) : AndroidViewModel(application) 
                     createdAtIso = Instant.now().toString()
                 )
             )
+            WidgetUpdater.refreshAll(getApplication())
         }
     }
 
@@ -527,6 +542,7 @@ class DompetViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             dao.clearDemoRecordsAtomically()
             prefsStore.clearDemoActive()
+            WidgetUpdater.refreshAll(getApplication())
         }
     }
 
@@ -537,6 +553,7 @@ class DompetViewModel(application: Application) : AndroidViewModel(application) 
                 defaultMissions = DemoSeedFactory.defaultMissions()
             )
             prefsStore.resetAllForWipe()
+            WidgetUpdater.refreshAll(getApplication())
         }
     }
 
@@ -657,6 +674,7 @@ class DompetViewModel(application: Application) : AndroidViewModel(application) 
                 )
             }
             statusNotice.value = localizedCtx.getString(R.string.notice_restore_success, s.transactions.size)
+            WidgetUpdater.refreshAll(getApplication())
         } else if (result is BackupSchemaValidator.ValidationResult.Invalid) {
             statusNotice.value = formatBackupValidationError(localizedCtx, result)
         }
@@ -699,6 +717,7 @@ class DompetViewModel(application: Application) : AndroidViewModel(application) 
                     PreRestoreSnapshotStore.clearSnapshot(getApplication())
                     hasPreRestoreSnapshot.value = false
                     statusNotice.value = localizedCtx.getString(R.string.notice_rollback_success)
+                    WidgetUpdater.refreshAll(getApplication())
                 }
                 is BackupSchemaValidator.ValidationResult.Invalid -> {
                     statusNotice.value = formatBackupValidationError(localizedCtx, validated)
@@ -718,6 +737,97 @@ class DompetViewModel(application: Application) : AndroidViewModel(application) 
     fun togglePrivacyMask() {
         viewModelScope.launch {
             prefsStore.togglePrivacyMask()
+            WidgetUpdater.refreshAll(getApplication())
+        }
+    }
+
+    fun setRemindersEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            prefsStore.setRemindersEnabled(enabled)
+            ReminderScheduler.syncPeriodicSchedule(getApplication(), enabled)
+        }
+    }
+
+    fun setReminderHour(hour: Int) {
+        viewModelScope.launch {
+            prefsStore.setReminderHour(hour)
+        }
+    }
+
+    fun runReminderCheckNow() {
+        ReminderScheduler.triggerImmediateCheck(getApplication())
+    }
+
+    fun addCoolingItem(
+        itemName: String,
+        amountIdr: Long,
+        categoryKey: String,
+        coolingHours: Int
+    ) {
+        val created = CoolingVaultEngine.createItem(
+            itemName = itemName,
+            amountIdr = amountIdr,
+            categoryKey = categoryKey,
+            coolingHours = coolingHours
+        ) ?: return
+        viewModelScope.launch {
+            val prefs = prefsStore.preferencesFlow.first()
+            val current = CoolingVaultEngine.parseList(prefs.coolingVaultJson)
+            val updated = listOf(created) + current
+            prefsStore.saveCoolingVaultJson(CoolingVaultEngine.serializeList(updated))
+            if (prefs.remindersEnabled) {
+                ReminderScheduler.scheduleCoolingCheck(
+                    getApplication(),
+                    created.unlockAtMs - System.currentTimeMillis()
+                )
+            }
+            WidgetUpdater.refreshAll(getApplication())
+        }
+    }
+
+    fun skipCoolingItem(itemId: String, depositGoalId: String? = null) {
+        if (itemId.isBlank()) return
+        viewModelScope.launch {
+            val prefs = prefsStore.preferencesFlow.first()
+            val current = CoolingVaultEngine.parseList(prefs.coolingVaultJson)
+            val target = current.firstOrNull { it.id == itemId && it.status == CoolingVaultEngine.STATUS_COOLING }
+                ?: return@launch
+            val updated = CoolingVaultEngine.markStatus(current, itemId, CoolingVaultEngine.STATUS_SKIPPED)
+            prefsStore.saveCoolingVaultJson(CoolingVaultEngine.serializeList(updated))
+            prefsStore.awardRealXpAndUpdateStreak(
+                xpDelta = DetectiveXpRules.COOLING_SKIP_XP,
+                todayIso = StreakEngine.getLocalCalendarDateIso()
+            )
+            if (!depositGoalId.isNullOrBlank()) {
+                val goal = dao.getGoalsOnce().firstOrNull { it.id == depositGoalId }
+                if (goal != null) {
+                    dao.addToGoalSavings(depositGoalId, target.amountIdr)
+                    advanceMissionProgress("challenge-7d-savings", 1)
+                }
+            }
+            WidgetUpdater.refreshAll(getApplication())
+        }
+    }
+
+    fun markCoolingPurchased(itemId: String) {
+        if (itemId.isBlank()) return
+        viewModelScope.launch {
+            val prefs = prefsStore.preferencesFlow.first()
+            val current = CoolingVaultEngine.parseList(prefs.coolingVaultJson)
+            val updated = CoolingVaultEngine.markStatus(current, itemId, CoolingVaultEngine.STATUS_PURCHASED)
+            prefsStore.saveCoolingVaultJson(CoolingVaultEngine.serializeList(updated))
+            WidgetUpdater.refreshAll(getApplication())
+        }
+    }
+
+    fun deleteCoolingItem(itemId: String) {
+        if (itemId.isBlank()) return
+        viewModelScope.launch {
+            val prefs = prefsStore.preferencesFlow.first()
+            val current = CoolingVaultEngine.parseList(prefs.coolingVaultJson)
+            val updated = CoolingVaultEngine.removeItem(current, itemId)
+            prefsStore.saveCoolingVaultJson(CoolingVaultEngine.serializeList(updated))
+            WidgetUpdater.refreshAll(getApplication())
         }
     }
 

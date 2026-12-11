@@ -40,7 +40,10 @@ data class DompetPreferences(
     val lastBackupIso: String = "",
     val privacyMaskEnabled: Boolean = false,
     val appLockPinHash: String = "",
-    val appLockPinSalt: String = ""
+    val appLockPinSalt: String = "",
+    val remindersEnabled: Boolean = false,
+    val reminderHour: Int = 19,
+    val coolingVaultJson: String = ""
 ) {
     val hasAppLockPin: Boolean
         get() = appLockPinHash.isNotBlank() && appLockPinSalt.isNotBlank()
@@ -79,6 +82,9 @@ class DompetPreferencesDataStore(private val context: Context) {
         val PRIVACY_MASK_ENABLED = booleanPreferencesKey("privacy_mask_enabled")
         val APP_LOCK_PIN_HASH = stringPreferencesKey("app_lock_pin_hash")
         val APP_LOCK_PIN_SALT = stringPreferencesKey("app_lock_pin_salt")
+        val REMINDERS_ENABLED = booleanPreferencesKey("reminders_enabled")
+        val REMINDER_HOUR = intPreferencesKey("reminder_hour")
+        val COOLING_VAULT_JSON = stringPreferencesKey("cooling_vault_json")
     }
 
     val preferencesFlow: Flow<DompetPreferences> = context.dompetPrefsDataStore.data.map { prefs ->
@@ -103,7 +109,10 @@ class DompetPreferencesDataStore(private val context: Context) {
             lastBackupIso = prefs[Keys.LAST_BACKUP_ISO] ?: "",
             privacyMaskEnabled = prefs[Keys.PRIVACY_MASK_ENABLED] ?: false,
             appLockPinHash = prefs[Keys.APP_LOCK_PIN_HASH] ?: "",
-            appLockPinSalt = prefs[Keys.APP_LOCK_PIN_SALT] ?: ""
+            appLockPinSalt = prefs[Keys.APP_LOCK_PIN_SALT] ?: "",
+            remindersEnabled = prefs[Keys.REMINDERS_ENABLED] ?: false,
+            reminderHour = (prefs[Keys.REMINDER_HOUR] ?: 19).coerceIn(7, 22),
+            coolingVaultJson = prefs[Keys.COOLING_VAULT_JSON] ?: ""
         )
     }
 
@@ -311,6 +320,24 @@ class DompetPreferencesDataStore(private val context: Context) {
         }
     }
 
+    suspend fun setRemindersEnabled(enabled: Boolean) {
+        context.dompetPrefsDataStore.edit { prefs ->
+            prefs[Keys.REMINDERS_ENABLED] = enabled
+        }
+    }
+
+    suspend fun setReminderHour(hour: Int) {
+        context.dompetPrefsDataStore.edit { prefs ->
+            prefs[Keys.REMINDER_HOUR] = hour.coerceIn(7, 22)
+        }
+    }
+
+    suspend fun saveCoolingVaultJson(json: String) {
+        context.dompetPrefsDataStore.edit { prefs ->
+            prefs[Keys.COOLING_VAULT_JSON] = json
+        }
+    }
+
     suspend fun resetAllForWipe() {
         context.dompetPrefsDataStore.edit { prefs ->
             prefs[Keys.DEMO_ACTIVE] = false
@@ -322,6 +349,7 @@ class DompetPreferencesDataStore(private val context: Context) {
             prefs[Keys.COMPLETED_QUIZZES] = emptySet()
             prefs[Keys.ESCAPE_SOLVED] = false
             prefs[Keys.MINI_BIZ_BEST] = 0L
+            prefs[Keys.COOLING_VAULT_JSON] = ""
         }
     }
 

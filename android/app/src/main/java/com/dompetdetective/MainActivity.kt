@@ -1,11 +1,13 @@
 package com.dompetdetective
 
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -14,10 +16,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
@@ -84,8 +90,10 @@ import com.dompetdetective.data.local.TransactionEntity
 import com.dompetdetective.domain.FinanceMath
 import com.dompetdetective.i18n.LocaleManager
 import com.dompetdetective.i18n.SupportedAppLanguage
+import com.dompetdetective.reminders.ReminderNotificationContract
 import com.dompetdetective.ui.components.QrisViewerDialog
 import com.dompetdetective.ui.components.TransactionDialog
+import com.dompetdetective.ui.components.TransactionPrefillDraft
 import com.dompetdetective.ui.screens.AboutDompetScreen
 import com.dompetdetective.ui.screens.HomeDashboardScreen
 import com.dompetdetective.ui.screens.InvestigateScreen
@@ -104,19 +112,31 @@ import com.dompetdetective.update.ReleaseDetailDialog
 import com.dompetdetective.update.ReleaseMetadata
 import com.dompetdetective.update.UpdateCheckStatus
 import com.dompetdetective.update.UpdateNotificationManager
+import com.dompetdetective.widget.WidgetLaunchContract
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
+private data class MainLaunchCommand(
+    val id: Long = 0L,
+    val quickAddType: String? = null,
+    val openTab: String? = null,
+    val investigateSubTab: Int? = null,
+    val openUpdateDialog: Boolean = false
+)
+
 class MainActivity : AppCompatActivity() {
     private val viewModel: DompetViewModel by viewModels()
+    private val launchCommandState = mutableStateOf<MainLaunchCommand?>(null)
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleManager.wrapBaseContext(newBase))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         LocaleManager.applyInitialLocaleIfNeeded(this)
+        parseLaunchIntent(intent)
 
         setContent {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -147,8 +167,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
-            val openUpdateFromNotification =
-                intent?.getBooleanExtra(UpdateNotificationManager.EXTRA_OPEN_UPDATE_DIALOG, false) == true
+            val launchCmd = launchCommandState.value
 
             CompositionLocalProvider(
                 LocalLayoutDirection provides layoutDir,
@@ -159,10 +178,36 @@ class MainActivity : AppCompatActivity() {
                     DompetDetectiveRoot(
                         uiState = uiState,
                         viewModel = viewModel,
-                        openUpdateOnLaunch = openUpdateFromNotification
+                        launchCommand = launchCmd,
+                        onLaunchCommandConsumed = { launchCommandState.value = null }
                     )
                 }
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        parseLaunchIntent(intent)
+    }
+
+    private fun parseLaunchIntent(intent: Intent?) {
+        if (intent == null) return
+        val quickAddType = intent.getStringExtra(WidgetLaunchContract.EXTRA_QUICK_ADD_TYPE)
+            ?.takeIf { it == "income" || it == "expense" }
+        val openTab = intent.getStringExtra(ReminderNotificationContract.EXTRA_OPEN_TAB)
+        val investigateSubTab = intent.getIntExtra(ReminderNotificationContract.EXTRA_INVESTIGATE_SUBTAB, -1)
+            .takeIf { it in 0..3 }
+        val openUpdate = intent.getBooleanExtra(UpdateNotificationManager.EXTRA_OPEN_UPDATE_DIALOG, false)
+        if (quickAddType != null || openTab != null || investigateSubTab != null || openUpdate) {
+            launchCommandState.value = MainLaunchCommand(
+                id = System.nanoTime(),
+                quickAddType = quickAddType,
+                openTab = openTab,
+                investigateSubTab = investigateSubTab,
+                openUpdateDialog = openUpdate
+            )
         }
     }
 
@@ -182,7 +227,8 @@ class MainActivity : AppCompatActivity() {
 private fun DompetDetectiveRoot(
     uiState: DompetUiState,
     viewModel: DompetViewModel,
-    openUpdateOnLaunch: Boolean = false
+    launchCommand: MainLaunchCommand? = null,
+    onLaunchCommandConsumed: () -> Unit = {}
 ) {
     if (!uiState.ready) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -229,6 +275,8 @@ private fun DompetDetectiveRoot(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .imePadding()
                     .padding(24.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -316,11 +364,13 @@ private fun DompetDetectiveRoot(
     val snackbarHostState = remember { SnackbarHostState() }
 
     var currentTab by rememberSaveable { mutableStateOf("home") }
+    var requestedInvestigateSubTab by remember { mutableStateOf<Int?>(null) }
     var profileSubScreen by rememberSaveable { mutableStateOf("main") }
     var qrisDialogOpen by rememberSaveable { mutableStateOf(false) }
     var txModalOpen by remember { mutableStateOf(false) }
     var txModalInitialType by remember { mutableStateOf("expense") }
     var editingTx by remember { mutableStateOf<TransactionEntity?>(null) }
+    var txPrefillDraft by remember { mutableStateOf<TransactionPrefillDraft?>(null) }
     var pendingRestoreRawJson by remember { mutableStateOf<String?>(null) }
     var pendingRestorePreview by remember { mutableStateOf<BackupSchemaValidator.BackupSnapshot?>(null) }
     var restoreMergeMode by remember { mutableStateOf(true) }
@@ -334,6 +384,30 @@ private fun DompetDetectiveRoot(
     var updateBannerVisible by rememberSaveable { mutableStateOf(false) }
     var updateDetailDialogOpen by rememberSaveable { mutableStateOf(false) }
 
+    LaunchedEffect(launchCommand?.id, uiState.ready, uiState.prefs.onboarded, isVaultLocked) {
+        if (launchCommand != null && uiState.ready && uiState.prefs.onboarded && !isVaultLocked) {
+            launchCommand.openTab?.let { targetTab ->
+                currentTab = targetTab
+                if (targetTab != "profile") {
+                    profileSubScreen = "main"
+                }
+            }
+            launchCommand.investigateSubTab?.let { subTab ->
+                requestedInvestigateSubTab = subTab
+            }
+            launchCommand.quickAddType?.let { type ->
+                editingTx = null
+                txPrefillDraft = null
+                txModalInitialType = type
+                txModalOpen = true
+            }
+            if (launchCommand.openUpdateDialog) {
+                updateDetailDialogOpen = true
+            }
+            onLaunchCommandConsumed()
+        }
+    }
+
     LaunchedEffect(uiState.ready, uiState.prefs.onboarded) {
         if (uiState.ready && uiState.prefs.onboarded) {
             val res = AndroidUpdateChecker.checkLatestRelease(context, force = false)
@@ -343,7 +417,7 @@ private fun DompetDetectiveRoot(
                 updateBannerVisible = shouldShow
                 if (res.status == UpdateCheckStatus.UPDATE_AVAILABLE) {
                     UpdateNotificationManager.maybePostUpdateNotification(context, res)
-                    if (openUpdateOnLaunch) {
+                    if (launchCommand?.openUpdateDialog == true) {
                         updateDetailDialogOpen = true
                     }
                 }
@@ -464,6 +538,7 @@ private fun DompetDetectiveRoot(
             FloatingActionButton(
                 onClick = {
                     editingTx = null
+                    txPrefillDraft = null
                     txModalInitialType = "expense"
                     txModalOpen = true
                 },
@@ -516,104 +591,135 @@ private fun DompetDetectiveRoot(
             Box(modifier = Modifier.weight(1f)) {
                 when (currentTab) {
                     "home" -> HomeDashboardScreen(
-                    uiState = uiState,
-                    onAddTransaction = { type ->
-                        editingTx = null
-                        txModalInitialType = type
-                        txModalOpen = true
-                    },
-                    onNavigateToTab = { currentTab = it },
-                    onClearDemoData = viewModel::clearDemoData,
-                    onOpenQrisDialog = { qrisDialogOpen = true },
-                    onSnoozeSupport = viewModel::snoozeSupportPrompt,
-                    onDismissSupportForever = viewModel::dismissSupportPromptPermanently
-                )
-                "wallet" -> WalletScreen(
-                    uiState = uiState,
-                    onAddTransaction = { type ->
-                        editingTx = null
-                        txModalInitialType = type
-                        txModalOpen = true
-                    },
-                    onEditTransaction = { tx ->
-                        editingTx = tx
-                        txModalInitialType = tx.type
-                        txModalOpen = true
-                    },
-                    onDeleteTransaction = viewModel::deleteTransaction,
-                    onCreateWallet = viewModel::createWallet,
-                    onDeleteWallet = viewModel::deleteWallet,
-                    onTransferWallets = { fromId, toId, amt, note ->
-                        viewModel.transferBetweenWallets(fromId, toId, amt, note)
-                    },
-                    onUpsertBudget = viewModel::upsertBudget,
-                    onAddDebt = viewModel::addDebt,
-                    onToggleDebtSettled = viewModel::toggleDebtSettled,
-                    onDeleteDebt = viewModel::deleteDebt
-                )
-                "investigate" -> InvestigateScreen(
-                    uiState = uiState,
-                    onSolveCase = viewModel::markCaseSolved,
-                    onCreateGoal = viewModel::createGoal,
-                    onDepositGoal = viewModel::depositGoal,
-                    onDeleteGoal = viewModel::deleteGoal
-                )
-                "missions" -> MissionsScreen(
-                    uiState = uiState,
-                    onClaimMission = viewModel::claimMission,
-                    onCompleteQuiz = viewModel::completeQuiz,
-                    onSolveEscapeRoom = viewModel::completeEscapeRoom
-                )
-                else -> when (profileSubScreen) {
-                    "about" -> AboutDompetScreen(
-                        onBack = { profileSubScreen = "main" },
-                        onOpenSupportScreen = { profileSubScreen = "support" },
-                        onOpenQrisDialog = { qrisDialogOpen = true },
-                        sharedReleaseState = releaseMetadata,
-                        onReleaseChecked = { nextRelease, isManual ->
-                            if (nextRelease.status != UpdateCheckStatus.ERROR) {
-                                releaseMetadata = nextRelease
-                                if (isManual) {
-                                    AndroidUpdateChecker.clearUpdateSnooze(context)
-                                }
-                                updateBannerVisible =
-                                    AndroidUpdateChecker.shouldShowInAppBanner(context, nextRelease)
-                            }
-                        }
-                    )
-                    "support" -> SupportDevelopmentScreen(
-                        onBack = { profileSubScreen = "main" },
-                        onOpenQrisDialog = { qrisDialogOpen = true }
-                    )
-                    else -> ProfileScreen(
                         uiState = uiState,
-                        onSelectManualLanguage = viewModel::selectManualLanguage,
-                        onReturnAutoLanguage = viewModel::returnToAutomaticLanguage,
-                        onSetMode = viewModel::setExperienceMode,
-                        onSaveNickname = viewModel::setNickname,
-                        onToggleTheme = viewModel::toggleDarkTheme,
-                        onTogglePrivacyMask = viewModel::togglePrivacyMask,
-                        onSetAppLockPin = viewModel::setAppLockPin,
-                        onDisableAppLock = viewModel::disableAppLock,
+                        onAddTransaction = { type ->
+                            editingTx = null
+                            txPrefillDraft = null
+                            txModalInitialType = type
+                            txModalOpen = true
+                        },
+                        onScanReceipt = {
+                            editingTx = null
+                            txPrefillDraft = null
+                            txModalInitialType = "expense"
+                            txModalOpen = true
+                        },
+                        onNavigateToTab = { currentTab = it },
                         onClearDemoData = viewModel::clearDemoData,
-                        onWipeAllData = viewModel::wipeAllLocalData,
-                        onExportJsonBackup = {
-                            exportOptionsOpen = true
-                        },
-                        onRestoreJsonBackup = {
-                            restoreJsonLauncher.launch(arrayOf("application/json", "text/plain"))
-                        },
-                        onRollbackLastRestore = viewModel::rollbackLastRestore,
-                        onExportCsvReport = {
-                            exportCsvLauncher.launch("dompet_detective_report_${LocalDate.now()}.csv")
-                        },
-                        onOpenAbout = { profileSubScreen = "about" },
-                        onOpenSupport = { profileSubScreen = "support" },
-                        onOpenQrisDialog = { qrisDialogOpen = true }
+                        onOpenQrisDialog = { qrisDialogOpen = true },
+                        onSnoozeSupport = viewModel::snoozeSupportPrompt,
+                        onDismissSupportForever = viewModel::dismissSupportPromptPermanently
                     )
+                    "wallet" -> WalletScreen(
+                        uiState = uiState,
+                        onAddTransaction = { type ->
+                            editingTx = null
+                            txPrefillDraft = null
+                            txModalInitialType = type
+                            txModalOpen = true
+                        },
+                        onEditTransaction = { tx ->
+                            editingTx = tx
+                            txPrefillDraft = null
+                            txModalInitialType = tx.type
+                            txModalOpen = true
+                        },
+                        onDeleteTransaction = viewModel::deleteTransaction,
+                        onCreateWallet = viewModel::createWallet,
+                        onDeleteWallet = viewModel::deleteWallet,
+                        onTransferWallets = { fromId, toId, amt, note ->
+                            viewModel.transferBetweenWallets(fromId, toId, amt, note)
+                        },
+                        onUpsertBudget = viewModel::upsertBudget,
+                        onAddDebt = viewModel::addDebt,
+                        onToggleDebtSettled = viewModel::toggleDebtSettled,
+                        onDeleteDebt = viewModel::deleteDebt
+                    )
+                    "investigate" -> InvestigateScreen(
+                        uiState = uiState,
+                        requestedSubTab = requestedInvestigateSubTab,
+                        onSubTabConsumed = { requestedInvestigateSubTab = null },
+                        onSolveCase = viewModel::markCaseSolved,
+                        onCreateGoal = viewModel::createGoal,
+                        onDepositGoal = viewModel::depositGoal,
+                        onDeleteGoal = viewModel::deleteGoal,
+                        onAddCoolingItem = viewModel::addCoolingItem,
+                        onSkipCoolingItem = viewModel::skipCoolingItem,
+                        onPurchaseCoolingItem = { item ->
+                            editingTx = null
+                            txPrefillDraft = TransactionPrefillDraft(
+                                type = "expense",
+                                amountIdr = item.amountIdr,
+                                categoryKey = item.categoryKey,
+                                note = item.itemName,
+                                isNeed = false,
+                                fromCoolingVaultId = item.id
+                            )
+                            txModalInitialType = "expense"
+                            txModalOpen = true
+                        },
+                        onDeleteCoolingItem = viewModel::deleteCoolingItem
+                    )
+                    "missions" -> MissionsScreen(
+                        uiState = uiState,
+                        onClaimMission = viewModel::claimMission,
+                        onCompleteQuiz = viewModel::completeQuiz,
+                        onSolveEscapeRoom = viewModel::completeEscapeRoom
+                    )
+                    else -> when (profileSubScreen) {
+                        "about" -> AboutDompetScreen(
+                            onBack = { profileSubScreen = "main" },
+                            onOpenSupportScreen = { profileSubScreen = "support" },
+                            onOpenQrisDialog = { qrisDialogOpen = true },
+                            sharedReleaseState = releaseMetadata,
+                            onReleaseChecked = { nextRelease, isManual ->
+                                if (nextRelease.status != UpdateCheckStatus.ERROR) {
+                                    releaseMetadata = nextRelease
+                                    if (isManual) {
+                                        AndroidUpdateChecker.clearUpdateSnooze(context)
+                                    }
+                                    updateBannerVisible =
+                                        AndroidUpdateChecker.shouldShowInAppBanner(context, nextRelease)
+                                }
+                            }
+                        )
+                        "support" -> SupportDevelopmentScreen(
+                            onBack = { profileSubScreen = "main" },
+                            onOpenQrisDialog = { qrisDialogOpen = true }
+                        )
+                        else -> ProfileScreen(
+                            uiState = uiState,
+                            onSelectManualLanguage = viewModel::selectManualLanguage,
+                            onReturnAutoLanguage = viewModel::returnToAutomaticLanguage,
+                            onSetMode = viewModel::setExperienceMode,
+                            onSaveNickname = viewModel::setNickname,
+                            onToggleTheme = viewModel::toggleDarkTheme,
+                            onTogglePrivacyMask = viewModel::togglePrivacyMask,
+                            onSetRemindersEnabled = viewModel::setRemindersEnabled,
+                            onSetReminderHour = viewModel::setReminderHour,
+                            onRunReminderCheckNow = viewModel::runReminderCheckNow,
+                            onNotifyMessage = viewModel::setStatusNotice,
+                            onSetAppLockPin = viewModel::setAppLockPin,
+                            onDisableAppLock = viewModel::disableAppLock,
+                            onClearDemoData = viewModel::clearDemoData,
+                            onWipeAllData = viewModel::wipeAllLocalData,
+                            onExportJsonBackup = {
+                                exportOptionsOpen = true
+                            },
+                            onRestoreJsonBackup = {
+                                restoreJsonLauncher.launch(arrayOf("application/json", "text/plain"))
+                            },
+                            onRollbackLastRestore = viewModel::rollbackLastRestore,
+                            onExportCsvReport = {
+                                exportCsvLauncher.launch("dompet_detective_report_${LocalDate.now()}.csv")
+                            },
+                            onOpenAbout = { profileSubScreen = "about" },
+                            onOpenSupport = { profileSubScreen = "support" },
+                            onOpenQrisDialog = { qrisDialogOpen = true }
+                        )
+                    }
                 }
             }
-        }
         }
     }
 
@@ -622,14 +728,21 @@ private fun DompetDetectiveRoot(
             initialType = txModalInitialType,
             editing = editingTx,
             wallets = uiState.wallets,
+            prefill = txPrefillDraft,
             onDismiss = {
                 txModalOpen = false
                 editingTx = null
+                txPrefillDraft = null
             },
             onSave = { id, type, amt, cat, note, dateIso, isNeed, walletId ->
+                val coolingId = txPrefillDraft?.fromCoolingVaultId
                 viewModel.saveTransaction(id, type, amt, cat, note, dateIso, isNeed, walletId)
+                if (!coolingId.isNullOrBlank()) {
+                    viewModel.markCoolingPurchased(coolingId)
+                }
                 txModalOpen = false
                 editingTx = null
+                txPrefillDraft = null
             }
         )
     }

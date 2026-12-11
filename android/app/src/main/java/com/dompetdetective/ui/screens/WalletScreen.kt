@@ -555,6 +555,8 @@ fun WalletScreen(
                 var person by remember { mutableStateOf("") }
                 var amount by remember { mutableStateOf("") }
                 var note by remember { mutableStateOf("") }
+                var dueDateText by remember { mutableStateOf("") }
+                var dueDateInvalid by remember { mutableStateOf(false) }
 
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -607,14 +609,45 @@ fun WalletScreen(
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
+                        OutlinedTextField(
+                            value = dueDateText,
+                            onValueChange = {
+                                dueDateText = it.take(10)
+                                dueDateInvalid = false
+                            },
+                            label = { Text(stringResource(R.string.wallet_debt_due_date_label)) },
+                            placeholder = { Text("YYYY-MM-DD") },
+                            isError = dueDateInvalid,
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        if (dueDateInvalid) {
+                            Text(
+                                text = stringResource(R.string.validation_invalid_date),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
                         Button(
                             onClick = {
                                 val amt = amount.toLongOrNull() ?: 0L
+                                val trimmedDue = dueDateText.trim()
+                                val parsedDue = if (trimmedDue.isEmpty()) {
+                                    null
+                                } else {
+                                    runCatching { LocalDate.parse(trimmedDue).toString() }.getOrNull()
+                                }
+                                if (trimmedDue.isNotEmpty() && parsedDue == null) {
+                                    dueDateInvalid = true
+                                    return@Button
+                                }
                                 if (person.trim().length >= 2 && amt > 0L) {
-                                    onAddDebt(kind, person.trim(), amt, note.trim(), null)
+                                    onAddDebt(kind, person.trim(), amt, note.trim(), parsedDue)
                                     person = ""
                                     amount = ""
                                     note = ""
+                                    dueDateText = ""
+                                    dueDateInvalid = false
                                 }
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = NeonGreen),
@@ -652,6 +685,16 @@ fun WalletScreen(
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
+                                        if (!debt.dueDateIso.isNullOrBlank()) {
+                                            Text(
+                                                text = stringResource(
+                                                    R.string.wallet_debt_due_badge,
+                                                    FinanceMath.formatDateLocalized(debt.dueDateIso, locale)
+                                                ),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
                                         Text(
                                             text = stringResource(if (debt.settled) R.string.wallet_settled_label else R.string.wallet_open_label),
                                             style = MaterialTheme.typography.labelSmall,

@@ -115,7 +115,9 @@ fun ReleaseDetailDialog(
         !release.apkAssetUrl.isNullOrBlank() && AndroidUpdateChecker.isTrustedGitHubApkUrl(release.apkAssetUrl)
 
     fun openExternalRelease() {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(release.releaseUrl)).apply {
+        val parsed = runCatching { Uri.parse(release.releaseUrl) }.getOrNull() ?: return
+        if (!parsed.scheme.equals("https", ignoreCase = true)) return
+        val intent = Intent(Intent.ACTION_VIEW, parsed).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         runCatching { context.startActivity(intent) }

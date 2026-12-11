@@ -11,6 +11,10 @@ All notable changes across **Dompet Detective (Web PWA & Android Native)** are d
 ## [Unreleased]
 
 ### Added
+- **Android Offline Intelligence, Reminders & Home Widget *(Android Pending Local Gradle Verification)*:**
+  - **Offline Receipt Scanner (ML Kit OCR):** On-device bundled Latin text recognition (`com.google.mlkit:text-recognition:16.0.1`) via Camera (`TakePicture`, no `CAMERA` manifest permission) or Gallery (`PickVisualMedia`) in `TransactionDialog` with Rupiah total, date, merchant, and expense category prefill (`ReceiptParser`).
+  - **Impulse Cooling Vault & Offline WorkManager Reminders:** 24h–72h cooling timer tab in `InvestigateScreen` (with +40 XP skip reward and goal diversion), optional debt due dates in `WalletScreen`, and privacy-safe `WorkManager` local notifications (`DompetReminderWorker`) configurable in `ProfileScreen`.
+  - **Jetpack Glance Home Widget & Launcher Shortcuts:** Home screen widget (`DompetGlanceWidget`, respecting `privacyMaskEnabled`) with 1-tap `+ Income` / `- Expense` launch and static launcher shortcuts (`shortcuts.xml`).
 - **Unified Square 1:1 App Icon & Horizontal Brand Assets (`assets/branding/`, `public/`):**
   - Standardized `assets/branding/app-icon.svg` (`512x512`), `assets/branding/app-icon-512.png` (`512x512`), `assets/branding/dompet-detective-mark.png`, `assets/branding/logo-mark.svg`, `assets/branding/logo-light.svg`, `assets/branding/logo-dark.svg`, `assets/branding/logo-horizontal.svg`, and `assets/branding/hero-banner.png`.
   - Wired `public/icon.svg`, `public/favicon-32x32.png`, `public/apple-touch-icon.png`, `public/pwa-192x192.png`, `public/pwa-512x512.png`, `public/pwa-maskable-512x512.png`, and Open Graph artwork (`assets/social-preview/dompet-detective-og.png`, `public/og-preview.png`) in `index.html` and `vite.config.ts`.
