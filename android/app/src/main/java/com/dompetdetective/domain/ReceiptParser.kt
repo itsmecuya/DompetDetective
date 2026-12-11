@@ -226,25 +226,67 @@ object ReceiptParser {
         return ""
     }
 
-    internal fun inferCategoryAndNeed(rawText: String, merchant: String): Pair<String, Boolean> {
-        val haystack = "$merchant\n$rawText".lowercase(Locale.US)
+    private val retailMerchantKeywords = listOf(
+        "alfamart", "alfamidi", "indomaret", "indomarco", "superindo",
+        "hypermart", "transmart", "minimarket", "familymart", "lawson",
+        "circle k", "apotek", "kimia farma", "guardian", "watsons", "uniqlo"
+    )
+    private val shoppingKeywords = retailMerchantKeywords + listOf("shopee", "tokopedia")
+    private val snacksAndDrinksKeywords = listOf(
+        "kopi", "coffee", "boba", "matcha", "starbucks", "kenangan",
+        "janji jiwa", "fore", "chatime", "mixue", "snack", "bakery", "roti"
+    )
+    private val foodAndMealsKeywords = listOf(
+        "warteg", "warung", "resto", "restoran", "padang", "ayam", "bakso",
+        "mie ", "nasi", "soto", "kfc", "mcd", "hokben", "solaria", "geprek", "makan"
+    )
+    private val transportKeywords = listOf(
+        "gojek", "grab", "maxim", "bluebird", "pertamina", "shell", "bensin",
+        "bbm", "parkir", "tol ", "kai ", "transjakarta", "mrt", "lrt", "kereta"
+    )
+    private val schoolAndBooksKeywords = listOf(
+        "gramedia", "buku", "fotokopi", "atk", "kampus", "sekolah", "kursus", "stationery"
+    )
+    private val billsAndDataKeywords = listOf(
+        "pln", "listrik", "pdam", "indihome", "telkomsel", "indosat", "xl ",
+        "smartfren", "pulsa", "kuota", "paket data", "bpjs", "wifi", "internet", "tagihan"
+    )
+    private val gamesAndHobbiesKeywords = listOf(
+        "steam", "playstation", "nintendo", "roblox", "valorant", "xxi",
+        "cgv", "cinema", "bioskop", "game", "voucher"
+    )
 
+    internal fun inferCategoryAndNeed(rawText: String, merchant: String): Pair<String, Boolean> {
+        val merchantText = merchant.lowercase(Locale.US)
+        if (merchantText.isNotBlank()) {
+            classifyByKeywords(merchantText, shoppingFirst = true)?.let { return it }
+        }
+
+        val haystack = "$merchant\n$rawText".lowercase(Locale.US)
+        if (retailMerchantKeywords.any { haystack.contains(it) }) {
+            return "Shopping" to true
+        }
+
+        return classifyByKeywords(haystack, shoppingFirst = false)
+            ?: ("Other Expense" to true)
+    }
+
+    private fun classifyByKeywords(
+        text: String,
+        shoppingFirst: Boolean
+    ): Pair<String, Boolean>? {
+        if (shoppingFirst && shoppingKeywords.any { text.contains(it) }) {
+            return "Shopping" to true
+        }
         return when {
-            listOf("kopi", "coffee", "boba", "matcha", "starbucks", "kenangan", "janji jiwa", "fore", "chatime", "mixue", "snack", "bakery", "roti").any { haystack.contains(it) } ->
-                "Snacks & Drinks" to false
-            listOf("warteg", "warung", "resto", "restoran", "padang", "ayam", "bakso", "mie ", "nasi", "soto", "kfc", "mcd", "hokben", "solaria", "geprek", "makan").any { haystack.contains(it) } ->
-                "Food & Meals" to true
-            listOf("gojek", "grab", "maxim", "bluebird", "pertamina", "shell", "bensin", "bbm", "parkir", "tol ", "kai ", "transjakarta", "mrt", "lrt", "kereta").any { haystack.contains(it) } ->
-                "Transport" to true
-            listOf("gramedia", "buku", "fotokopi", "atk", "kampus", "sekolah", "kursus", "stationery").any { haystack.contains(it) } ->
-                "School & Books" to true
-            listOf("pln", "listrik", "pdam", "indihome", "telkomsel", "indosat", "xl ", "smartfren", "pulsa", "kuota", "paket data", "bpjs", "wifi", "internet", "tagihan").any { haystack.contains(it) } ->
-                "Bills & Data" to true
-            listOf("steam", "playstation", "nintendo", "roblox", "valorant", "xxi", "cgv", "cinema", "bioskop", "game", "voucher").any { haystack.contains(it) } ->
-                "Games & Hobbies" to false
-            listOf("alfamart", "indomaret", "superindo", "hypermart", "transmart", "minimarket", "apotek", "kimia farma", "guardian", "watsons", "shopee", "tokopedia", "uniqlo").any { haystack.contains(it) } ->
-                "Shopping" to true
-            else -> "Other Expense" to true
+            snacksAndDrinksKeywords.any { text.contains(it) } -> "Snacks & Drinks" to false
+            foodAndMealsKeywords.any { text.contains(it) } -> "Food & Meals" to true
+            transportKeywords.any { text.contains(it) } -> "Transport" to true
+            schoolAndBooksKeywords.any { text.contains(it) } -> "School & Books" to true
+            billsAndDataKeywords.any { text.contains(it) } -> "Bills & Data" to true
+            gamesAndHobbiesKeywords.any { text.contains(it) } -> "Games & Hobbies" to false
+            shoppingKeywords.any { text.contains(it) } -> "Shopping" to true
+            else -> null
         }
     }
 }

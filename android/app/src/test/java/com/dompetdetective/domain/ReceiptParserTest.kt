@@ -76,4 +76,88 @@ class ReceiptParserTest {
         assertNull(parsed.amountIdr)
         assertEquals(fixedToday.toString(), parsed.dateIso)
     }
+
+    @Test
+    fun classifiesIndomaretWithBreadAndCoffeeItemsAsShopping() {
+        val receipt = """
+            INDOMARET KEMANG RAYA
+            14/04/2026 09:10
+            ROTI TAWAR SARI ROTI  17.500
+            KOPI KENANGAN BOTOL   10.500
+            SNACK KENTANG         12.000
+            TOTAL BAYAR : Rp 40.000
+        """.trimIndent()
+
+        val parsed = ReceiptParser.parse(receipt, fixedToday)
+        assertEquals(40_000L, parsed.amountIdr)
+        assertEquals("Shopping", parsed.categoryKey)
+        assertTrue(parsed.isNeed)
+    }
+
+    @Test
+    fun classifiesAlfamartAndSupermarketWithFoodItemsAsShopping() {
+        val alfamartReceipt = """
+            ALFAMART SUDIRMAN
+            14/04/2026
+            NASI BENTO READY MEAL 25.000
+            AYAM GORENG           18.000
+            TOTAL BELANJA Rp 43.000
+        """.trimIndent()
+
+        val superindoReceipt = """
+            PT LION SUPER INDO
+            SUPERINDO DAGO
+            14/04/2026
+            ROTI GANDUM           22.000
+            TOTAL Rp 22.000
+        """.trimIndent()
+
+        val parsedAlfamart = ReceiptParser.parse(alfamartReceipt, fixedToday)
+        assertEquals("Shopping", parsedAlfamart.categoryKey)
+        assertTrue(parsedAlfamart.isNeed)
+
+        val parsedSuperindo = ReceiptParser.parse(superindoReceipt, fixedToday)
+        assertEquals("Shopping", parsedSuperindo.categoryKey)
+        assertTrue(parsedSuperindo.isNeed)
+    }
+
+    @Test
+    fun classifiesCoffeeShopAndBakeryAsSnacksAndDrinks() {
+        val coffeeShopReceipt = """
+            STARBUCKS COFFEE
+            14/04/2026
+            AMERICANO             38.000
+            SHOPEEPAY             38.000
+        """.trimIndent()
+
+        val bakeryReceipt = """
+            HOLLAND BAKERY
+            14/04/2026
+            ROTI COKLAT           15.000
+            TOTAL Rp 15.000
+        """.trimIndent()
+
+        val parsedCoffee = ReceiptParser.parse(coffeeShopReceipt, fixedToday)
+        assertEquals("Snacks & Drinks", parsedCoffee.categoryKey)
+        assertFalse(parsedCoffee.isNeed)
+
+        val parsedBakery = ReceiptParser.parse(bakeryReceipt, fixedToday)
+        assertEquals("Snacks & Drinks", parsedBakery.categoryKey)
+        assertFalse(parsedBakery.isNeed)
+    }
+
+    @Test
+    fun classifiesWartegWithDrinkItemAsFoodAndMeals() {
+        val wartegReceipt = """
+            WARTEG KHARISMA BAHARI
+            14/04/2026
+            NASI RENDANG          22.000
+            ES KOPI SACHET         5.000
+            TOTAL Rp 27.000
+        """.trimIndent()
+
+        val parsed = ReceiptParser.parse(wartegReceipt, fixedToday)
+        assertEquals("Food & Meals", parsed.categoryKey)
+        assertTrue(parsed.isNeed)
+    }
 }

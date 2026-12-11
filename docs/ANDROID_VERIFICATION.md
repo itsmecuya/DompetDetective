@@ -4,16 +4,14 @@
 
 ---
 
-## 1. GitHub Actions CI Status (`DD-ANDROID-CI-FIX-002`)
+## 1. GitHub Actions CI Status (`DD-ANDROID-CI-FIX-003`)
 
-- **Run #2 (`48845641944`) — Fixed:** Explicit `packages: platform-tools` on `android-actions/setup-android@v3` resolved missing legacy `tools` package. In Run #3, SDK initialization, manifest/security checks, and API 36 installation all **PASSED**.
-- **Run #3 (`c62372ee283e26b80deeb18605d348f0aeddb510`) Failure:**
-  - `testDebugUnitTest` failed compilation with 3 `Unresolved reference 'Locale'` errors in `android/app/src/test/java/com/dompetdetective/domain/FinanceMathTest.kt` (lines 155–157); `lintDebug` was skipped due to upstream failure.
-  - Workflow audit also identified unsupported `gradle-root-directory` input on `gradle/actions/setup-gradle@v4` in `.github/workflows/android-verify.yml`.
-- **Fixes Applied (`DD-ANDROID-CI-FIX-002`):**
-  - Added `import java.util.Locale` to `FinanceMathTest.kt` without altering any test logic or assertions.
-  - Removed unsupported `gradle-root-directory: android` input from both `gradle/actions/setup-gradle@v4` steps in `.github/workflows/android-verify.yml`, keeping `working-directory: android` on Gradle steps (`chmod +x gradlew`, `testDebugUnitTest`, `lintDebug`, and optional `workflow_dispatch` API 37 script) plus API 36 SDK, JDK 17, Gradle Wrapper `8.11.1` checksum, cache, concurrency, and no-APK/AAB/release policy intact.
-- **Current CI Status:** **PENDING** — Static YAML & Kotlin import checks pass (no JDK/Gradle in container); live `testDebugUnitTest` and `lintDebug` execution awaits user Pull Changes + Sync/Push to GitHub `main`.
+- **Run #2 (`48845641944`) & Run #3 (`c62372ee`) — Fixed:** SDK initialization, JDK 17 + Gradle setup, manifest/security/static checks, Gradle wrapper execution, and Kotlin test compilation all **PASSED** in Run #4 (`48847187561`, commit `8de0880ef23ad0db080fdf60f7ddf7468b5089a3`).
+- **Run #4 (`48847187561`) Failure:** `86 tests completed, 1 failed` — `ReceiptParserTest > parsesIndomaretReceiptTotalDateMerchantAndCategory` (`ReceiptParserTest.kt:31`) failed because `ReceiptParser.inferCategoryAndNeed()` matched food/snack item keyword `roti` (`Snacks & Drinks`) before retail merchant keyword `indomaret` (`Shopping`).
+- **Fix Applied (`DD-ANDROID-CI-FIX-003`):**
+  - Updated `ReceiptParser.inferCategoryAndNeed()` in `android/app/src/main/java/com/dompetdetective/domain/ReceiptParser.kt` so extracted merchant identity (`merchant`) and retail store keywords (`alfamart`, `alfamidi`, `indomaret`, `indomarco`, `superindo`, `hypermart`, `transmart`, `minimarket`, `familymart`, `lawson`, `circle k`, `apotek`, `kimia farma`, `guardian`, `watsons`, `uniqlo`) take priority over item keywords (`roti`, `kopi`, `snack`, `nasi`, etc.), while preserving all existing keywords, offline deterministic behavior, and manual review flow before saving.
+  - Added regression tests in `ReceiptParserTest.kt` for Indomaret with bread & coffee (`Shopping`), Alfamart/Superindo with food items (`Shopping`), Coffee shop/Bakery (`Snacks & Drinks`), and Warteg with drink item (`Food & Meals`).
+- **Current CI Status:** **PENDING** — Static Kotlin/workflow/Web checks pass (no JDK/Gradle in container); live `testDebugUnitTest` and `lintDebug` execution awaits user Pull Changes + Sync/Push to GitHub `main`.
 
 ---
 
