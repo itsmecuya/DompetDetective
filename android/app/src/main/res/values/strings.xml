@@ -1,0 +1,638 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from Dompet Detective i18n dictionary (en-US / English) -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Dompet Detective</string>
+    <string name="app_tagline">Small Missions, Smarter Finance!</string>
+    <string name="app_loading_vault">Opening Dompet Detective Vault...</string>
+    <string name="app_add_clue">Add Clue</string>
+    <string name="app_switch_theme">Switch theme</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_wallet">Wallet</string>
+    <string name="nav_investigate">Investigate</string>
+    <string name="nav_missions">Missions</string>
+    <string name="nav_profile">Profile</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_confirm">Confirm</string>
+    <string name="common_save">Save</string>
+    <string name="common_edit">Edit</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_add">Add</string>
+    <string name="common_close">Close</string>
+    <string name="common_play_again">Play Again</string>
+    <string name="common_sample_tag">Sample</string>
+    <string name="common_need_tag">Need</string>
+    <string name="common_want_tag">Want</string>
+    <string name="common_selected">Selected</string>
+    <string name="common_coming_soon">Coming Soon</string>
+    <string name="common_day_unit">day</string>
+    <string name="common_days_unit">days</string>
+    <string name="common_per_day">/ day</string>
+    <string name="common_per_week">/ week</string>
+    <string name="common_per_month">/ month</string>
+    <string name="modes_junior_title">Junior Detective</string>
+    <string name="modes_junior_short_title">Junior</string>
+    <string name="modes_junior_subtitle">Playful concepts, Needs vs. Wants &amp; simple goals</string>
+    <string name="modes_teen_title">Teen Detective</string>
+    <string name="modes_teen_short_title">Teen</string>
+    <string name="modes_teen_subtitle">Allowance tracking, weekly missions &amp; quizzes</string>
+    <string name="modes_pro_title">Pro Detective</string>
+    <string name="modes_pro_short_title">Pro</string>
+    <string name="modes_pro_subtitle">Complete budgets, debt ledger &amp; monthly reports</string>
+    <string name="onboarding_headline">Solve your money mysteries without stress.</string>
+    <string name="onboarding_description">Track Indonesian Rupiah offline, uncover sneaky spending clues, simulate savings goals, and level up your detective rank.</string>
+    <string name="onboarding_privacy_note">No account required · Stored locally · Zero GPS tracking</string>
+    <string name="onboarding_nickname_label">Detective Nickname (Optional)</string>
+    <string name="onboarding_nickname_placeholder">e.g., Detective Mira</string>
+    <string name="onboarding_choose_mode_label">Choose Your Experience Mode (Switch anytime)</string>
+    <string name="onboarding_language_label">Language</string>
+    <string name="onboarding_start_button">Start Investigating</string>
+    <string name="mascot_mood_label">Mood</string>
+    <string name="mascot_moods_happy">Happy</string>
+    <string name="mascot_moods_curious">Curious</string>
+    <string name="mascot_moods_celebrating">Celebrating</string>
+    <string name="mascot_moods_thinking">Thinking</string>
+    <string name="mascot_headlines_goal_achieved_junior">Woohoo! Case Cracked!</string>
+    <string name="mascot_headlines_goal_achieved_default">Goal Unlocked!</string>
+    <string name="mascot_headlines_high_spending_junior">Hmm, Let’s Check Our Clues</string>
+    <string name="mascot_headlines_high_spending_default">Spending Watch Active</string>
+    <string name="mascot_headlines_low_balance">On the Trail of Your Dream!</string>
+    <string name="mascot_headlines_healthy_pro">Finances Looking Sharp</string>
+    <string name="mascot_headlines_healthy_default">Ready for Today’s Mission!</string>
+    <string name="mascot_messages_goal_reached_with_name">You reached your \"%1$s\" goal! Keep those golden habits shining.</string>
+    <string name="mascot_messages_goal_reached_generic">Awesome detective work on that mission! Keep those golden habits shining.</string>
+    <string name="mascot_messages_negative_balance">Expenses passed your wallet balance. Let’s pause and review recent clues!</string>
+    <string name="mascot_messages_high_spending_pct">You have spent %1$d%% of this month’s income. Small trims can protect your savings.</string>
+    <string name="mascot_messages_remaining_for_goal">%1$s left for \"%2$s\". Every tiny coin brings it closer!</string>
+    <string name="mascot_messages_healthy_with_goal">Balance is healthy at %1$s — \"%2$s\" is %3$d%% funded.</string>
+    <string name="mascot_messages_healthy_no_goal">Your wallet balance is %1$s. Log today’s clues to earn XP!</string>
+    <string name="home_greeting_prefix">Hi, %1$s</string>
+    <string name="home_demo_banner_title">Sample Case Data active.</string>
+    <string name="home_demo_banner_desc">Try editing or clear it anytime to start with your own Rupiah records.</string>
+    <string name="home_remove_demo_btn">Remove Demo Data</string>
+    <string name="home_quick_income">Income</string>
+    <string name="home_quick_expense">Expense</string>
+    <string name="home_quick_quiz">Quiz</string>
+    <string name="home_quick_time_machine">Time Machine</string>
+    <string name="home_current_balance_label">Current Wallet Balance</string>
+    <string name="home_offline_vault">Offline Vault</string>
+    <string name="home_today_income">Today’s Income</string>
+    <string name="home_today_expense">Today’s Expense</string>
+    <string name="home_weekly_summary_title">Weekly Financial Summary</string>
+    <string name="home_weekly_summary_sub">Last 7 days · Income vs. Spending</string>
+    <string name="home_open_wallet">Open Wallet</string>
+    <string name="home_weekly_legend">Green: Income · Amber: Expense</string>
+    <string name="home_month_net_prefix">Month Net:</string>
+    <string name="home_level_label">Level %1$s</string>
+    <string name="home_streak_suffix">%1$s-day streak</string>
+    <string name="home_xp_to_next">%1$s XP to next detective rank</string>
+    <string name="home_max_rank_reached">Highest detective rank achieved!</string>
+    <string name="home_daily_mission_label">Daily Mission</string>
+    <string name="home_view_all">View All</string>
+    <string name="home_savings_progress_title">Savings Progress</string>
+    <string name="home_manage_goals">Manage Goals</string>
+    <string name="home_goal_achieved_short">Goal achieved!</string>
+    <string name="home_suggested_pace_weekly">Suggested pace: %1$s / week</string>
+    <string name="home_no_goals_yet">No savings goals yet. Create your first Dream Wishlist goal in Investigate!</string>
+    <string name="home_latest_investigation_title">Latest Investigation</string>
+    <string name="home_open_case_board">Open Case Board</string>
+    <string name="home_no_expenses_yet">Record at least one expense in your Wallet so Dompet Detective can analyze real clues.</string>
+    <string name="wallet_balance_label">Wallet Balance · Offline Ledger</string>
+    <string name="wallet_add_income">Add Income</string>
+    <string name="wallet_add_expense">Add Expense</string>
+    <string name="wallet_periods_today">Daily</string>
+    <string name="wallet_periods_week">Weekly</string>
+    <string name="wallet_periods_month">Monthly</string>
+    <string name="wallet_periods_all">All</string>
+    <string name="wallet_income_label">Income:</string>
+    <string name="wallet_expense_label">Expense:</string>
+    <string name="wallet_net_label">Net:</string>
+    <string name="wallet_tabs_transactions">Transactions (%1$s)</string>
+    <string name="wallet_tabs_budgets">Category Budgets</string>
+    <string name="wallet_tabs_debts">Debt &amp; Receivables (%1$s)</string>
+    <string name="wallet_search_placeholder">Search note, category, or date...</string>
+    <string name="wallet_all_types">All Types</string>
+    <string name="wallet_income_only">Income Only</string>
+    <string name="wallet_expenses_only">Expenses Only</string>
+    <string name="wallet_all_categories">All Categories</string>
+    <string name="wallet_no_tx_match">No transactions match your search</string>
+    <string name="wallet_no_tx_match_hint">Add your first income or expense clue, or clear the filters above.</string>
+    <string name="wallet_budgets_title">Monthly Category Budgets</string>
+    <string name="wallet_budgets_desc">Set monthly spending guardrails per category so surprises stay out of your wallet.</string>
+    <string name="wallet_category_label">Category</string>
+    <string name="wallet_monthly_limit_label">Monthly Limit (IDR)</string>
+    <string name="wallet_set_budget_btn">Set Budget</string>
+    <string name="wallet_over_limit_by">Over limit by %1$s</string>
+    <string name="wallet_remaining_this_month">%1$s remaining this month</string>
+    <string name="wallet_debts_title">Debt &amp; Receivable Records</string>
+    <string name="wallet_debts_desc">Keep clear track of money owed to you or money you owe. Stored privately on this device.</string>
+    <string name="wallet_record_type_label">Record Type</string>
+    <string name="wallet_receivable_option">Owed to Me (Receivable)</string>
+    <string name="wallet_debt_option">I Owe (Debt)</string>
+    <string name="wallet_person_label">Person</string>
+    <string name="wallet_person_placeholder">e.g. Raka</string>
+    <string name="wallet_amount_idr_label">Amount (IDR)</string>
+    <string name="wallet_add_record_btn">Add Record</string>
+    <string name="wallet_no_debts">No active debts or receivables recorded.</string>
+    <string name="wallet_owes_you">Owes you</string>
+    <string name="wallet_you_owe">You owe</string>
+    <string name="wallet_no_note">No note</string>
+    <string name="wallet_settled_label">Settled</string>
+    <string name="wallet_open_label">Open</string>
+    <string name="wallet_reopen_btn">Reopen</string>
+    <string name="wallet_mark_settled_btn">Mark Settled</string>
+    <string name="tx_modal_edit_title">Edit Transaction</string>
+    <string name="tx_modal_add_title">Record Money Clue</string>
+    <string name="tx_modal_expense_tab">Expense</string>
+    <string name="tx_modal_income_tab">Income</string>
+    <string name="tx_modal_amount_label">Amount (IDR)</string>
+    <string name="tx_modal_formatted_prefix">Formatted:</string>
+    <string name="tx_modal_category_label">Category</string>
+    <string name="tx_modal_date_label">Date</string>
+    <string name="tx_modal_need_want_prompt">Clue Tag: Is this a Need or a Want?</string>
+    <string name="tx_modal_essential_need">Essential Need</string>
+    <string name="tx_modal_fun_want">Fun Want</string>
+    <string name="tx_modal_note_label">Note (Optional)</string>
+    <string name="tx_modal_note_placeholder">e.g. Martabak mini or Science book</string>
+    <string name="tx_modal_save_changes">Save Changes</string>
+    <string name="tx_modal_save_transaction">Save Transaction</string>
+    <string name="validation_invalid_amount">Enter a valid Rupiah amount greater than Rp0.</string>
+    <string name="validation_amount_positive">Amount must be greater than Rp0.</string>
+    <string name="validation_whole_rupiah">Use whole Rupiah amounts without decimals.</string>
+    <string name="validation_amount_max">Amount cannot exceed %1$s.</string>
+    <string name="validation_select_category">Select a transaction category.</string>
+    <string name="validation_invalid_date">Select a valid date (YYYY-MM-DD).</string>
+    <string name="validation_note_too_long">Note must be 120 characters or fewer.</string>
+    <string name="validation_goal_name_short">Goal name must be at least 2 characters.</string>
+    <string name="validation_goal_name_long">Goal name must be 50 characters or fewer.</string>
+    <string name="validation_negative_savings">Current savings cannot be negative.</string>
+    <string name="validation_person_name_short">Enter the person’s name (at least 2 characters).</string>
+    <string name="investigate_tabs_mysteries">Money Mystery (%1$s)</string>
+    <string name="investigate_tabs_savings">Savings &amp; Wishlist (%1$s)</string>
+    <string name="investigate_tabs_timemachine">Money Time Machine</string>
+    <string name="investigate_mystery_banner_kicker">Real-Data Case Board · Computed Locally</string>
+    <string name="investigate_mystery_banner_title">Money Mystery Investigations</string>
+    <string name="investigate_mystery_banner_sub">Every clue below is calculated strictly from your stored transactions—review clues to earn XP!</string>
+    <string name="investigate_no_clues_title">No expense clues to investigate yet</string>
+    <string name="investigate_no_clues_sub">Add expenses in your Wallet so Dompet Detective can detect spending patterns and savings opportunities.</string>
+    <string name="investigate_potential_savings">Potential savings: up to %1$s / month</string>
+    <string name="investigate_clue_reviewed">Clue Reviewed (+30 XP claimed)</string>
+    <string name="investigate_mark_clue_reviewed">Mark Clue Reviewed (+30 XP)</string>
+    <string name="investigate_cases_largest_title">The Biggest Footprint</string>
+    <string name="investigate_cases_largest_headline">CASE SOLVED! %1$s is your #1 expense at %2$s.</string>
+    <string name="investigate_cases_largest_detail">%1$s accounts for %2$s%% of your recorded spending across %3$s transactions.</string>
+    <string name="investigate_cases_frequent_title">The Repeat Visitor</string>
+    <string name="investigate_cases_frequent_headline">You visited %1$s %2$s times (avg %3$s each).</string>
+    <string name="investigate_cases_frequent_detail">Frequent stops add up quietly—skipping just 1 %1$s trip per week could save %2$s a month.</string>
+    <string name="investigate_cases_small_leaks_title">Case of the Tiny Coin Leaks</string>
+    <string name="investigate_cases_small_leaks_headline">CASE SOLVED! You spent %1$s on %2$s small purchases.</string>
+    <string name="investigate_cases_small_leaks_detail">Purchases of %1$s or less feel tiny alone, yet together they equal %2$s%% of your spending.</string>
+    <string name="investigate_cases_spike_title">The Sudden Spike Clue</string>
+    <string name="investigate_cases_spike_headline">Unusual spike: %1$s on \"%2$s\".</string>
+    <string name="investigate_cases_spike_detail">That single expense is %1$s× larger than your typical %2$s spend. Planning big buys ahead keeps budgets calm.</string>
+    <string name="investigate_cases_needs_wants_title">Needs vs. Wants Balance</string>
+    <string name="investigate_cases_needs_wants_headline">%1$s%% of your spending (%2$s) went to Wants.</string>
+    <string name="investigate_cases_needs_wants_detail_high">Shifting even 20%% of Wants into savings frees %1$s for your dream goal.</string>
+    <string name="investigate_cases_needs_wants_detail_good">Great detective restraint! Most of your money went toward real Needs.</string>
+    <string name="investigate_savings_title">Savings &amp; Dream Wishlist</string>
+    <string name="investigate_savings_sub" formatted="false">Build your dreams step by step. Hitting 100% unlocks a celebration!</string>
+    <string name="investigate_close_form">Close Form</string>
+    <string name="investigate_new_dream_goal">New Dream Goal</string>
+    <string name="investigate_create_goal_title">Create Savings Goal</string>
+    <string name="investigate_goal_name_label">Goal Name</string>
+    <string name="investigate_goal_name_placeholder">e.g. New Shoes</string>
+    <string name="investigate_dream_icon_label">Dream Icon</string>
+    <string name="investigate_target_amount_label">Target Amount (IDR)</string>
+    <string name="investigate_starting_savings_label">Starting Savings (IDR)</string>
+    <string name="investigate_target_date_label">Target Date (Optional)</string>
+    <string name="investigate_save_goal_btn">Save Goal</string>
+    <string name="investigate_empty_wishlist_title">Your Dream Wishlist is empty</string>
+    <string name="investigate_empty_wishlist_sub">Tap \"New Dream Goal\" above to start saving toward something exciting!</string>
+    <string name="investigate_flexible_timeline">Flexible timeline</string>
+    <string name="investigate_target_prefix">Target: %1$s</string>
+    <string name="investigate_saved_prefix">Saved: %1$s</string>
+    <string name="investigate_goal_prefix">Goal: %1$s</string>
+    <string name="investigate_goal_reached_msg">Goal reached! Dompet Detective is celebrating with you.</string>
+    <string name="investigate_suggested_goal_pace">Suggested: %1$s/day or %2$s/week</string>
+    <string name="investigate_add_savings_btn">Add Savings</string>
+    <string name="investigate_time_machine_kicker">Savings Simulator</string>
+    <string name="investigate_time_machine_title">Money Time Machine</string>
+    <string name="investigate_time_machine_sub">Slide your daily saving speed to see how quickly your future dream arrives!</string>
+    <string name="investigate_need_goal_for_tm">Create a Savings Goal first to run the Money Time Machine.</string>
+    <string name="investigate_select_goal_label">Select Dream Goal</string>
+    <string name="investigate_remaining_label">Remaining: %1$s</string>
+    <string name="investigate_daily_pace_label">Your Daily Savings Pace:</string>
+    <string name="investigate_estimated_arrival_for">Estimated Arrival for \"%1$s\"</string>
+    <string name="investigate_already_achieved">Already Achieved!</string>
+    <string name="investigate_saved_per_week">%1$s saved per week</string>
+    <string name="investigate_scenarios_gentle">Gentle Pace</string>
+    <string name="investigate_scenarios_steady">Steady Clue</string>
+    <string name="investigate_scenarios_turbo">Turbo Detective</string>
+    <string name="investigate_reached_today">Reached today!</string>
+    <string name="investigate_arrives_on">%1$s days · Arrives %2$s</string>
+    <string name="missions_rank_header">Detective Rank · Level %1$s of %2$s</string>
+    <string name="missions_level_of">Level %1$s of %2$s</string>
+    <string name="missions_streak_gentle">%1$s-day gentle streak · No harsh penalties</string>
+    <string name="missions_tabs_missions">Missions &amp; Badges</string>
+    <string name="missions_tabs_academy">Financial Academy</string>
+    <string name="missions_challenges_title">Daily, 7-Day &amp; 30-Day Challenges</string>
+    <string name="missions_cadence_daily">Daily Mission</string>
+    <string name="missions_cadence_weekly_7d">7-Day Challenge</string>
+    <string name="missions_cadence_monthly_30d">30-Day Challenge</string>
+    <string name="missions_claimed">Claimed</string>
+    <string name="missions_claim_xp">Claim +%1$s XP</string>
+    <string name="missions_complete_and_claim">Complete &amp; Claim +%1$s XP</string>
+    <string name="missions_badges_title">Virtual Detective Badges</string>
+    <string name="missions_unlocked">Unlocked</string>
+    <string name="missions_locked_hint">Keep exploring to unlock</string>
+    <string name="missions_academy_tabs_quizzes">Interactive Quizzes</string>
+    <string name="missions_academy_tabs_needswants">Needs vs. Wants Game</string>
+    <string name="missions_academy_tabs_escape">Financial Escape Room</string>
+    <string name="missions_academy_tabs_business">Mini Business Sim</string>
+    <string name="missions_academy_tabs_lessons">Quick Guides</string>
+    <string name="missions_nw_kicker">Needs vs. Wants Radar · +40 XP on finish</string>
+    <string name="missions_nw_title">Sort Each Clue Into Need or Want</string>
+    <string name="missions_score_label">Score: %1$s/%2$s</string>
+    <string name="missions_item_of">Item %1$s of %2$s</string>
+    <string name="missions_nw_feedback_right_need">Spot on! %1$s</string>
+    <string name="missions_nw_feedback_wrong_need">Oops — that is a Want. %1$s</string>
+    <string name="missions_nw_feedback_right_want">Great eye! %1$s</string>
+    <string name="missions_nw_feedback_wrong_want">Careful — that is an Essential Need. %1$s</string>
+    <string name="missions_nw_complete">Radar Complete! You scored %1$s out of %2$s!</string>
+    <string name="missions_quiz_completed">Completed</string>
+    <string name="missions_quiz_correct_prefix">Correct! </string>
+    <string name="missions_quiz_wrong_prefix">Not quite — </string>
+    <string name="missions_escape_stage_of">Stage %1$s of %2$s</string>
+    <string name="missions_escape_title">Financial Escape Room</string>
+    <string name="missions_escape_unlocked_title">Vault Unlocked! You escaped with the Golden Ledger!</string>
+    <string name="missions_escape_unlocked_desc">You solved snack leaks, prioritized Needs over Wants, and calculated Mini Business profit.</string>
+    <string name="missions_escape_replay">Replay Escape Room</string>
+    <string name="missions_escape_clue_prefix">Clue:</string>
+    <string name="missions_biz_kicker">Virtual Mini Business Simulation (Zero Real Money)</string>
+    <string name="missions_biz_title">Es Teh Detective Stand (5-Day Run)</string>
+    <string name="missions_biz_cash_label">Business Cash:</string>
+    <string name="missions_biz_day_cups_label">Day %1$s: Cups to Brew (Cost Rp2.500 / cup)</string>
+    <string name="missions_biz_ingredient_cost">%1$s cups · Ingredient Cost: %2$s</string>
+    <string name="missions_biz_price_label">Selling Price per Cup: %1$s</string>
+    <string name="missions_biz_price_tip">Tip: Fair prices attract more neighborhood buyers!</string>
+    <string name="missions_biz_open_stand">Open Stand for Day %1$s</string>
+    <string name="missions_biz_complete">5-Day Simulation Complete! Net Profit: %1$s</string>
+    <string name="missions_biz_capital_note">Starting capital was Rp100.000. Final stand cash is %1$s.</string>
+    <string name="missions_biz_new_run">Run New 5-Day Stand</string>
+    <string name="missions_biz_table_day">Day</string>
+    <string name="missions_biz_table_cost">Cost</string>
+    <string name="missions_biz_table_sold">Sold</string>
+    <string name="missions_biz_table_revenue">Revenue</string>
+    <string name="missions_biz_table_profit">Profit</string>
+    <string name="missions_biz_table_cups_unit">cups</string>
+    <string name="missions_lesson_example_prefix">Example:</string>
+    <string name="missions_items_mission_log_today_title">Log 1 Money Clue Today</string>
+    <string name="missions_items_mission_log_today_description">Record any income or expense in your Wallet so no Rupiah goes unnoticed.</string>
+    <string name="missions_items_mission_solve_case_title">Inspect a Money Mystery</string>
+    <string name="missions_items_mission_solve_case_description">Open Investigate and review one spending clue from your real wallet history.</string>
+    <string name="missions_items_mission_quiz_daily_title">Complete 1 Brain Quiz</string>
+    <string name="missions_items_mission_quiz_daily_description">Answer a financial literacy quiz question to sharpen your detective instincts.</string>
+    <string name="missions_items_challenge_7d_savings_title">7-Day Celengan Streak</string>
+    <string name="missions_items_challenge_7d_savings_description">Feed any savings goal 3 times this week—every Rp5.000 counts!</string>
+    <string name="missions_items_challenge_30d_budget_title">30-Day Smart Spender</string>
+    <string name="missions_items_challenge_30d_budget_description">Keep your monthly needs higher than impulse wants and track 10+ records.</string>
+    <string name="missions_badges_badge_first_clue_title">First Clue Logged</string>
+    <string name="missions_badges_badge_first_clue_description">Recorded your first real financial transaction.</string>
+    <string name="missions_badges_badge_dream_starter_title">Dream Builder</string>
+    <string name="missions_badges_badge_dream_starter_description">Created or funded a personal savings goal.</string>
+    <string name="missions_badges_badge_case_cracker_title">Case Cracker</string>
+    <string name="missions_badges_badge_case_cracker_description">Reviewed a Money Mystery finding in Investigate.</string>
+    <string name="missions_badges_badge_quiz_whiz_title">Academy Scholar</string>
+    <string name="missions_badges_badge_quiz_whiz_description">Completed a financial literacy quiz or Escape Room.</string>
+    <string name="missions_badges_badge_mini_ceo_title">Mini Business CEO</string>
+    <string name="missions_badges_badge_mini_ceo_description">Earned a profit in the Virtual Mini Business simulator.</string>
+    <string name="missions_badges_badge_streak_keeper_title">Gentle Streak Keeper</string>
+    <string name="missions_badges_badge_streak_keeper_description">Logged clues across multiple days without stress.</string>
+    <string name="missions_quizzes_quiz_needs_wants_1_topic">Needs vs. Wants</string>
+    <string name="missions_quizzes_quiz_needs_wants_1_question">You have Rp30.000 left today. You need a notebook for tomorrow’s math class (Rp18.000), and you also see a limited-edition keychain (Rp25.000). What does a smart Dompet Detective do first?</string>
+    <string name="missions_quizzes_quiz_needs_wants_1_explanation">Needs keep your daily life and learning running smoothly. Covering Needs first lets you save the leftover Rp12.000 toward Wants later!</string>
+    <string name="missions_quizzes_quiz_saving_first_topic">Saving vs. Spending</string>
+    <string name="missions_quizzes_quiz_saving_first_question">What is the golden \"Pay Yourself First\" rule when you receive Rp100.000 allowance or income?</string>
+    <string name="missions_quizzes_quiz_saving_first_explanation">Moving Rp20.000 into your savings goal right away guarantees progress instead of hoping money is left over.</string>
+    <string name="missions_quizzes_quiz_emergency_fund_topic">Emergency Fund</string>
+    <string name="missions_quizzes_quiz_emergency_fund_question">Why does an Emergency Fund exist separately from a Dream Wishlist goal like new headphones?</string>
+    <string name="missions_quizzes_quiz_emergency_fund_explanation">An emergency fund acts as a shield against unexpected costs, keeping your long-term savings and peace of mind safe.</string>
+    <string name="missions_quizzes_quiz_profit_loss_topic">Profit &amp; Loss</string>
+    <string name="missions_quizzes_quiz_profit_loss_question">You spend Rp40.000 on lemons, tea, and cups, and sell 12 drinks at Rp5.000 each. What is your net profit?</string>
+    <string name="missions_quizzes_quiz_profit_loss_explanation">Revenue is 12 × Rp5.000 = Rp60.000. Subtracting Rp40.000 in costs leaves Rp20.000 real profit!</string>
+    <string name="missions_quizzes_quiz_budget_503020_topic">Budgeting</string>
+    <string name="missions_quizzes_quiz_budget_503020_question">Under the classic 50 / 30 / 20 guideline, if monthly income is Rp2.000.000, how much goes to Savings &amp; Goals?</string>
+    <string name="missions_quizzes_quiz_budget_503020_explanation" formatted="false">50% (Rp1.000.000) covers Needs, 30% (Rp600.000) covers Wants, and 20% (Rp400.000) builds Savings &amp; Emergency Funds.</string>
+    <string name="missions_nw_items_0_item">School Math Notebook</string>
+    <string name="missions_nw_items_0_tip">Essential for daily classes!</string>
+    <string name="missions_nw_items_1_item">Limited Boba Keychain</string>
+    <string name="missions_nw_items_1_tip">Fun collectible — great for a saved Want!</string>
+    <string name="missions_nw_items_2_item">Healthy Rice &amp; Egg Lunch</string>
+    <string name="missions_nw_items_2_tip">Daily nutrition is a core Need.</string>
+    <string name="missions_nw_items_3_item">Glowing Game Skin</string>
+    <string name="missions_nw_items_3_tip">Purely cosmetic — save from fun money!</string>
+    <string name="missions_nw_items_4_item">Bus Fare to School</string>
+    <string name="missions_nw_items_4_tip">Necessary transport Need.</string>
+    <string name="missions_escape_stages_0_title">Vault Door 1: The Missing Snack Leak</string>
+    <string name="missions_escape_stages_0_story">Detective, the Vault Lock needs a 1-week snack budget rescue! You spent Rp15.000 every afternoon for 6 days on impulse drinks.</string>
+    <string name="missions_escape_stages_0_clue">Total spent = 6 × Rp15.000. If you bring water from home 4 of those days, how much do you save?</string>
+    <string name="missions_escape_stages_0_options_0_label">Rp45.000 saved</string>
+    <string name="missions_escape_stages_0_options_0_feedback">Check again: 4 days × Rp15.000!</string>
+    <string name="missions_escape_stages_0_options_1_label">Rp60.000 saved</string>
+    <string name="missions_escape_stages_0_options_1_feedback">Click! Vault Door 1 opens — 4 × Rp15.000 = Rp60.000 rescued!</string>
+    <string name="missions_escape_stages_0_options_2_label">Rp90.000 saved</string>
+    <string name="missions_escape_stages_0_options_2_feedback">Rp90.000 is the full 6 days, not 4 days.</string>
+    <string name="missions_escape_stages_1_title">Vault Door 2: The Needs vs. Wants Cipher</string>
+    <string name="missions_escape_stages_1_story">Three items sit on the desk before payday: Bus fare (Rp24.000), Internet quota for homework (Rp30.000), and Glowing phone case (Rp45.000). You only have Rp60.000.</string>
+    <string name="missions_escape_stages_1_clue">Which combination covers ALL Needs and keeps change for savings?</string>
+    <string name="missions_escape_stages_1_options_0_label">Bus fare + Phone case (Rp69.000)</string>
+    <string name="missions_escape_stages_1_options_0_feedback">Over budget by Rp9.000 and skips homework quota!</string>
+    <string name="missions_escape_stages_1_options_1_label">Bus fare + Internet quota (Rp54.000, saving Rp6.000)</string>
+    <string name="missions_escape_stages_1_options_1_feedback">Vault Door 2 unlocks! Every Need is covered with Rp6.000 left to save.</string>
+    <string name="missions_escape_stages_1_options_2_label">Internet quota + Phone case (Rp75.000)</string>
+    <string name="missions_escape_stages_1_options_2_feedback">Too pricey—you would have to walk without bus fare!</string>
+    <string name="missions_escape_stages_2_title">Final Vault: The Mini Business Margin</string>
+    <string name="missions_escape_stages_2_story">To escape with the Golden Ledger, price your homemade cookies fairly. Each box costs Rp12.000 to bake.</string>
+    <string name="missions_escape_stages_2_clue">If you want Rp8.000 profit per box and sell 5 boxes, what must the selling price per box be?</string>
+    <string name="missions_escape_stages_2_options_0_label">Rp16.000 per box</string>
+    <string name="missions_escape_stages_2_options_0_feedback">That only gives Rp4.000 profit per box.</string>
+    <string name="missions_escape_stages_2_options_1_label">Rp20.000 per box</string>
+    <string name="missions_escape_stages_2_options_1_feedback">CHAMBER UNLOCKED! Rp12.000 cost + Rp8.000 profit = Rp20.000/box (Rp40.000 total profit)!</string>
+    <string name="missions_escape_stages_2_options_2_label">Rp24.000 per box</string>
+    <string name="missions_escape_stages_2_options_2_feedback">That makes Rp12.000 profit per box, more than the target Rp8.000.</string>
+    <string name="missions_lessons_edu_needs_wants_title">Needs vs. Wants Radar</string>
+    <string name="missions_lessons_edu_needs_wants_summary">Needs are essentials for health, school, or work. Wants are fun extras you can plan and save for.</string>
+    <string name="missions_lessons_edu_needs_wants_example">School shoes = Need. Limited sticker pack = Want.</string>
+    <string name="missions_lessons_edu_503020_title">Smart Jar Budgeting</string>
+    <string name="missions_lessons_edu_503020_summary">Divide money as soon as it arrives: Essentials first, Savings second, Fun third.</string>
+    <string name="missions_lessons_edu_503020_example">From Rp50.000: Rp25.000 essentials, Rp15.000 fun, Rp10.000 celengan.</string>
+    <string name="missions_lessons_edu_emergency_title">Your Financial Umbrella</string>
+    <string name="missions_lessons_edu_emergency_summary">An Emergency Fund protects you when unexpected repairs or medical needs appear.</string>
+    <string name="missions_lessons_edu_emergency_example">Even Rp200.000 saved prevents borrowing when a bike tire bursts.</string>
+    <string name="missions_lessons_edu_profit_title">Mini Business Profit Math</string>
+    <string name="missions_lessons_edu_profit_summary">Revenue is all money coming in; Profit is what stays AFTER subtracting ingredient and tool costs.</string>
+    <string name="missions_lessons_edu_profit_example">Sold Rp100.000 minus Rp65.000 supplies = Rp35.000 real profit.</string>
+    <string name="profile_title">Local Detective Profile</string>
+    <string name="profile_subtitle">Registration is optional · Stored strictly on your device</string>
+    <string name="profile_light_mode_btn">Light Mode</string>
+    <string name="profile_dark_mode_btn">Dark Mode</string>
+    <string name="profile_nickname_label">Nickname</string>
+    <string name="profile_age_range_label">Age Range (Optional)</string>
+    <string name="profile_age_options_prefer_not">Prefer not to say</string>
+    <string name="profile_age_options_under_13">Under 13 (Child Privacy Shield)</string>
+    <string name="profile_age_options_13_17">13 – 17</string>
+    <string name="profile_age_options_18_24">18 – 24</string>
+    <string name="profile_age_options_25_plus">25+</string>
+    <string name="profile_mode_label">Experience Mode</string>
+    <string name="profile_country_label">Country (Optional)</string>
+    <string name="profile_province_label">Province (Optional)</string>
+    <string name="profile_province_placeholder">e.g. West Java</string>
+    <string name="profile_city_label">City (Optional)</string>
+    <string name="profile_city_placeholder">e.g. Bandung</string>
+    <string name="profile_no_gps_note">We never ask for home addresses or GPS location.</string>
+    <string name="profile_profile_saved_btn">Profile Saved</string>
+    <string name="profile_save_profile_btn">Save Profile</string>
+    <string name="profile_language_section_title">Language &amp; Region</string>
+    <string name="profile_language_section_sub">Change app language anytime without losing any financial records or XP.</string>
+    <string name="profile_language_current_indicator">Active: %1$s (%2$s)</string>
+    <string name="profile_language_auto_source">Automatic · Device Language</string>
+    <string name="profile_language_manual_source">Manual Selection</string>
+    <string name="profile_language_use_auto_btn">Return to Automatic</string>
+    <string name="profile_language_select_label">Select App Language</string>
+    <string name="profile_money_wrapped_kicker">Money Wrapped · %1$s</string>
+    <string name="profile_money_wrapped_title">Monthly Financial Story</string>
+    <string name="profile_monthly_income">Monthly Income</string>
+    <string name="profile_monthly_spending">Monthly Spending</string>
+    <string name="profile_saved_in_goals">Saved in Dream Goals</string>
+    <string name="profile_top_category">Top Category</string>
+    <string name="profile_export_csv_btn">Export Privacy-Safe CSV Report</string>
+    <string name="profile_calendar_title">Financial Calendar (%1$s)</string>
+    <string name="profile_calendar_hint">Tap a date to inspect clues</string>
+    <string name="profile_activity_on">Activity on %1$s</string>
+    <string name="profile_no_activity_on_day">No transactions recorded on this date.</string>
+    <string name="profile_roadmap_title">Google Drive Backup &amp; Future Roadmap</string>
+    <string name="profile_roadmap_desc">Future-ready architecture: Optional Google Sign-In, encrypted Drive backup with restore preview, privacy-separated aggregate analytics, Receipt Scanner, Family Detective, and Detective AI Assistant are planned for future releases and are intentionally inactive in this offline build.</string>
+    <string name="profile_drive_backup_title">Google Drive Encrypted Backup</string>
+    <string name="profile_drive_backup_sub">Coming Soon · Not Connected (Offline Mode Active)</string>
+    <string name="profile_privacy_title">Privacy Controls &amp; Local Data Safety</string>
+    <string name="profile_privacy_desc">Your balances, debts, and transactions never leave this device. Stronger privacy shields apply automatically for younger detectives.</string>
+    <string name="profile_remove_demo_btn">Remove Sample Demo Data</string>
+    <string name="profile_confirm_delete_all_btn">Confirm Delete All Local Data</string>
+    <string name="profile_delete_all_btn">Delete All Local Data</string>
+    <string name="levels_1">Rookie Detective</string>
+    <string name="levels_2">Junior Detective</string>
+    <string name="levels_3">Smart Detective</string>
+    <string name="levels_4">Senior Detective</string>
+    <string name="levels_5">Master Detective</string>
+    <string name="categories_snacks_and_drinks">Snacks &amp; Drinks</string>
+    <string name="categories_food_and_meals">Food &amp; Meals</string>
+    <string name="categories_transport">Transport</string>
+    <string name="categories_school_and_books">School &amp; Books</string>
+    <string name="categories_games_and_hobbies">Games &amp; Hobbies</string>
+    <string name="categories_shopping">Shopping</string>
+    <string name="categories_bills_and_data">Bills &amp; Data</string>
+    <string name="categories_savings_transfer">Savings Transfer</string>
+    <string name="categories_other_expense">Other Expense</string>
+    <string name="categories_allowance">Allowance</string>
+    <string name="categories_pocket_money">Pocket Money</string>
+    <string name="categories_gift_and_bonus">Gift &amp; Bonus</string>
+    <string name="categories_part_time_and_freelance">Part-Time &amp; Freelance</string>
+    <string name="categories_mini_business">Mini Business</string>
+    <string name="categories_salary">Salary</string>
+    <string name="categories_other_income">Other Income</string>
+    <string name="dream_icons_headphones">Headphones</string>
+    <string name="dream_icons_bicycle">Bicycle</string>
+    <string name="dream_icons_laptop">Laptop</string>
+    <string name="dream_icons_books">Books</string>
+    <string name="dream_icons_emergency">Emergency Fund</string>
+    <string name="dream_icons_camera">Camera</string>
+    <string name="dream_icons_travel">Trip</string>
+    <string name="dream_icons_gift">Gift</string>
+    <string-array name="common_weekdays_short">
+        <item>Sun</item>
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+    </string-array>
+    <string-array name="modes_junior_highlights">
+        <item>Virtual money simulations</item>
+        <item>Child-friendly language</item>
+        <item>Simple dream goals</item>
+    </string-array>
+    <string-array name="modes_teen_highlights">
+        <item>Daily allowance tracking</item>
+        <item>Money Mystery clues</item>
+        <item>Weekly XP challenges</item>
+    </string-array>
+    <string-array name="modes_pro_highlights">
+        <item>Category budget caps</item>
+        <item>Debt &amp; receivable records</item>
+        <item>Monthly wrapped reports</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_needs_wants_1_options">
+        <item>Buy the keychain first and hope to borrow paper tomorrow</item>
+        <item>Buy the notebook (Need) first and save the remaining Rp12.000</item>
+        <item>Spend Rp30.000 on snacks so neither problem exists</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_saving_first_options">
+        <item>Set aside a fixed savings portion (like 20% = Rp20.000) immediately before spending</item>
+        <item>Wait until the end of the month and save only if coins remain</item>
+        <item>Spend everything fast so inflation cannot touch it</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_emergency_fund_options">
+        <item>So sudden surprises (broken tire, urgent medicine) don’t force debt or ruin your wishlist</item>
+        <item>Because banks give extra stickers only for emergency accounts</item>
+        <item>So you can spend it on flash sales without guilt</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_profit_loss_options">
+        <item>Rp60.000 profit</item>
+        <item>Rp20.000 profit</item>
+        <item>Rp10.000 loss</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_budget_503020_options">
+        <item>Rp200.000 (10%)</item>
+        <item>Rp400.000 (20%)</item>
+        <item>Rp1.000.000 (50%)</item>
+    </string-array>
+    <string name="about_entry_title">About App</string>
+    <string name="about_entry_sub">Founder identity, official channels, version &amp; architecture notes</string>
+    <string name="about_open_about_btn">About DOMPET DETECTIVE</string>
+    <string name="about_page_title">About DOMPET DETECTIVE</string>
+    <string name="about_back_to_profile">Back to Profile</string>
+    <string name="about_founder_label">Founder</string>
+    <string name="about_brand_label">Brand</string>
+    <string name="about_role_label">Role</string>
+    <string name="about_version_label">App Version</string>
+    <string name="about_year_label">Development Year</string>
+    <string name="about_official_channels_title">Official Founder Channels</string>
+    <string name="about_instagram_aria">Open Instagram @itsme.cuya</string>
+    <string name="about_tiktok_aria">Open TikTok @itsme.cuya</string>
+    <string name="about_whatsapp_aria">Chat via WhatsApp 08172300004</string>
+    <string name="about_founder_dashboard_title">Founder Dashboard Architecture Foundation</string>
+    <string name="about_founder_dashboard_status">Planned Architecture · Offline Build Active</string>
+    <string name="about_founder_dashboard_desc">Architecture prepared for a separate future Founder Dashboard without activating telemetry or storing admin credentials inside the app.</string>
+    <string name="about_founder_capabilities_title">Planned Aggregate Capabilities</string>
+    <string name="about_founder_security_title">Security &amp; Privacy Guarantees</string>
+    <string name="support_entry_title">Support Development</string>
+    <string name="support_entry_sub">Voluntary appreciation via QRIS — completely optional &amp; always free</string>
+    <string name="support_open_support_btn">Support Development</string>
+    <string name="support_page_title">Support Development</string>
+    <string name="support_back_btn">Back</string>
+    <string name="support_headline">Enjoying DOMPET DETECTIVE?</string>
+    <string name="support_body_paragraph1">If this app has been useful and helps you manage your money smarter, you are welcome to support its ongoing development.</string>
+    <string name="support_body_paragraph2">Support of any amount means a lot to help us build new features and improve app quality.</string>
+    <string name="support_body_paragraph3">This support is completely voluntary. DOMPET DETECTIVE remains free to use with no obligation to donate.</string>
+    <string name="support_body_paragraph4">Thank you for being part of the DOMPET DETECTIVE journey!</string>
+    <string name="support_recipient_card_title">Official QRIS Recipient</string>
+    <string name="support_recipient_name_label">Recipient Name</string>
+    <string name="support_owner_label">Owner</string>
+    <string name="support_method_label">Method</string>
+    <string name="support_nmid_label">NMID</string>
+    <string name="support_support_via_qris_btn">Support via QRIS</string>
+    <string name="support_gentle_prompt_title">Enjoying DOMPET DETECTIVE?</string>
+    <string name="support_gentle_prompt_desc" formatted="false">All core features remain 100% free forever. If you ever wish to appreciate our work voluntarily, you can check QRIS support anytime.</string>
+    <string name="support_later_btn">Maybe Later</string>
+    <string name="support_never_show_btn">Don\'t Show Again</string>
+    <string name="support_qris_modal_title">QRIS Official Support</string>
+    <string name="support_qris_manual_note">Payment is made manually through any banking or e-wallet app that supports QRIS. This offline app does not verify payment automatically.</string>
+    <string name="support_qris_zoom_in">Zoom In</string>
+    <string name="support_qris_zoom_out">Zoom Out</string>
+    <string name="support_qris_reset_zoom">Reset Zoom</string>
+    <string name="support_qris_save_btn">Save Image</string>
+    <string name="support_qris_share_btn">Share QRIS</string>
+    <string name="support_qris_close_btn">Close</string>
+    <string name="support_qris_back_btn">Back</string>
+    <string name="support_qris_saved_notice">Original QRIS image saved.</string>
+    <string name="support_qris_share_copied_notice">QRIS details ready to share.</string>
+    <string name="support_qris_missing_title">Awaiting Original QRIS Asset File</string>
+    <string name="support_qris_missing_desc">To preserve scannability and never replace your official code with a fake QRIS, please place your original QRIS image or attach the file below.</string>
+    <string name="support_qris_attach_local_btn">Select Original QRIS Image File</string>
+    <string-array name="about_founder_capabilities">
+        <item>Total users, daily &amp; monthly active cohorts (DAU / MAU) and growth</item>
+        <item>Privacy-separated aggregate language &amp; region distribution</item>
+        <item>Popular feature usage &amp; active app version breakdown</item>
+        <item>User feedback, bug reports &amp; in-app announcements management</item>
+        <item>Aggregate Free and Pro edition statistics when introduced</item>
+    </string-array>
+    <string-array name="about_founder_security_rules">
+        <item>Server-side authentication &amp; RBAC authorization required; never authorized by username alone</item>
+        <item>Zero admin passwords, tokens, or private keys embedded in client code or APK</item>
+        <item>Zero fabricated analytics numbers until a real backend is provisioned</item>
+        <item>Balances, transactions, debts, and personal notes never leave your device</item>
+    </string-array>
+    <string name="wallet_accounts_title">Wallets &amp; Transfers</string>
+    <string name="wallet_new_wallet_btn">New Wallet</string>
+    <string name="wallet_transfer_btn">Transfer</string>
+    <string name="wallet_all_wallets">All Wallets</string>
+    <string name="wallet_name_label">Wallet Name</string>
+    <string name="wallet_name_placeholder">e.g. Emergency Cash</string>
+    <string name="wallet_starting_balance_label">Starting Balance (IDR)</string>
+    <string name="wallet_from_label">From Wallet</string>
+    <string name="wallet_to_label">To Wallet</string>
+    <string name="wallet_default_badge">Default</string>
+    <string name="wallet_select_label">Wallet</string>
+    <string name="wallet_recent_transfers_title">Recent Wallet Transfers</string>
+    <string name="profile_backup_title">Offline Backup &amp; Restore</string>
+    <string name="profile_backup_desc">Export a SHA-256 verified JSON snapshot or restore saved records privately without cloud dependency.</string>
+    <string name="profile_export_json_btn">Export JSON Backup</string>
+    <string name="profile_restore_json_btn">Restore JSON Backup</string>
+    <string name="profile_last_backup_label">Last backup: %1$s</string>
+    <string name="profile_restore_confirm_title">Restore Backup Snapshot?</string>
+    <string name="profile_restore_confirm_desc">This replaces current local records with the verified backup file (%1$d transactions, %2$d wallets).</string>
+    <string name="default_detective_nickname" tools:ignore="MissingTranslation">Detective</string>
+    <string name="about_role_value" tools:ignore="MissingTranslation">Founder &amp; Creator</string>
+    <string name="notice_backup_json_exported" tools:ignore="MissingTranslation">JSON backup exported safely.</string>
+    <string name="notice_export_failed" tools:ignore="MissingTranslation">Export failed: %1$s</string>
+    <string name="notice_export_csv_success" tools:ignore="MissingTranslation">Privacy-safe CSV exported.</string>
+    <string name="notice_export_csv_failed" tools:ignore="MissingTranslation">CSV export failed: %1$s</string>
+    <string name="notice_backup_read_failed" tools:ignore="MissingTranslation">Could not read backup file.</string>
+    <string name="notice_unknown_error" tools:ignore="MissingTranslation">unknown error</string>
+    <string name="notice_restore_success" tools:ignore="MissingTranslation">Restored %1$d transactions safely.</string>
+    <string name="backup_err_empty_file" tools:ignore="MissingTranslation">Backup file is empty.</string>
+    <string name="backup_err_missing_payload" tools:ignore="MissingTranslation">Missing payload block.</string>
+    <string name="backup_err_checksum_failed" tools:ignore="MissingTranslation">Backup integrity check failed (corrupted or modified file).</string>
+    <string name="backup_err_bad_signature" tools:ignore="MissingTranslation">Unrecognized backup application signature.</string>
+    <string name="backup_err_unsupported_version" tools:ignore="MissingTranslation">Unsupported backup schema version: %1$s.</string>
+    <string name="backup_err_invalid_json" tools:ignore="MissingTranslation">Invalid backup JSON format: %1$s</string>
+    <string name="demo_tx_1_note" tools:ignore="MissingTranslation">Weekly allowance (Sample)</string>
+    <string name="demo_tx_2_note" tools:ignore="MissingTranslation">Es boba &amp; cimol (Sample)</string>
+    <string name="demo_tx_3_note" tools:ignore="MissingTranslation">Martabak mini (Sample)</string>
+    <string name="demo_tx_4_note" tools:ignore="MissingTranslation">Science workbook (Sample)</string>
+    <string name="demo_tx_5_note" tools:ignore="MissingTranslation">Iced matcha &amp; toast (Sample)</string>
+    <string name="demo_tx_6_note" tools:ignore="MissingTranslation">Sold handmade stickers (Sample)</string>
+    <string name="demo_goal_1_name" tools:ignore="MissingTranslation">Wireless Study Headphones</string>
+    <string name="demo_goal_2_name" tools:ignore="MissingTranslation">Emergency Mini Fund</string>
+    <string name="demo_debt_1_note" tools:ignore="MissingTranslation">Lunch split (Sample)</string>
+    <string name="wallet_default_name" tools:ignore="MissingTranslation">Main Wallet</string>
+    <string name="csv_export_header" tools:ignore="MissingTranslation">Date,Type,Category,Amount_IDR,Needs_Or_Wants,Note</string>
+    <string name="csv_unspecified_tag" tools:ignore="MissingTranslation">Unspecified</string>
+    <string name="profile_backup_rollback_btn" tools:ignore="MissingTranslation">Undo Last Restore</string>
+    <string name="profile_export_options_title" tools:ignore="MissingTranslation">Export Backup Options</string>
+    <string name="profile_export_encrypt_toggle" tools:ignore="MissingTranslation">Encrypt with AES-256-GCM (DDENC2)</string>
+    <string name="profile_passphrase_label" tools:ignore="MissingTranslation">Passphrase / Recovery Key</string>
+    <string name="profile_generate_recovery_key_btn" tools:ignore="MissingTranslation">Generate DDVK Key</string>
+    <string name="profile_recovery_key_warning" tools:ignore="MissingTranslation">Zero-knowledge: passphrases are never stored. Keep your key safely offline.</string>
+    <string name="profile_unlock_ddenc2_title" tools:ignore="MissingTranslation">Encrypted DDENC2 Backup</string>
+    <string name="profile_unlock_ddenc2_desc" tools:ignore="MissingTranslation">Enter the passphrase or DDVK Recovery Key to decrypt and preview this backup.</string>
+    <string name="profile_unlock_btn" tools:ignore="MissingTranslation">Unlock</string>
+    <string name="profile_restore_mode_merge" tools:ignore="MissingTranslation">Safe Merge (keep unrelated local records)</string>
+    <string name="profile_restore_mode_replace" tools:ignore="MissingTranslation">Full Replace (match backup; snapshot saved)</string>
+    <string name="notice_backup_selftest_failed" tools:ignore="MissingTranslation">Encryption self-test failed. Export aborted cleanly.</string>
+    <string name="notice_backup_wrong_passphrase" tools:ignore="MissingTranslation">Wrong passphrase or corrupted encrypted backup.</string>
+    <string name="notice_rollback_success" tools:ignore="MissingTranslation">Reverted cleanly to pre-restore snapshot.</string>
+    <string name="notice_rollback_empty" tools:ignore="MissingTranslation">No pre-restore snapshot available.</string>
+    <string name="privacy_mask_hide" tools:ignore="MissingTranslation">Hide balances</string>
+    <string name="privacy_mask_show" tools:ignore="MissingTranslation">Show balances</string>
+    <string name="app_lock_title" tools:ignore="MissingTranslation">Dompet Detective Locked</string>
+    <string name="app_lock_subtitle" tools:ignore="MissingTranslation">Enter your 4–6 digit PIN to unlock your local vault.</string>
+    <string name="app_lock_pin_label" tools:ignore="MissingTranslation">Vault PIN</string>
+    <string name="app_lock_unlock_btn" tools:ignore="MissingTranslation">Unlock Vault</string>
+    <string name="app_lock_wrong_pin" tools:ignore="MissingTranslation">Incorrect PIN. Try again.</string>
+    <string name="profile_security_lock_title" tools:ignore="MissingTranslation">App Lock &amp; Privacy</string>
+    <string name="profile_security_lock_desc" tools:ignore="MissingTranslation">Require a local PIN when returning to the app and hide Rupiah balances across screens.</string>
+    <string name="profile_set_pin_btn" tools:ignore="MissingTranslation">Set App Lock PIN</string>
+    <string name="profile_disable_pin_btn" tools:ignore="MissingTranslation">Disable App Lock</string>
+    <string name="profile_pin_placeholder" tools:ignore="MissingTranslation">4–6 digits</string>
+</resources>

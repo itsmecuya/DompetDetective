@@ -1,0 +1,584 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from Dompet Detective i18n dictionary (de-DE / Deutsch) -->
+<resources>
+    <string name="app_name">Dompet Detective</string>
+    <string name="app_tagline">Kleine Missionen, klügere Finanzen!</string>
+    <string name="app_loading_vault">Dompet Detective Tresor wird geöffnet...</string>
+    <string name="app_add_clue">Hinweis hinzufügen</string>
+    <string name="app_switch_theme">Design wechseln</string>
+    <string name="nav_home">Start</string>
+    <string name="nav_wallet">Geldbörse</string>
+    <string name="nav_investigate">Ermitteln</string>
+    <string name="nav_missions">Missionen</string>
+    <string name="nav_profile">Profil</string>
+    <string name="common_cancel">Abbrechen</string>
+    <string name="common_confirm">Bestätigen</string>
+    <string name="common_save">Speichern</string>
+    <string name="common_edit">Bearbeiten</string>
+    <string name="common_delete">Löschen</string>
+    <string name="common_add">Hinzufügen</string>
+    <string name="common_close">Schließen</string>
+    <string name="common_play_again">Nochmal spielen</string>
+    <string name="common_sample_tag">Beispiel</string>
+    <string name="common_need_tag">Bedarf</string>
+    <string name="common_want_tag">Wunsch</string>
+    <string name="common_selected">Ausgewählt</string>
+    <string name="common_coming_soon">Demnächst</string>
+    <string name="common_day_unit">Tag</string>
+    <string name="common_days_unit">Tage</string>
+    <string name="common_per_day">/ Tag</string>
+    <string name="common_per_week">/ Woche</string>
+    <string name="common_per_month">/ Monat</string>
+    <string name="modes_junior_title">Junior-Detektiv</string>
+    <string name="modes_junior_short_title">Junior</string>
+    <string name="modes_junior_subtitle">Spielerische Konzepte, Bedarf vs. Wunsch &amp; einfache Ziele</string>
+    <string name="modes_teen_title">Jugend-Detektiv</string>
+    <string name="modes_teen_short_title">Jugend</string>
+    <string name="modes_teen_subtitle">Taschengeld-Tracking, Wochenmissionen &amp; Quiz</string>
+    <string name="modes_pro_title">Pro-Detektiv</string>
+    <string name="modes_pro_short_title">Pro</string>
+    <string name="modes_pro_subtitle">Budgets, Schuldenbuch &amp; Monatsberichte</string>
+    <string name="onboarding_headline">Löse deine Geld-Rätsel ganz ohne Stress.</string>
+    <string name="onboarding_description">Verfolge Rupiah offline, decke versteckte Ausgabenspuren auf, simuliere Sparziele und steige im Detektivrang auf.</string>
+    <string name="onboarding_privacy_note">Keine Registrierung nötig · Lokal gespeichert · Kein GPS-Tracking</string>
+    <string name="onboarding_nickname_label">Detektiv-Spitzname (Optional)</string>
+    <string name="onboarding_nickname_placeholder">z. B. Detektivin Mira</string>
+    <string name="onboarding_choose_mode_label">Erlebnismodus wählen (jederzeit wechselbar)</string>
+    <string name="onboarding_language_label">Sprache</string>
+    <string name="onboarding_start_button">Ermittlung starten</string>
+    <string name="mascot_mood_label">Stimmung</string>
+    <string name="mascot_moods_happy">Fröhlich</string>
+    <string name="mascot_moods_curious">Neugierig</string>
+    <string name="mascot_moods_celebrating">Feiernd</string>
+    <string name="mascot_moods_thinking">Nachdenklich</string>
+    <string name="mascot_headlines_goal_achieved_junior">Juhu! Fall gelöst!</string>
+    <string name="mascot_headlines_goal_achieved_default">Ziel erreicht!</string>
+    <string name="mascot_headlines_high_spending_junior">Hmm, prüfen wir die Spuren</string>
+    <string name="mascot_headlines_high_spending_default">Ausgaben-Wächter aktiv</string>
+    <string name="mascot_headlines_low_balance">Auf der Spur deines Traums!</string>
+    <string name="mascot_headlines_healthy_pro">Finanzen sehen stark aus</string>
+    <string name="mascot_headlines_healthy_default">Bereit für die heutige Mission!</string>
+    <string name="mascot_messages_goal_reached_with_name">Du hast dein Ziel \"%1$s\" erreicht! Weiter so mit diesen Gold-Gewohnheiten.</string>
+    <string name="mascot_messages_goal_reached_generic">Klasse Detektivarbeit! Bleib bei deinen starken Spargewohnheiten.</string>
+    <string name="mascot_messages_negative_balance">Ausgaben übersteigen dein Guthaben. Lass uns kurz innehalten und die Spuren prüfen!</string>
+    <string name="mascot_messages_high_spending_pct">Du hast %1$d%% der Monatseinnahmen ausgegeben. Kleine Einsparungen schützen dein Ziel.</string>
+    <string name="mascot_messages_remaining_for_goal">Noch %1$s bis \"%2$s\". Jede Münze zählt!</string>
+    <string name="mascot_messages_healthy_with_goal">Gesundes Guthaben von %1$s — \"%2$s\" ist zu %3$d%% erreicht.</string>
+    <string name="mascot_messages_healthy_no_goal">Dein Guthaben beträgt %1$s. Notiere heutige Hinweise für XP!</string>
+    <string name="home_greeting_prefix">Hallo, %1$s</string>
+    <string name="home_demo_banner_title">Beispieldaten aktiv.</string>
+    <string name="home_demo_banner_desc">Bearbeite oder entferne sie jederzeit, um mit deinen eigenen Daten zu starten.</string>
+    <string name="home_remove_demo_btn">Beispieldaten entfernen</string>
+    <string name="home_quick_income">Einnahme</string>
+    <string name="home_quick_expense">Ausgabe</string>
+    <string name="home_quick_quiz">Quiz</string>
+    <string name="home_quick_time_machine">Zeitmaschine</string>
+    <string name="home_current_balance_label">Aktuelles Guthaben</string>
+    <string name="home_offline_vault">Offline-Tresor</string>
+    <string name="home_today_income">Einnahmen heute</string>
+    <string name="home_today_expense">Ausgaben heute</string>
+    <string name="home_weekly_summary_title">Wöchentliche Finanzübersicht</string>
+    <string name="home_weekly_summary_sub">Letzte 7 Tage · Einnahmen vs. Ausgaben</string>
+    <string name="home_open_wallet">Geldbörse öffnen</string>
+    <string name="home_weekly_legend">Grün: Einnahmen · Gelb: Ausgaben</string>
+    <string name="home_month_net_prefix">Monat netto:</string>
+    <string name="home_level_label">Level %1$s</string>
+    <string name="home_streak_suffix">%1$s-Tage-Serie</string>
+    <string name="home_xp_to_next">Noch %1$s XP bis zum nächsten Rang</string>
+    <string name="home_max_rank_reached">Höchster Detektivrang erreicht!</string>
+    <string name="home_daily_mission_label">Tagesmission</string>
+    <string name="home_view_all">Alle ansehen</string>
+    <string name="home_savings_progress_title">Sparfortschritt</string>
+    <string name="home_manage_goals">Ziele verwalten</string>
+    <string name="home_goal_achieved_short">Ziel erreicht!</string>
+    <string name="home_suggested_pace_weekly">Empfehlung: %1$s / Woche</string>
+    <string name="home_no_goals_yet">Noch keine Sparziele. Erstelle dein erstes Wunschziel unter Ermitteln!</string>
+    <string name="home_latest_investigation_title">Neueste Ermittlung</string>
+    <string name="home_open_case_board">Falltafel öffnen</string>
+    <string name="home_no_expenses_yet">Erfasse mindestens eine Ausgabe in der Geldbörse für echte Spuren.</string>
+    <string name="wallet_balance_label">Kontostand · Offline-Kassenbuch</string>
+    <string name="wallet_add_income">Einnahme hinzufügen</string>
+    <string name="wallet_add_expense">Ausgabe hinzufügen</string>
+    <string name="wallet_periods_today">Täglich</string>
+    <string name="wallet_periods_week">Wöchentlich</string>
+    <string name="wallet_periods_month">Monatlich</string>
+    <string name="wallet_periods_all">Alle</string>
+    <string name="wallet_income_label">Einnahmen:</string>
+    <string name="wallet_expense_label">Ausgaben:</string>
+    <string name="wallet_net_label">Netto:</string>
+    <string name="wallet_tabs_transactions">Buchungen (%1$s)</string>
+    <string name="wallet_tabs_budgets">Budgets</string>
+    <string name="wallet_tabs_debts">Schulden &amp; Forderungen (%1$s)</string>
+    <string name="wallet_search_placeholder">Notiz, Kategorie oder Datum suchen...</string>
+    <string name="wallet_all_types">Alle Typen</string>
+    <string name="wallet_income_only">Nur Einnahmen</string>
+    <string name="wallet_expenses_only">Nur Ausgaben</string>
+    <string name="wallet_all_categories">Alle Kategorien</string>
+    <string name="wallet_no_tx_match">Keine passenden Buchungen gefunden</string>
+    <string name="wallet_no_tx_match_hint">Füge deine erste Buchung hinzu oder setze die Filter zurück.</string>
+    <string name="wallet_budgets_title">Monatliche Kategorie-Budgets</string>
+    <string name="wallet_budgets_desc">Lege monatliche Limits fest, um Überraschungen zu vermeiden.</string>
+    <string name="wallet_category_label">Kategorie</string>
+    <string name="wallet_monthly_limit_label">Monatslimit (IDR)</string>
+    <string name="wallet_set_budget_btn">Budget setzen</string>
+    <string name="wallet_over_limit_by">Limit überschritten um %1$s</string>
+    <string name="wallet_remaining_this_month">Noch %1$s diesen Monat übrig</string>
+    <string name="wallet_debts_title">Schulden &amp; Forderungen</string>
+    <string name="wallet_debts_desc">Verfolge privat auf diesem Gerät, wer dir Geld schuldet oder wem du etwas schuldest.</string>
+    <string name="wallet_record_type_label">Art</string>
+    <string name="wallet_receivable_option">Mir geschuldet (Forderung)</string>
+    <string name="wallet_debt_option">Ich schulde (Schuld)</string>
+    <string name="wallet_person_label">Person</string>
+    <string name="wallet_person_placeholder">z. B. Raka</string>
+    <string name="wallet_amount_idr_label">Betrag (IDR)</string>
+    <string name="wallet_add_record_btn">Eintrag hinzufügen</string>
+    <string name="wallet_no_debts">Keine offenen Schulden oder Forderungen.</string>
+    <string name="wallet_owes_you">Schuldet dir</string>
+    <string name="wallet_you_owe">Du schuldest</string>
+    <string name="wallet_no_note">Keine Notiz</string>
+    <string name="wallet_settled_label">Beglichen</string>
+    <string name="wallet_open_label">Offen</string>
+    <string name="wallet_reopen_btn">Wieder öffnen</string>
+    <string name="wallet_mark_settled_btn">Als beglichen markieren</string>
+    <string name="tx_modal_edit_title">Buchung bearbeiten</string>
+    <string name="tx_modal_add_title">Finanz-Hinweis erfassen</string>
+    <string name="tx_modal_expense_tab">Ausgabe</string>
+    <string name="tx_modal_income_tab">Einnahme</string>
+    <string name="tx_modal_amount_label">Betrag (IDR)</string>
+    <string name="tx_modal_formatted_prefix">Formatiert:</string>
+    <string name="tx_modal_category_label">Kategorie</string>
+    <string name="tx_modal_date_label">Datum</string>
+    <string name="tx_modal_need_want_prompt">Markierung: Ist das ein Bedarf oder ein Wunsch?</string>
+    <string name="tx_modal_essential_need">Wichtiger Bedarf</string>
+    <string name="tx_modal_fun_want">Schöner Wunsch</string>
+    <string name="tx_modal_note_label">Notiz (Optional)</string>
+    <string name="tx_modal_note_placeholder">z. B. Snack oder Schulheft</string>
+    <string name="tx_modal_save_changes">Änderungen speichern</string>
+    <string name="tx_modal_save_transaction">Buchung speichern</string>
+    <string name="validation_invalid_amount">Gib einen gültigen Betrag über Rp0 ein.</string>
+    <string name="validation_amount_positive">Der Betrag muss größer als Rp0 sein.</string>
+    <string name="validation_whole_rupiah">Verwende ganze Rupiah-Beträge ohne Nachkommastellen.</string>
+    <string name="validation_amount_max">Der Betrag darf %1$s nicht überschreiten.</string>
+    <string name="validation_select_category">Wähle eine Kategorie.</string>
+    <string name="validation_invalid_date">Wähle ein gültiges Datum (YYYY-MM-DD).</string>
+    <string name="validation_note_too_long">Die Notiz darf maximal 120 Zeichen lang sein.</string>
+    <string name="validation_goal_name_short">Der Zielname muss mindestens 2 Zeichen lang sein.</string>
+    <string name="validation_goal_name_long">Der Zielname darf maximal 50 Zeichen lang sein.</string>
+    <string name="validation_negative_savings">Das Startguthaben darf nicht negativ sein.</string>
+    <string name="validation_person_name_short">Gib mindestens 2 Zeichen für den Namen ein.</string>
+    <string name="investigate_tabs_mysteries">Geld-Mysterien (%1$s)</string>
+    <string name="investigate_tabs_savings">Sparziele &amp; Wünsche (%1$s)</string>
+    <string name="investigate_tabs_timemachine">Geld-Zeitmaschine</string>
+    <string name="investigate_mystery_banner_kicker">Echtdaten-Falltafel · Lokal berechnet</string>
+    <string name="investigate_mystery_banner_title">Geld-Mysterien-Ermittlungen</string>
+    <string name="investigate_mystery_banner_sub">Jeder Hinweis wird direkt aus deinen gespeicherten Buchungen berechnet—prüfe Hinweise für XP!</string>
+    <string name="investigate_no_clues_title">Noch keine Ausgaben zum Ermitteln</string>
+    <string name="investigate_no_clues_sub">Erfasse Ausgaben in der Geldbörse, damit Muster sichtbar werden.</string>
+    <string name="investigate_potential_savings">Sparpotenzial: bis zu %1$s / Monat</string>
+    <string name="investigate_clue_reviewed">Hinweis geprüft (+30 XP)</string>
+    <string name="investigate_mark_clue_reviewed">Als geprüft markieren (+30 XP)</string>
+    <string name="investigate_cases_largest_title">Die größte Spur</string>
+    <string name="investigate_cases_largest_headline">FALL GELÖST! %1$s ist deine #1 Ausgabe mit %2$s.</string>
+    <string name="investigate_cases_largest_detail">%1$s macht %2$s%% deiner Ausgaben über %3$s Buchungen aus.</string>
+    <string name="investigate_cases_frequent_title">Der Dauergast</string>
+    <string name="investigate_cases_frequent_headline">Du hast %1$s× für %2$s bezahlt (Ø %3$s).</string>
+    <string name="investigate_cases_frequent_detail">Kleine Stopps summieren sich: 1× %1$s pro Woche weniger spart %2$s im Monat.</string>
+    <string name="investigate_cases_small_leaks_title">Fall der kleinen Münz-Lecks</string>
+    <string name="investigate_cases_small_leaks_headline">FALL GELÖST! %1$s für %2$s kleine Käufe ausgegeben.</string>
+    <string name="investigate_cases_small_leaks_detail">Käufe bis %1$s wirken klein, ergeben aber zusammen %2$s%% deiner Ausgaben.</string>
+    <string name="investigate_cases_spike_title">Plötzlicher Ausreißer</string>
+    <string name="investigate_cases_spike_headline">Ungewöhnlicher Sprung: %1$s für \"%2$s\".</string>
+    <string name="investigate_cases_spike_detail">Diese Ausgabe ist %1$s× höher als dein typischer Betrag (%2$s).</string>
+    <string name="investigate_cases_needs_wants_title">Bedarf vs. Wunsch Balance</string>
+    <string name="investigate_cases_needs_wants_headline">%1$s%% deiner Ausgaben (%2$s) gingen in Wünsche.</string>
+    <string name="investigate_cases_needs_wants_detail_high">20%% der Wünsche zu sparen bringt %1$s für dein Ziel.</string>
+    <string name="investigate_cases_needs_wants_detail_good">Starke Disziplin! Das meiste ging in echten Bedarf.</string>
+    <string name="investigate_savings_title">Sparziele &amp; Wunschliste</string>
+    <string name="investigate_savings_sub" formatted="false">Erfülle deine Träume Schritt für Schritt. 100% löst eine Feier aus!</string>
+    <string name="investigate_close_form">Schließen</string>
+    <string name="investigate_new_dream_goal">Neues Wunschziel</string>
+    <string name="investigate_create_goal_title">Sparziel erstellen</string>
+    <string name="investigate_goal_name_label">Zielname</string>
+    <string name="investigate_goal_name_placeholder">z. B. Neue Sneaker</string>
+    <string name="investigate_dream_icon_label">Symbol</string>
+    <string name="investigate_target_amount_label">Zielbetrag (IDR)</string>
+    <string name="investigate_starting_savings_label">Startbetrag (IDR)</string>
+    <string name="investigate_target_date_label">Zieldatum (Optional)</string>
+    <string name="investigate_save_goal_btn">Ziel speichern</string>
+    <string name="investigate_empty_wishlist_title">Deine Wunschliste ist leer</string>
+    <string name="investigate_empty_wishlist_sub">Tippe oben auf \"Neues Wunschziel\", um zu starten!</string>
+    <string name="investigate_flexible_timeline">Flexibler Zeitraum</string>
+    <string name="investigate_target_prefix">Ziel: %1$s</string>
+    <string name="investigate_saved_prefix">Gespart: %1$s</string>
+    <string name="investigate_goal_prefix">Ziel: %1$s</string>
+    <string name="investigate_goal_reached_msg">Ziel erreicht! Dompet Detective feiert mit dir.</string>
+    <string name="investigate_suggested_goal_pace">Empfohlen: %1$s/Tag oder %2$s/Woche</string>
+    <string name="investigate_add_savings_btn">Betrag hinzufügen</string>
+    <string name="investigate_time_machine_kicker">Sparsimulator</string>
+    <string name="investigate_time_machine_title">Geld-Zeitmaschine</string>
+    <string name="investigate_time_machine_sub">Regle deine tägliche Sparrate und sieh, wann dein Traum ankommt!</string>
+    <string name="investigate_need_goal_for_tm">Erstelle zuerst ein Sparziel für die Geld-Zeitmaschine.</string>
+    <string name="investigate_select_goal_label">Wunschziel wählen</string>
+    <string name="investigate_remaining_label">Restbetrag: %1$s</string>
+    <string name="investigate_daily_pace_label">Deine tägliche Sparrate:</string>
+    <string name="investigate_estimated_arrival_for">Geschätzte Ankunft für \"%1$s\"</string>
+    <string name="investigate_already_achieved">Bereits erreicht!</string>
+    <string name="investigate_saved_per_week">%1$s pro Woche gespart</string>
+    <string name="investigate_scenarios_gentle">Sanftes Tempo</string>
+    <string name="investigate_scenarios_steady">Stabile Spur</string>
+    <string name="investigate_scenarios_turbo">Turbo-Detektiv</string>
+    <string name="investigate_reached_today">Heute erreicht!</string>
+    <string name="investigate_arrives_on">%1$s Tage · Ankunft %2$s</string>
+    <string name="missions_rank_header">Detektivrang · Level %1$s von %2$s</string>
+    <string name="missions_level_of">Level %1$s von %2$s</string>
+    <string name="missions_streak_gentle">Sanfte %1$s-Tage-Serie · Keine harten Strafen</string>
+    <string name="missions_tabs_missions">Missionen &amp; Abzeichen</string>
+    <string name="missions_tabs_academy">Finanz-Akademie</string>
+    <string name="missions_challenges_title">Tagesmissionen, 7-Tage- &amp; 30-Tage-Challenges</string>
+    <string name="missions_cadence_daily">Tagesmission</string>
+    <string name="missions_cadence_weekly_7d">7-Tage-Challenge</string>
+    <string name="missions_cadence_monthly_30d">30-Tage-Challenge</string>
+    <string name="missions_claimed">Eingelöst</string>
+    <string name="missions_claim_xp">+%1$s XP einlösen</string>
+    <string name="missions_complete_and_claim">Abschließen &amp; +%1$s XP</string>
+    <string name="missions_badges_title">Virtuelle Detektiv-Abzeichen</string>
+    <string name="missions_unlocked">Freigeschaltet</string>
+    <string name="missions_locked_hint">Weiter entdecken zum Freischalten</string>
+    <string name="missions_academy_tabs_quizzes">Interaktive Quiz</string>
+    <string name="missions_academy_tabs_needswants">Bedarf vs. Wunsch</string>
+    <string name="missions_academy_tabs_escape">Finanz-Escape-Room</string>
+    <string name="missions_academy_tabs_business">Mini-Unternehmen</string>
+    <string name="missions_academy_tabs_lessons">Kurzanleitungen</string>
+    <string name="missions_nw_kicker">Bedarf-vs.-Wunsch-Radar · +40 XP bei Abschluss</string>
+    <string name="missions_nw_title">Ordne jeden Hinweis in Bedarf oder Wunsch ein</string>
+    <string name="missions_score_label">Punkte: %1$s/%2$s</string>
+    <string name="missions_item_of">Objekt %1$s von %2$s</string>
+    <string name="missions_nw_feedback_right_need">Volltreffer! %1$s</string>
+    <string name="missions_nw_feedback_wrong_need">Hoppla — das ist ein Wunsch. %1$s</string>
+    <string name="missions_nw_feedback_right_want">Gutes Auge! %1$s</string>
+    <string name="missions_nw_feedback_wrong_want">Achtung — das ist wichtiger Bedarf. %1$s</string>
+    <string name="missions_nw_complete">Radar fertig! Ergebnis: %1$s von %2$s!</string>
+    <string name="missions_quiz_completed">Gelöst</string>
+    <string name="missions_quiz_correct_prefix">Richtig! </string>
+    <string name="missions_quiz_wrong_prefix">Nicht ganz — </string>
+    <string name="missions_escape_stage_of">Stufe %1$s von %2$s</string>
+    <string name="missions_escape_title">Finanz-Escape-Room</string>
+    <string name="missions_escape_unlocked_title">Tresor geöffnet! Du hast das Goldene Kassenbuch!</string>
+    <string name="missions_escape_unlocked_desc">Du hast Snack-Lecks gestoppt, Bedarf priorisiert und Gewinn berechnet.</string>
+    <string name="missions_escape_replay">Nochmal spielen</string>
+    <string name="missions_escape_clue_prefix">Hinweis:</string>
+    <string name="missions_biz_kicker">Virtuelle Simulation (kein echtes Geld)</string>
+    <string name="missions_biz_title">Eistee-Detektivstand (5 Tage)</string>
+    <string name="missions_biz_cash_label">Geschäftskasse:</string>
+    <string name="missions_biz_day_cups_label">Tag %1$s: Becher zubereiten (Kosten Rp2.500 / Becher)</string>
+    <string name="missions_biz_ingredient_cost">%1$s Becher · Zutatenkosten: %2$s</string>
+    <string name="missions_biz_price_label">Verkaufspreis pro Becher: %1$s</string>
+    <string name="missions_biz_price_tip">Tipp: Faire Preise locken mehr Kunden an!</string>
+    <string name="missions_biz_open_stand">Stand für Tag %1$s öffnen</string>
+    <string name="missions_biz_complete">5-Tage-Simulation fertig! Reingewinn: %1$s</string>
+    <string name="missions_biz_capital_note">Startkapital war Rp100.000. Endbestand: %1$s.</string>
+    <string name="missions_biz_new_run">Neue 5-Tage-Runde starten</string>
+    <string name="missions_biz_table_day">Tag</string>
+    <string name="missions_biz_table_cost">Kosten</string>
+    <string name="missions_biz_table_sold">Verkauft</string>
+    <string name="missions_biz_table_revenue">Umsatz</string>
+    <string name="missions_biz_table_profit">Gewinn</string>
+    <string name="missions_biz_table_cups_unit">Becher</string>
+    <string name="missions_lesson_example_prefix">Beispiel:</string>
+    <string name="missions_items_mission_log_today_title">1 Hinweis heute eintragen</string>
+    <string name="missions_items_mission_log_today_description">Erfasse eine Einnahme oder Ausgabe in deiner Geldbörse.</string>
+    <string name="missions_items_mission_solve_case_title">1 Geld-Mysterium prüfen</string>
+    <string name="missions_items_mission_solve_case_description">Öffne Ermitteln und sieh dir eine echte Ausgabenspur an.</string>
+    <string name="missions_items_mission_quiz_daily_title">1 Wissensquiz lösen</string>
+    <string name="missions_items_mission_quiz_daily_description">Beantworte eine Finanzfrage für schärferen Detektivsinn.</string>
+    <string name="missions_items_challenge_7d_savings_title">7-Tage-Sparschwein-Serie</string>
+    <string name="missions_items_challenge_7d_savings_description">Zahle diese Woche 3× auf ein Sparziel ein!</string>
+    <string name="missions_items_challenge_30d_budget_title">30-Tage-Klugsparer</string>
+    <string name="missions_items_challenge_30d_budget_description">Halte Bedarf über Wünschen und erfasse 10+ Buchungen.</string>
+    <string name="missions_badges_badge_first_clue_title">Erster Hinweis erfasst</string>
+    <string name="missions_badges_badge_first_clue_description">Erste echte Finanzbuchung gespeichert.</string>
+    <string name="missions_badges_badge_dream_starter_title">Traumbauer</string>
+    <string name="missions_badges_badge_dream_starter_description">Ein persönliches Sparziel erstellt oder bespart.</string>
+    <string name="missions_badges_badge_case_cracker_title">Fallknacker</string>
+    <string name="missions_badges_badge_case_cracker_description">Einen Geld-Mysterien-Fund unter Ermitteln geprüft.</string>
+    <string name="missions_badges_badge_quiz_whiz_title">Akademie-Kenner</string>
+    <string name="missions_badges_badge_quiz_whiz_description">Ein Quiz oder den Escape Room abgeschlossen.</string>
+    <string name="missions_badges_badge_mini_ceo_title">Mini-Business-CEO</string>
+    <string name="missions_badges_badge_mini_ceo_description">Gewinn im Mini-Unternehmen-Simulator erzielt.</string>
+    <string name="missions_badges_badge_streak_keeper_title">Beständiger Spurenleser</string>
+    <string name="missions_badges_badge_streak_keeper_description">Hinweise stressfrei über mehrere Tage protokolliert.</string>
+    <string name="missions_quizzes_quiz_needs_wants_1_topic">Bedarf vs. Wunsch</string>
+    <string name="missions_quizzes_quiz_needs_wants_1_question">Du hast heute noch Rp30.000. Du brauchst morgen ein Mathe-Heft (Rp18.000) und siehst einen limitierten Schlüsselanhänger (Rp25.000). Was tun?</string>
+    <string name="missions_quizzes_quiz_needs_wants_1_explanation">Bedarf zuerst hält deinen Alltag stabil und lässt Spielraum zum Sparen.</string>
+    <string name="missions_quizzes_quiz_saving_first_topic">Sparen vs. Ausgeben</string>
+    <string name="missions_quizzes_quiz_saving_first_question">Was bedeutet die goldene Regel \"Bezahle dich zuerst\" bei Rp100.000 Taschengeld?</string>
+    <string name="missions_quizzes_quiz_saving_first_explanation">Direktes Beiseitelegen sichert deinen Sparfortschritt.</string>
+    <string name="missions_quizzes_quiz_emergency_fund_topic">Notgroschen</string>
+    <string name="missions_quizzes_quiz_emergency_fund_question">Warum trennt man den Notgroschen von Wunschzielen?</string>
+    <string name="missions_quizzes_quiz_emergency_fund_explanation">Der Notgroschen schützt langfristige Ersparnisse.</string>
+    <string name="missions_quizzes_quiz_profit_loss_topic">Gewinn &amp; Verlust</string>
+    <string name="missions_quizzes_quiz_profit_loss_question">Du gibst Rp40.000 für Zutaten aus und verkaufst 12 Becher zu je Rp5.000. Wie hoch ist der Gewinn?</string>
+    <string name="missions_quizzes_quiz_profit_loss_explanation">Umsatz 12 × Rp5.000 = Rp60.000 minus Rp40.000 Kosten = Rp20.000 Reingewinn.</string>
+    <string name="missions_quizzes_quiz_budget_503020_topic">Budgetierung</string>
+    <string name="missions_quizzes_quiz_budget_503020_question">Wie viel geht nach der 50/30/20-Regel bei Rp2.000.000 Monatseinkommen in Sparen &amp; Ziele?</string>
+    <string name="missions_quizzes_quiz_budget_503020_explanation" formatted="false">50% Bedarf, 30% Wünsche, 20% (Rp400.000) Sparen &amp; Notgroschen.</string>
+    <string name="missions_nw_items_0_item">Schulheft für Mathematik</string>
+    <string name="missions_nw_items_0_tip">Unverzichtbar für den Unterricht!</string>
+    <string name="missions_nw_items_1_item">Limitierter Boba-Anhänger</string>
+    <string name="missions_nw_items_1_tip">Nettes Sammlerstück — gut als Spar-Wunsch!</string>
+    <string name="missions_nw_items_2_item">Gesundes Mittagessen</string>
+    <string name="missions_nw_items_2_tip">Tägliche Ernährung ist Grundbedarf.</string>
+    <string name="missions_nw_items_3_item">Leuchtender Spiel-Skin</string>
+    <string name="missions_nw_items_3_tip">Rein optisch — vom Spaßbudget sparen!</string>
+    <string name="missions_nw_items_4_item">Busfahrkarte zur Schule</string>
+    <string name="missions_nw_items_4_tip">Notwendiger Fahrtbedarf.</string>
+    <string name="missions_escape_stages_0_title">Tresortür 1: Das Snack-Leck</string>
+    <string name="missions_escape_stages_0_story">Du hast 6 Tage lang je Rp15.000 für Impulsgetränke ausgegeben.</string>
+    <string name="missions_escape_stages_0_clue">Wenn du an 4 Tagen Wasser von zuhause mitbringst, wie viel sparst du?</string>
+    <string name="missions_escape_stages_0_options_0_label">Rp45.000 gespart</string>
+    <string name="missions_escape_stages_0_options_0_feedback">Prüfe: 4 Tage × Rp15.000!</string>
+    <string name="missions_escape_stages_0_options_1_label">Rp60.000 gespart</string>
+    <string name="missions_escape_stages_0_options_1_feedback">Klick! Tür 1 offen — Rp60.000 gerettet!</string>
+    <string name="missions_escape_stages_0_options_2_label">Rp90.000 gespart</string>
+    <string name="missions_escape_stages_0_options_2_feedback">Rp90.000 sind alle 6 Tage.</string>
+    <string name="missions_escape_stages_1_title">Tresortür 2: Bedarf vs. Wunsch Chiffre</string>
+    <string name="missions_escape_stages_1_story">Du hast Rp60.000 für Bus (Rp24.000), Lern-Datenvolumen (Rp30.000) und Leucht-Handyhülle (Rp45.000).</string>
+    <string name="missions_escape_stages_1_clue">Welche Wahl deckt ALLEN Bedarf und lässt Rest zum Sparen?</string>
+    <string name="missions_escape_stages_1_options_0_label">Bus + Handyhülle (Rp69.000)</string>
+    <string name="missions_escape_stages_1_options_0_feedback">Zu teuer und ohne Lern-Daten!</string>
+    <string name="missions_escape_stages_1_options_1_label">Bus + Lern-Daten (Rp54.000, Rest Rp6.000)</string>
+    <string name="missions_escape_stages_1_options_1_feedback">Tür 2 offen! Alles Wichtige bezahlt.</string>
+    <string name="missions_escape_stages_1_options_2_label">Lern-Daten + Hülle (Rp75.000)</string>
+    <string name="missions_escape_stages_1_options_2_feedback">Kein Geld mehr für den Bus!</string>
+    <string name="missions_escape_stages_2_title">Letzter Tresor: Mini-Business-Marge</string>
+    <string name="missions_escape_stages_2_story">Jede Keksbox kostet Rp12.000 in der Herstellung.</string>
+    <string name="missions_escape_stages_2_clue">Bei Rp8.000 Gewinnwunsch pro Box über 5 Boxen: Welcher Preis gilt pro Box?</string>
+    <string name="missions_escape_stages_2_options_0_label">Rp16.000 pro Box</string>
+    <string name="missions_escape_stages_2_options_0_feedback">Nur Rp4.000 Gewinn pro Box.</string>
+    <string name="missions_escape_stages_2_options_1_label">Rp20.000 pro Box</string>
+    <string name="missions_escape_stages_2_options_1_feedback">TRESOR OFFEN! Rp12.000 + Rp8.000 = Rp20.000!</string>
+    <string name="missions_escape_stages_2_options_2_label">Rp24.000 pro Box</string>
+    <string name="missions_escape_stages_2_options_2_feedback">Das wären Rp12.000 Gewinn pro Box.</string>
+    <string name="missions_lessons_edu_needs_wants_title">Bedarf-vs.-Wunsch-Radar</string>
+    <string name="missions_lessons_edu_needs_wants_summary">Bedarf sichert Gesundheit, Schule oder Arbeit. Wünsche sind Extras, auf die man sparen kann.</string>
+    <string name="missions_lessons_edu_needs_wants_example">Schulschuhe = Bedarf. Seltene Sticker = Wunsch.</string>
+    <string name="missions_lessons_edu_503020_title">Smarte Gläser-Budgetierung</string>
+    <string name="missions_lessons_edu_503020_summary">Teile Geld sofort auf: Erst Wichtiges, dann Sparen, dann Freizeit.</string>
+    <string name="missions_lessons_edu_503020_example">Von Rp50.000: Rp25.000 Wichtiges, Rp15.000 Freizeit, Rp10.000 Sparschwein.</string>
+    <string name="missions_lessons_edu_emergency_title">Dein Finanz-Regenschirm</string>
+    <string name="missions_lessons_edu_emergency_summary">Ein Notgroschen hilft bei plötzlichen Reparaturen oder Arztkosten.</string>
+    <string name="missions_lessons_edu_emergency_example">Rp200.000 Rücklage verhindern Schulden bei einem platten Reifen.</string>
+    <string name="missions_lessons_edu_profit_title">Gewinn-Mathematik</string>
+    <string name="missions_lessons_edu_profit_summary">Umsatz ist alles, was reinkommt; Gewinn ist das, was NACH Abzug der Kosten bleibt.</string>
+    <string name="missions_lessons_edu_profit_example">Umsatz Rp100.000 minus Material Rp65.000 = Rp35.000 echter Gewinn.</string>
+    <string name="profile_title">Lokales Detektiv-Profil</string>
+    <string name="profile_subtitle">Registrierung optional · Nur lokal gespeichert</string>
+    <string name="profile_light_mode_btn">Heller Modus</string>
+    <string name="profile_dark_mode_btn">Dunkler Modus</string>
+    <string name="profile_nickname_label">Spitzname</string>
+    <string name="profile_age_range_label">Altersgruppe (Optional)</string>
+    <string name="profile_age_options_prefer_not">Keine Angabe</string>
+    <string name="profile_age_options_under_13">Unter 13 (Kinderschutz)</string>
+    <string name="profile_age_options_13_17">13 – 17</string>
+    <string name="profile_age_options_18_24">18 – 24</string>
+    <string name="profile_age_options_25_plus">25+</string>
+    <string name="profile_mode_label">Erlebnismodus</string>
+    <string name="profile_country_label">Land (Optional)</string>
+    <string name="profile_province_label">Bundesland / Provinz (Optional)</string>
+    <string name="profile_province_placeholder">z. B. West-Java</string>
+    <string name="profile_city_label">Stadt (Optional)</string>
+    <string name="profile_city_placeholder">z. B. Bandung</string>
+    <string name="profile_no_gps_note">Wir fragen niemals nach Wohnadresse oder GPS-Standort.</string>
+    <string name="profile_profile_saved_btn">Profil gespeichert</string>
+    <string name="profile_save_profile_btn">Profil speichern</string>
+    <string name="profile_language_section_title">Sprache &amp; Region</string>
+    <string name="profile_language_section_sub">Sprache jederzeit wechseln, ohne Buchungen, Ziele oder XP zu verlieren.</string>
+    <string name="profile_language_current_indicator">Aktiv: %1$s (%2$s)</string>
+    <string name="profile_language_auto_source">Automatisch · Gerätesprache</string>
+    <string name="profile_language_manual_source">Manuelle Auswahl</string>
+    <string name="profile_language_use_auto_btn">Zurück zu Automatisch</string>
+    <string name="profile_language_select_label">App-Sprache wählen</string>
+    <string name="profile_money_wrapped_kicker">Money Wrapped · %1$s</string>
+    <string name="profile_money_wrapped_title">Monatsrückblick</string>
+    <string name="profile_monthly_income">Monatseinnahmen</string>
+    <string name="profile_monthly_spending">Monatsausgaben</string>
+    <string name="profile_saved_in_goals">In Zielen gespart</string>
+    <string name="profile_top_category">Top-Kategorie</string>
+    <string name="profile_export_csv_btn">Datenschutzsicheren CSV-Bericht exportieren</string>
+    <string name="profile_calendar_title">Finanzkalender (%1$s)</string>
+    <string name="profile_calendar_hint">Tippe auf ein Datum für Details</string>
+    <string name="profile_activity_on">Aktivität am %1$s</string>
+    <string name="profile_no_activity_on_day">Keine Buchungen an diesem Tag.</string>
+    <string name="profile_roadmap_title">Google Drive Backup &amp; Ausblick</string>
+    <string name="profile_roadmap_desc">Zukunftssichere Architektur: Optionaler Google-Login, verschlüsseltes Drive-Backup mit Wiederherstellungsvorschau, anonyme aggregierte Statistik, Belegscanner und Familien-Detektiv sind für künftige Versionen geplant.</string>
+    <string name="profile_drive_backup_title">Verschlüsseltes Google Drive Backup</string>
+    <string name="profile_drive_backup_sub">Demnächst · Nicht verbunden (Offline-Modus aktiv)</string>
+    <string name="profile_privacy_title">Datenschutz &amp; lokale Datensicherheit</string>
+    <string name="profile_privacy_desc">Kontostände, Schulden und Buchungen verlassen dieses Gerät niemals. Strengerer Schutz gilt automatisch für jüngere Nutzer.</string>
+    <string name="profile_remove_demo_btn">Beispieldaten entfernen</string>
+    <string name="profile_confirm_delete_all_btn">Löschen aller lokalen Daten bestätigen</string>
+    <string name="profile_delete_all_btn">Alle lokalen Daten löschen</string>
+    <string name="levels_1">Nachwuchs-Detektiv</string>
+    <string name="levels_2">Junior-Detektiv</string>
+    <string name="levels_3">Smarter Detektiv</string>
+    <string name="levels_4">Senior-Detektiv</string>
+    <string name="levels_5">Meister-Detektiv</string>
+    <string name="categories_snacks_and_drinks">Snacks &amp; Getränke</string>
+    <string name="categories_food_and_meals">Essen &amp; Mahlzeiten</string>
+    <string name="categories_transport">Transport</string>
+    <string name="categories_school_and_books">Schule &amp; Bücher</string>
+    <string name="categories_games_and_hobbies">Spiele &amp; Hobbys</string>
+    <string name="categories_shopping">Einkauf</string>
+    <string name="categories_bills_and_data">Rechnungen &amp; Daten</string>
+    <string name="categories_savings_transfer">Sparüberweisung</string>
+    <string name="categories_other_expense">Sonstige Ausgaben</string>
+    <string name="categories_allowance">Taschengeld</string>
+    <string name="categories_pocket_money">Kleingeld</string>
+    <string name="categories_gift_and_bonus">Geschenk &amp; Bonus</string>
+    <string name="categories_part_time_and_freelance">Nebenjob &amp; Freelance</string>
+    <string name="categories_mini_business">Mini-Geschäft</string>
+    <string name="categories_salary">Gehalt</string>
+    <string name="categories_other_income">Sonstige Einnahmen</string>
+    <string name="dream_icons_headphones">Kopfhörer</string>
+    <string name="dream_icons_bicycle">Fahrrad</string>
+    <string name="dream_icons_laptop">Laptop</string>
+    <string name="dream_icons_books">Bücher</string>
+    <string name="dream_icons_emergency">Notgroschen</string>
+    <string name="dream_icons_camera">Kamera</string>
+    <string name="dream_icons_travel">Reise</string>
+    <string name="dream_icons_gift">Geschenk</string>
+    <string-array name="common_weekdays_short">
+        <item>So</item>
+        <item>Mo</item>
+        <item>Di</item>
+        <item>Mi</item>
+        <item>Do</item>
+        <item>Fr</item>
+        <item>Sa</item>
+    </string-array>
+    <string-array name="modes_junior_highlights">
+        <item>Virtuelle Geldsimulation</item>
+        <item>Kinderfreundliche Sprache</item>
+        <item>Einfache Sparziele</item>
+    </string-array>
+    <string-array name="modes_teen_highlights">
+        <item>Tägliches Taschengeld</item>
+        <item>Geld-Mysterien</item>
+        <item>Wöchentliche XP-Challenges</item>
+    </string-array>
+    <string-array name="modes_pro_highlights">
+        <item>Kategorie-Budgets</item>
+        <item>Schulden &amp; Forderungen</item>
+        <item>Monatliche Auswertungen</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_needs_wants_1_options">
+        <item>Schlüsselanhänger kaufen und morgen Papier leihen</item>
+        <item>Zuerst das Heft (Bedarf) kaufen und Rp12.000 sparen</item>
+        <item>Alles für Snacks ausgeben</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_saving_first_options">
+        <item>Sofort einen festen Sparanteil (z. B. 20% = Rp20.000) beiseitelegen</item>
+        <item>Bis Monatsende warten und nur Restmünzen sparen</item>
+        <item>Alles sofort ausgeben</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_emergency_fund_options">
+        <item>Damit plötzliche Kosten (Reifenpanne, Medizin) keine Schulden auslösen</item>
+        <item>Weil Banken nur dafür Sticker vergeben</item>
+        <item>Für spontane Blitzangebote</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_profit_loss_options">
+        <item>Rp60.000 Gewinn</item>
+        <item>Rp20.000 Gewinn</item>
+        <item>Rp10.000 Verlust</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_budget_503020_options">
+        <item>Rp200.000 (10%)</item>
+        <item>Rp400.000 (20%)</item>
+        <item>Rp1.000.000 (50%)</item>
+    </string-array>
+    <string name="about_entry_title">Über die App</string>
+    <string name="about_entry_sub">Gründeridentität, offizielle Kanäle, Version &amp; Architektur</string>
+    <string name="about_open_about_btn">Über DOMPET DETECTIVE</string>
+    <string name="about_page_title">Über DOMPET DETECTIVE</string>
+    <string name="about_back_to_profile">Zurück zum Profil</string>
+    <string name="about_founder_label">Gründer</string>
+    <string name="about_brand_label">Marke</string>
+    <string name="about_role_label">Rolle</string>
+    <string name="about_version_label">App-Version</string>
+    <string name="about_year_label">Entwicklungsjahr</string>
+    <string name="about_official_channels_title">Offizielle Kanäle des Gründers</string>
+    <string name="about_instagram_aria">Instagram @itsme.cuya öffnen</string>
+    <string name="about_tiktok_aria">TikTok @itsme.cuya öffnen</string>
+    <string name="about_whatsapp_aria">Über WhatsApp 08172300004 schreiben</string>
+    <string name="about_founder_dashboard_title">Architektur-Grundlage für das Gründer-Dashboard</string>
+    <string name="about_founder_dashboard_status">Architektur Vorbereitet · Offline-Modus Aktiv</string>
+    <string name="about_founder_dashboard_desc">Architektur für ein separates zukünftiges Gründer-Dashboard ohne aktive Telemetrie oder eingebettete Admin-Zugangsdaten.</string>
+    <string name="about_founder_capabilities_title">Geplante Aggregierte Funktionen</string>
+    <string name="about_founder_security_title">Sicherheits- &amp; Datenschutzgarantien</string>
+    <string name="support_entry_title">Entwicklung unterstützen</string>
+    <string name="support_entry_sub">Freiwillige Unterstützung per QRIS — optional &amp; dauerhaft kostenlos</string>
+    <string name="support_open_support_btn">Entwicklung unterstützen</string>
+    <string name="support_page_title">Entwicklung unterstützen</string>
+    <string name="support_back_btn">Zurück</string>
+    <string name="support_headline">Gefällt dir DOMPET DETECTIVE?</string>
+    <string name="support_body_paragraph1">Wenn dir diese App hilft, klüger mit deinem Geld umzugehen, kannst du gerne ihre Weiterentwicklung unterstützen.</string>
+    <string name="support_body_paragraph2">Jeder noch so kleine Beitrag hilft uns sehr, neue Funktionen zu entwickeln und die Qualität der App zu verbessern.</string>
+    <string name="support_body_paragraph3">Diese Unterstützung ist völlig freiwillig. DOMPET DETECTIVE bleibt kostenlos und ohne Spendenpflicht nutzbar.</string>
+    <string name="support_body_paragraph4">Vielen Dank, dass du Teil der Reise von DOMPET DETECTIVE bist!</string>
+    <string name="support_recipient_card_title">Offizieller QRIS-Empfänger</string>
+    <string name="support_recipient_name_label">Angezeigter Name</string>
+    <string name="support_owner_label">Inhaber</string>
+    <string name="support_method_label">Methode</string>
+    <string name="support_nmid_label">NMID</string>
+    <string name="support_support_via_qris_btn">Über QRIS unterstützen</string>
+    <string name="support_gentle_prompt_title">Gefällt dir DOMPET DETECTIVE?</string>
+    <string name="support_gentle_prompt_desc" formatted="false">Alle Kernfunktionen bleiben dauerhaft 100 % kostenlos. Wenn du möchtest, kannst du jederzeit die freiwillige QRIS-Option ansehen.</string>
+    <string name="support_later_btn">Später vielleicht</string>
+    <string name="support_never_show_btn">Nicht mehr anzeigen</string>
+    <string name="support_qris_modal_title">Freiwillige QRIS-Unterstützung</string>
+    <string name="support_qris_manual_note">Die Zahlung erfolgt manuell über eine beliebige QRIS-fähige Wallet- oder Banking-App. Diese Offline-App prüft Zahlungen nicht automatisch.</string>
+    <string name="support_qris_zoom_in">Vergrößern</string>
+    <string name="support_qris_zoom_out">Verkleinern</string>
+    <string name="support_qris_reset_zoom">Zoom zurücksetzen</string>
+    <string name="support_qris_save_btn">Bild speichern</string>
+    <string name="support_qris_share_btn">QRIS teilen</string>
+    <string name="support_qris_close_btn">Schließen</string>
+    <string name="support_qris_back_btn">Zurück</string>
+    <string name="support_qris_saved_notice">Originales QRIS-Bild gespeichert.</string>
+    <string name="support_qris_share_copied_notice">QRIS-Daten zum Teilen bereit.</string>
+    <string name="support_qris_missing_title">Originale QRIS-Bilddatei ausstehend</string>
+    <string name="support_qris_missing_desc">Um volle Scanbarkeit ohne Beispiel- oder KI-QRIS zu wahren, wählen oder hinterlegen Sie bitte die originale QRIS-Bilddatei.</string>
+    <string name="support_qris_attach_local_btn">Originale QRIS-Bilddatei auswählen</string>
+    <string-array name="about_founder_capabilities">
+        <item>Gesamtnutzer, täglich/monatlich aktive Nutzer (DAU / MAU) &amp; Wachstum</item>
+        <item>Datenschutzgetrennte aggregierte Sprach- &amp; Regionsverteilung</item>
+        <item>Statistik beliebter Funktionen &amp; aktiver App-Versionen</item>
+        <item>Verwaltung von Feedback, Fehlerberichten &amp; offiziellen Hinweisen</item>
+        <item>Aggregierte Statistik zu Free- &amp; Pro-Editionen, falls künftig angeboten</item>
+    </string-array>
+    <string-array name="about_founder_security_rules">
+        <item>Serverseitige Authentifizierung &amp; RBAC-Autorisierung Pflicht; niemals nur über Benutzernamen</item>
+        <item>Keine Passwörter, Admin-Tokens oder privaten Schlüssel im Client-Code oder APK</item>
+        <item>Keine erfundenen Statistikzahlen ohne angebundenes echtes Backend</item>
+        <item>Kontostände, Transaktionen, Schulden und Notizen verlassen niemals Ihr Gerät</item>
+    </string-array>
+    <string name="wallet_accounts_title">Geldbörsen &amp; Transfers</string>
+    <string name="wallet_new_wallet_btn">Neue Geldbörse</string>
+    <string name="wallet_transfer_btn">Transfer</string>
+    <string name="wallet_all_wallets">Alle</string>
+    <string name="wallet_name_label">Name der Geldbörse</string>
+    <string name="wallet_name_placeholder">z. B. Notgroschen</string>
+    <string name="wallet_starting_balance_label">Startguthaben (IDR)</string>
+    <string name="wallet_from_label">Von Geldbörse</string>
+    <string name="wallet_to_label">An Geldbörse</string>
+    <string name="wallet_default_badge">Standard</string>
+    <string name="wallet_select_label">Geldbörse</string>
+    <string name="wallet_recent_transfers_title">Letzte Transfers</string>
+    <string name="profile_backup_title">Offline-Backup &amp; Wiederherstellung</string>
+    <string name="profile_backup_desc">Exportiere einen SHA-256-geprüften JSON-Schnappschuss oder stelle lokale Daten privat ohne Cloud wieder her.</string>
+    <string name="profile_export_json_btn">JSON-Backup exportieren</string>
+    <string name="profile_restore_json_btn">JSON-Backup einlesen</string>
+    <string name="profile_last_backup_label">Letztes Backup: %1$s</string>
+    <string name="profile_restore_confirm_title">Backup wiederherstellen?</string>
+    <string name="profile_restore_confirm_desc">Dies ersetzt aktuelle lokale Daten durch das geprüfte Backup (%1$d Buchungen, %2$d Geldbörsen).</string>
+</resources>

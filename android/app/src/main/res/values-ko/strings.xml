@@ -1,0 +1,584 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from Dompet Detective i18n dictionary (ko-KR / 한국어) -->
+<resources>
+    <string name="app_name">Dompet Detective</string>
+    <string name="app_tagline">작은 미션, 더 똑똑한 금융 습관!</string>
+    <string name="app_loading_vault">Dompet Detective 금고를 여는 중...</string>
+    <string name="app_add_clue">단서 추가</string>
+    <string name="app_switch_theme">테마 전환</string>
+    <string name="nav_home">홈</string>
+    <string name="nav_wallet">지갑</string>
+    <string name="nav_investigate">조사</string>
+    <string name="nav_missions">미션</string>
+    <string name="nav_profile">프로필</string>
+    <string name="common_cancel">취소</string>
+    <string name="common_confirm">확인</string>
+    <string name="common_save">저장</string>
+    <string name="common_edit">편집</string>
+    <string name="common_delete">삭제</string>
+    <string name="common_add">추가</string>
+    <string name="common_close">닫기</string>
+    <string name="common_play_again">다시 플레이</string>
+    <string name="common_sample_tag">샘플</string>
+    <string name="common_need_tag">필요</string>
+    <string name="common_want_tag">원함</string>
+    <string name="common_selected">선택됨</string>
+    <string name="common_coming_soon">출시 예정</string>
+    <string name="common_day_unit">일</string>
+    <string name="common_days_unit">일</string>
+    <string name="common_per_day">/ 일</string>
+    <string name="common_per_week">/ 주</string>
+    <string name="common_per_month">/ 월</string>
+    <string name="modes_junior_title">주니어 탐정</string>
+    <string name="modes_junior_short_title">주니어</string>
+    <string name="modes_junior_subtitle">쉬운 금융 개념 · 필요 vs 원함 · 간단한 저축 목표</string>
+    <string name="modes_teen_title">틴 탐정</string>
+    <string name="modes_teen_short_title">틴</string>
+    <string name="modes_teen_subtitle">용돈 기입 · 주간 미션 &amp; 금융 퀴즈</string>
+    <string name="modes_pro_title">프로 탐정</string>
+    <string name="modes_pro_short_title">프로</string>
+    <string name="modes_pro_subtitle">카테고리 예산 · 채권/채무 장부 &amp; 월간 리포트</string>
+    <string name="onboarding_headline">스트레스 없이 돈의 미스터리를 풀어보세요.</string>
+    <string name="onboarding_description">오프라인에서 인도네시아 루피아(IDR)를 기록하고, 숨겨진 지출 단서를 찾아내며, 저축 목표를 시뮬레이션해 탐정 등급을 올려보세요.</string>
+    <string name="onboarding_privacy_note">가입 불필요 · 기기 내 안전 저장 · GPS 추적 없음</string>
+    <string name="onboarding_nickname_label">탐정 닉네임 (선택)</string>
+    <string name="onboarding_nickname_placeholder">예: 탐정 미라</string>
+    <string name="onboarding_choose_mode_label">체험 모드 선택 (언제든 변경 가능)</string>
+    <string name="onboarding_language_label">언어</string>
+    <string name="onboarding_start_button">조사 시작하기</string>
+    <string name="mascot_mood_label">기분</string>
+    <string name="mascot_moods_happy">행복함</string>
+    <string name="mascot_moods_curious">호기심</string>
+    <string name="mascot_moods_celebrating">축하 중</string>
+    <string name="mascot_moods_thinking">고민 중</string>
+    <string name="mascot_headlines_goal_achieved_junior">와우! 사건 해결!</string>
+    <string name="mascot_headlines_goal_achieved_default">목표 달성!</string>
+    <string name="mascot_headlines_high_spending_junior">음, 단서를 다시 살펴볼까요</string>
+    <string name="mascot_headlines_high_spending_default">지출 주의 모드 작동</string>
+    <string name="mascot_headlines_low_balance">꿈을 향한 추적 중!</string>
+    <string name="mascot_headlines_healthy_pro">재정 상태가 탄탄합니다</string>
+    <string name="mascot_headlines_healthy_default">오늘의 미션 준비 완료!</string>
+    <string name="mascot_messages_goal_reached_with_name">\"%1$s\" 목표를 달성했어요! 멋진 황금 습관을 계속 이어가세요.</string>
+    <string name="mascot_messages_goal_reached_generic">멋진 탐정 활약이에요! 훌륭한 저축 습관을 계속 지켜나가세요.</string>
+    <string name="mascot_messages_negative_balance">지출이 지갑 잔액을 넘었습니다. 잠시 멈추고 최근 단서를 점검해 보아요!</string>
+    <string name="mascot_messages_high_spending_pct">이번 달 수입의 %1$d%%를 사용했어요. 조금만 아껴도 저축을 지킬 수 있습니다.</string>
+    <string name="mascot_messages_remaining_for_goal">\"%2$s\"까지 %1$s 남았어요. 작은 동전 하나도 큰 힘이 됩니다!</string>
+    <string name="mascot_messages_healthy_with_goal">잔액 %1$s로 양호해요 — \"%2$s\" %3$d%% 달성 중입니다.</string>
+    <string name="mascot_messages_healthy_no_goal">현재 지갑 잔액은 %1$s입니다. 오늘의 단서를 기록하고 XP를 받으세요!</string>
+    <string name="home_greeting_prefix">안녕하세요, %1$s님</string>
+    <string name="home_demo_banner_title">샘플 사건 데이터가 활성화되어 있습니다.</string>
+    <string name="home_demo_banner_desc">직접 수정해 보거나 언제든 삭제하고 나만의 루피아 기록을 시작하세요.</string>
+    <string name="home_remove_demo_btn">데모 데이터 삭제</string>
+    <string name="home_quick_income">수입</string>
+    <string name="home_quick_expense">지출</string>
+    <string name="home_quick_quiz">퀴즈</string>
+    <string name="home_quick_time_machine">타임머신</string>
+    <string name="home_current_balance_label">현재 지갑 잔액</string>
+    <string name="home_offline_vault">오프라인 금고</string>
+    <string name="home_today_income">오늘 수입</string>
+    <string name="home_today_expense">오늘 지출</string>
+    <string name="home_weekly_summary_title">주간 금융 요약</string>
+    <string name="home_weekly_summary_sub">최근 7일 · 수입 vs 지출</string>
+    <string name="home_open_wallet">지갑 열기</string>
+    <string name="home_weekly_legend">초록: 수입 · 주황: 지출</string>
+    <string name="home_month_net_prefix">이번 달 순수지:</string>
+    <string name="home_level_label">레벨 %1$s</string>
+    <string name="home_streak_suffix">%1$s일 연속</string>
+    <string name="home_xp_to_next">다음 탐정 등급까지 %1$s XP</string>
+    <string name="home_max_rank_reached">최고 탐정 등급에 도달했습니다!</string>
+    <string name="home_daily_mission_label">오늘의 미션</string>
+    <string name="home_view_all">전체 보기</string>
+    <string name="home_savings_progress_title">저축 진행률</string>
+    <string name="home_manage_goals">목표 관리</string>
+    <string name="home_goal_achieved_short">목표 달성!</string>
+    <string name="home_suggested_pace_weekly">추천 속도: 주당 %1$s</string>
+    <string name="home_no_goals_yet">아직 저축 목표가 없어요. 조사 탭에서 첫 꿈 위시리스트를 만들어 보세요!</string>
+    <string name="home_latest_investigation_title">최신 조사 결과</string>
+    <string name="home_open_case_board">사건 보드 열기</string>
+    <string name="home_no_expenses_yet">지갑에 지출을 1건 이상 기록하면 탐정이 실제 소비 단서를 분석해 드립니다.</string>
+    <string name="wallet_balance_label">지갑 잔액 · 오프라인 장부</string>
+    <string name="wallet_add_income">수입 추가</string>
+    <string name="wallet_add_expense">지출 추가</string>
+    <string name="wallet_periods_today">일간</string>
+    <string name="wallet_periods_week">주간</string>
+    <string name="wallet_periods_month">월간</string>
+    <string name="wallet_periods_all">전체</string>
+    <string name="wallet_income_label">수입:</string>
+    <string name="wallet_expense_label">지출:</string>
+    <string name="wallet_net_label">순액:</string>
+    <string name="wallet_tabs_transactions">거래 내역 (%1$s)</string>
+    <string name="wallet_tabs_budgets">카테고리 예산</string>
+    <string name="wallet_tabs_debts">채권·채무 (%1$s)</string>
+    <string name="wallet_search_placeholder">메모, 카테고리, 날짜 검색...</string>
+    <string name="wallet_all_types">전체 유형</string>
+    <string name="wallet_income_only">수입만</string>
+    <string name="wallet_expenses_only">지출만</string>
+    <string name="wallet_all_categories">모든 카테고리</string>
+    <string name="wallet_no_tx_match">검색 결과와 일치하는 거래가 없습니다</string>
+    <string name="wallet_no_tx_match_hint">첫 수입이나 지출 단서를 추가하거나 위 필터를 초기화하세요.</string>
+    <string name="wallet_budgets_title">월간 카테고리 예산</string>
+    <string name="wallet_budgets_desc">카테고리별 월간 지출 한도를 설정해 예상치 못한 지출을 막아보세요.</string>
+    <string name="wallet_category_label">카테고리</string>
+    <string name="wallet_monthly_limit_label">월간 한도 (IDR)</string>
+    <string name="wallet_set_budget_btn">예산 설정</string>
+    <string name="wallet_over_limit_by">한도 %1$s 초과</string>
+    <string name="wallet_remaining_this_month">이번 달 %1$s 남음</string>
+    <string name="wallet_debts_title">빌려준 돈 &amp; 빌린 돈 기록</string>
+    <string name="wallet_debts_desc">받을 돈과 갚을 돈을 깔끔하게 정리하세요. 이 기기에만 비공개로 저장됩니다.</string>
+    <string name="wallet_record_type_label">기록 유형</string>
+    <string name="wallet_receivable_option">받을 돈 (채권)</string>
+    <string name="wallet_debt_option">갚을 돈 (채무)</string>
+    <string name="wallet_person_label">상대방</string>
+    <string name="wallet_person_placeholder">예: 라카</string>
+    <string name="wallet_amount_idr_label">금액 (IDR)</string>
+    <string name="wallet_add_record_btn">기록 추가</string>
+    <string name="wallet_no_debts">진행 중인 채권이나 채무 기록이 없습니다.</string>
+    <string name="wallet_owes_you">받을 돈</string>
+    <string name="wallet_you_owe">갚을 돈</string>
+    <string name="wallet_no_note">메모 없음</string>
+    <string name="wallet_settled_label">정산 완료</string>
+    <string name="wallet_open_label">미정산</string>
+    <string name="wallet_reopen_btn">다시 열기</string>
+    <string name="wallet_mark_settled_btn">정산 완료 표시</string>
+    <string name="tx_modal_edit_title">거래 편집</string>
+    <string name="tx_modal_add_title">돈 단서 기록하기</string>
+    <string name="tx_modal_expense_tab">지출</string>
+    <string name="tx_modal_income_tab">수입</string>
+    <string name="tx_modal_amount_label">금액 (IDR)</string>
+    <string name="tx_modal_formatted_prefix">표시 금액:</string>
+    <string name="tx_modal_category_label">카테고리</string>
+    <string name="tx_modal_date_label">날짜</string>
+    <string name="tx_modal_need_want_prompt">단서 태그: 이것은 필요인가요, 원함인가요?</string>
+    <string name="tx_modal_essential_need">필수 필요</string>
+    <string name="tx_modal_fun_want">즐거움 / 원함</string>
+    <string name="tx_modal_note_label">메모 (선택)</string>
+    <string name="tx_modal_note_placeholder">예: 미니 마르타박 또는 과학책</string>
+    <string name="tx_modal_save_changes">변경 저장</string>
+    <string name="tx_modal_save_transaction">거래 저장</string>
+    <string name="validation_invalid_amount">Rp0보다 큰 올바른 루피아 금액을 입력하세요.</string>
+    <string name="validation_amount_positive">금액은 Rp0보다 커야 합니다.</string>
+    <string name="validation_whole_rupiah">소수점 없는 정수 루피아 금액을 입력하세요.</string>
+    <string name="validation_amount_max">금액은 %1$s를 초과할 수 없습니다.</string>
+    <string name="validation_select_category">거래 카테고리를 선택하세요.</string>
+    <string name="validation_invalid_date">올바른 날짜(YYYY-MM-DD)를 선택하세요.</string>
+    <string name="validation_note_too_long">메모는 120자 이하여야 합니다.</string>
+    <string name="validation_goal_name_short">목표 이름은 2자 이상이어야 합니다.</string>
+    <string name="validation_goal_name_long">목표 이름은 50자 이하여야 합니다.</string>
+    <string name="validation_negative_savings">현재 저축액은 음수가 될 수 없습니다.</string>
+    <string name="validation_person_name_short">상대방 이름을 2자 이상 입력하세요.</string>
+    <string name="investigate_tabs_mysteries">머니 미스터리 (%1$s)</string>
+    <string name="investigate_tabs_savings">저축 &amp; 위시리스트 (%1$s)</string>
+    <string name="investigate_tabs_timemachine">머니 타임머신</string>
+    <string name="investigate_mystery_banner_kicker">실제 데이터 사건 보드 · 로컬 계산</string>
+    <string name="investigate_mystery_banner_title">머니 미스터리 조사</string>
+    <string name="investigate_mystery_banner_sub">아래 모든 단서는 저장된 거래 내역에서 직접 계산됩니다. 단서를 확인해 XP를 얻으세요!</string>
+    <string name="investigate_no_clues_title">아직 조사할 지출 단서가 없습니다</string>
+    <string name="investigate_no_clues_sub">지갑에 지출을 기록하면 소비 패턴과 절약 기회를 분석해 드립니다.</string>
+    <string name="investigate_potential_savings">절약 가능 금액: 월 최대 %1$s</string>
+    <string name="investigate_clue_reviewed">단서 확인 완료 (+30 XP 지급됨)</string>
+    <string name="investigate_mark_clue_reviewed">단서 확인 완료 (+30 XP)</string>
+    <string name="investigate_cases_largest_title">가장 큰 발자국</string>
+    <string name="investigate_cases_largest_headline">사건 해결! %1$s 지출이 %2$s로 1위입니다.</string>
+    <string name="investigate_cases_largest_detail">%1$s 항목이 %2$s건의 총 지출 중 %3$s%%를 차지하고 있습니다.</string>
+    <string name="investigate_cases_frequent_title">자주 들른 곳</string>
+    <string name="investigate_cases_frequent_headline">%1$s에 %2$s번 방문했어요 (평균 %3$s).</string>
+    <string name="investigate_cases_frequent_detail">잦은 소비가 쌓이면 커집니다. 일주일에 %1$s 1번만 줄여도 한 달에 %2$s를 아낄 수 있어요.</string>
+    <string name="investigate_cases_small_leaks_title">작은 동전 누수 사건</string>
+    <string name="investigate_cases_small_leaks_headline">사건 해결! 소액 결제 %1$s건에 총 %2$s를 썼습니다.</string>
+    <string name="investigate_cases_small_leaks_detail">%1$s 이하의 작은 소비가 모여 전체 지출의 %2$s%%를 차지했습니다.</string>
+    <string name="investigate_cases_spike_title">갑작스러운 급증 단서</string>
+    <string name="investigate_cases_spike_headline">평소보다 큰 지출: \"%1$s\"에 %2$s.</string>
+    <string name="investigate_cases_spike_detail">이 한 건은 평소 중앙값 %1$s보다 %2$s배 큽니다. 큰 지출을 미리 계획하면 예산이 안정됩니다.</string>
+    <string name="investigate_cases_needs_wants_title">필요 vs 원함 균형</string>
+    <string name="investigate_cases_needs_wants_headline">지출의 %1$s%%(%2$s)가 원함 항목이었습니다.</string>
+    <string name="investigate_cases_needs_wants_detail_high">원함 지출의 20%%만 저축으로 돌려도 꿈 목표를 위해 %1$s를 모을 수 있어요.</string>
+    <string name="investigate_cases_needs_wants_detail_good">훌륭한 탐정 절제력! 대부분의 돈을 꼭 필요한 곳에 사용했습니다.</string>
+    <string name="investigate_savings_title">저축 &amp; 꿈 위시리스트</string>
+    <string name="investigate_savings_sub" formatted="false">차근차근 꿈을 키워보세요. 100%를 달성하면 축하 이벤트가 열립니다!</string>
+    <string name="investigate_close_form">양식 닫기</string>
+    <string name="investigate_new_dream_goal">새 꿈 목표</string>
+    <string name="investigate_create_goal_title">저축 목표 만들기</string>
+    <string name="investigate_goal_name_label">목표 이름</string>
+    <string name="investigate_goal_name_placeholder">예: 새 운동화</string>
+    <string name="investigate_dream_icon_label">꿈 아이콘</string>
+    <string name="investigate_target_amount_label">목표 금액 (IDR)</string>
+    <string name="investigate_starting_savings_label">시작 저축액 (IDR)</string>
+    <string name="investigate_target_date_label">목표 날짜 (선택)</string>
+    <string name="investigate_save_goal_btn">목표 저장</string>
+    <string name="investigate_empty_wishlist_title">꿈 위시리스트가 비어 있습니다</string>
+    <string name="investigate_empty_wishlist_sub">위의 \"새 꿈 목표\"를 눌러 설레는 목표를 향해 저축을 시작하세요!</string>
+    <string name="investigate_flexible_timeline">유연한 일정</string>
+    <string name="investigate_target_prefix">목표일: %1$s</string>
+    <string name="investigate_saved_prefix">저축됨: %1$s</string>
+    <string name="investigate_goal_prefix">목표: %1$s</string>
+    <string name="investigate_goal_reached_msg">목표 달성! Dompet Detective가 함께 축하하고 있어요.</string>
+    <string name="investigate_suggested_goal_pace">추천 속도: 하루 %1$s 또는 주 %2$s</string>
+    <string name="investigate_add_savings_btn">저축 추가</string>
+    <string name="investigate_time_machine_kicker">저축 시뮬레이터</string>
+    <string name="investigate_time_machine_title">머니 타임머신</string>
+    <string name="investigate_time_machine_sub">하루 저축 속도를 조절해 미래의 꿈이 얼마나 빨리 도착하는지 확인하세요!</string>
+    <string name="investigate_need_goal_for_tm">머니 타임머신을 실행하려면 먼저 저축 목표를 만들어 주세요.</string>
+    <string name="investigate_select_goal_label">꿈 목표 선택</string>
+    <string name="investigate_remaining_label">남은 금액: %1$s</string>
+    <string name="investigate_daily_pace_label">나의 하루 저축 속도:</string>
+    <string name="investigate_estimated_arrival_for">\"%1$s\" 예상 달성일</string>
+    <string name="investigate_already_achieved">이미 달성됨!</string>
+    <string name="investigate_saved_per_week">주당 %1$s 저축</string>
+    <string name="investigate_scenarios_gentle">여유롭게</string>
+    <string name="investigate_scenarios_steady">꾸준한 탐정</string>
+    <string name="investigate_scenarios_turbo">터보 탐정</string>
+    <string name="investigate_reached_today">오늘 달성!</string>
+    <string name="investigate_arrives_on">%1$s일 · %2$s 달성 예정</string>
+    <string name="missions_rank_header">탐정 등급 · %1$s 중 레벨 %2$s</string>
+    <string name="missions_level_of">%1$s 중 레벨 %2$s</string>
+    <string name="missions_streak_gentle">%1$s일 연속 부드러운 기록 · 감점 없음</string>
+    <string name="missions_tabs_missions">미션 &amp; 배지</string>
+    <string name="missions_tabs_academy">금융 아카데미</string>
+    <string name="missions_challenges_title">일일 · 7일 · 30일 챌린지</string>
+    <string name="missions_cadence_daily">일일 미션</string>
+    <string name="missions_cadence_weekly_7d">7일 챌린지</string>
+    <string name="missions_cadence_monthly_30d">30일 챌린지</string>
+    <string name="missions_claimed">수령 완료</string>
+    <string name="missions_claim_xp">+%1$s XP 받기</string>
+    <string name="missions_complete_and_claim">완료하고 +%1$s XP 받기</string>
+    <string name="missions_badges_title">가상 탐정 배지</string>
+    <string name="missions_unlocked">획득 완료</string>
+    <string name="missions_locked_hint">탐험하며 잠금 해제</string>
+    <string name="missions_academy_tabs_quizzes">인터랙티브 퀴즈</string>
+    <string name="missions_academy_tabs_needswants">필요 vs 원함 게임</string>
+    <string name="missions_academy_tabs_escape">금융 방탈출 게임</string>
+    <string name="missions_academy_tabs_business">미니 비즈니스 시뮬레이션</string>
+    <string name="missions_academy_tabs_lessons">빠른 가이드</string>
+    <string name="missions_nw_kicker">필요 vs 원함 레이더 · 완료 시 +40 XP</string>
+    <string name="missions_nw_title">각 단서를 필요 또는 원함으로 분류하세요</string>
+    <string name="missions_score_label">점수: %1$s/%2$s</string>
+    <string name="missions_item_of">%1$s개 중 %2$s번</string>
+    <string name="missions_nw_feedback_right_need">정확해요! %1$s</string>
+    <string name="missions_nw_feedback_wrong_need">앗 — 그것은 원함이에요. %1$s</string>
+    <string name="missions_nw_feedback_right_want">좋은 눈썰미예요! %1$s</string>
+    <string name="missions_nw_feedback_wrong_want">주의 — 그것은 꼭 필요한 항목이에요. %1$s</string>
+    <string name="missions_nw_complete">레이더 완료! %1$s문제 중 %2$s문제 맞혔어요!</string>
+    <string name="missions_quiz_completed">완료됨</string>
+    <string name="missions_quiz_correct_prefix">정답! </string>
+    <string name="missions_quiz_wrong_prefix">아쉬워요 — </string>
+    <string name="missions_escape_stage_of">스테이지 %1$s / %2$s</string>
+    <string name="missions_escape_title">금융 방탈출</string>
+    <string name="missions_escape_unlocked_title">금고 열림! 황금 장부를 가지고 탈출했습니다!</string>
+    <string name="missions_escape_unlocked_desc">간식 누수를 해결하고, 필요를 우선시하며, 미니 비즈니스 수익까지 계산해 냈어요.</string>
+    <string name="missions_escape_replay">방탈출 다시 하기</string>
+    <string name="missions_escape_clue_prefix">단서:</string>
+    <string name="missions_biz_kicker">가상 미니 비즈니스 시뮬레이션 (실제 돈 사용 안 함)</string>
+    <string name="missions_biz_title">아이스티 탐정 스탠드 (5일 운영)</string>
+    <string name="missions_biz_cash_label">사업 현금:</string>
+    <string name="missions_biz_day_cups_label">%1$s일차: 만들 컵 수 (원가 컵당 Rp2.500)</string>
+    <string name="missions_biz_ingredient_cost">%1$s잔 · 재료비: %2$s</string>
+    <string name="missions_biz_price_label">잔당 판매 가격: %1$s</string>
+    <string name="missions_biz_price_tip">팁: 합리적인 가격일수록 동네 손님이 더 많이 찾아옵니다!</string>
+    <string name="missions_biz_open_stand">%1$s일차 스탠드 열기</string>
+    <string name="missions_biz_complete">5일 시뮬레이션 완료! 순이익: %1$s</string>
+    <string name="missions_biz_capital_note">초기 자본은 Rp100.000였습니다. 최종 잔액은 %1$s입니다.</string>
+    <string name="missions_biz_new_run">새 5일 운영 시작</string>
+    <string name="missions_biz_table_day">일차</string>
+    <string name="missions_biz_table_cost">원가</string>
+    <string name="missions_biz_table_sold">판매</string>
+    <string name="missions_biz_table_revenue">매출</string>
+    <string name="missions_biz_table_profit">이익</string>
+    <string name="missions_biz_table_cups_unit">잔</string>
+    <string name="missions_lesson_example_prefix">예시:</string>
+    <string name="missions_items_mission_log_today_title">오늘 돈 단서 1개 기록하기</string>
+    <string name="missions_items_mission_log_today_description">지갑에 수입이나 지출을 하나 기록해 단 한 루피아도 놓치지 마세요.</string>
+    <string name="missions_items_mission_solve_case_title">머니 미스터리 살피기</string>
+    <string name="missions_items_mission_solve_case_description">조사 탭에서 실제 지갑 내역으로 만든 소비 단서를 1개 확인하세요.</string>
+    <string name="missions_items_mission_quiz_daily_title">두뇌 퀴즈 1문제 풀기</string>
+    <string name="missions_items_mission_quiz_daily_description">금융 상식 퀴즈에 답해 탐정 직감을 예리하게 다듬으세요.</string>
+    <string name="missions_items_challenge_7d_savings_title">7일 저금통 연속 도전</string>
+    <string name="missions_items_challenge_7d_savings_description">이번 주 저축 목표에 3번 입금하세요 — Rp5.000도 소중한 발걸음입니다!</string>
+    <string name="missions_items_challenge_30d_budget_title">30일 스마트 소비</string>
+    <string name="missions_items_challenge_30d_budget_description">한 달 동안 충동 원함보다 필요 소비 비중을 높게 유지하고 10건 이상 기록하세요.</string>
+    <string name="missions_badges_badge_first_clue_title">첫 단서 기록</string>
+    <string name="missions_badges_badge_first_clue_description">첫 번째 실제 금융 거래를 기록했습니다.</string>
+    <string name="missions_badges_badge_dream_starter_title">꿈 설계자</string>
+    <string name="missions_badges_badge_dream_starter_description">개인 저축 목표를 만들거나 입금했습니다.</string>
+    <string name="missions_badges_badge_case_cracker_title">사건 해결사</string>
+    <string name="missions_badges_badge_case_cracker_description">조사 탭에서 머니 미스터리 결과를 확인했습니다.</string>
+    <string name="missions_badges_badge_quiz_whiz_title">아카데미 우등생</string>
+    <string name="missions_badges_badge_quiz_whiz_description">금융 퀴즈 또는 방탈출 게임을 완료했습니다.</string>
+    <string name="missions_badges_badge_mini_ceo_title">미니 비즈니스 CEO</string>
+    <string name="missions_badges_badge_mini_ceo_description">가상 미니 비즈니스 시뮬레이션에서 수익을 올렸습니다.</string>
+    <string name="missions_badges_badge_streak_keeper_title">꾸준한 기록 탐정</string>
+    <string name="missions_badges_badge_streak_keeper_description">부담 없이 여러 날에 걸쳐 단서를 기록했습니다.</string>
+    <string name="missions_quizzes_quiz_needs_wants_1_topic">필요 vs 원함</string>
+    <string name="missions_quizzes_quiz_needs_wants_1_question">오늘 Rp30.000이 남았습니다. 내일 수학 수업에 필요한 공책(Rp18.000)을 사야 하는데, 한정판 키링(Rp25.000)도 보입니다. 똑똑한 탐정은 먼저 무엇을 할까요?</string>
+    <string name="missions_quizzes_quiz_needs_wants_1_explanation">필요 항목은 일상과 학업을 지탱해 줍니다. 필요를 먼저 해결하면 남은 Rp12.000을 나중의 원함을 위해 모을 수 있어요!</string>
+    <string name="missions_quizzes_quiz_saving_first_topic">선저축 후지출</string>
+    <string name="missions_quizzes_quiz_saving_first_question">Rp100.000의 용돈이나 수입이 생겼을 때 황금 규칙 \"나 자신에게 먼저 지불하기\"란 무엇일까요?</string>
+    <string name="missions_quizzes_quiz_saving_first_explanation">수입이 들어오자마자 Rp20.000을 목표 저축으로 옮기면 돈이 남기를 바라는 것보다 확실하게 목표가 쌓입니다.</string>
+    <string name="missions_quizzes_quiz_emergency_fund_topic">비상금</string>
+    <string name="missions_quizzes_quiz_emergency_fund_question">새 헤드폰 같은 꿈 위시리스트 목표와 별도로 \"비상금\"을 마련하는 이유는 무엇일까요?</string>
+    <string name="missions_quizzes_quiz_emergency_fund_explanation">비상금은 예상치 못한 지출로부터 장기 저축과 마음의 평화를 지키는 방패 역할을 합니다.</string>
+    <string name="missions_quizzes_quiz_profit_loss_topic">이익과 손실</string>
+    <string name="missions_quizzes_quiz_profit_loss_question">레몬, 차, 컵에 Rp40.000을 쓰고 음료 12잔을 잔당 Rp5.000에 팔았습니다. 순이익은 얼마일까요?</string>
+    <string name="missions_quizzes_quiz_profit_loss_explanation">매출은 12 × Rp5.000 = Rp60.000입니다. 비용 Rp40.000을 빼면 실제 순이익은 Rp20.000입니다!</string>
+    <string name="missions_quizzes_quiz_budget_503020_topic">예산 관리</string>
+    <string name="missions_quizzes_quiz_budget_503020_question">기본 50 / 30 / 20 예산 원칙에서 월 수입이 Rp2.000.000이라면 저축 및 목표에 얼마를 배정할까요?</string>
+    <string name="missions_quizzes_quiz_budget_503020_explanation" formatted="false">50%(Rp1.000.000)는 필수 필요, 30%(Rp600.000)는 원함, 20%(Rp400.000)는 저축과 비상금에 쓰입니다.</string>
+    <string name="missions_nw_items_0_item">학교 수학 공책</string>
+    <string name="missions_nw_items_0_tip">매일 수업에 꼭 필요한 물품입니다!</string>
+    <string name="missions_nw_items_1_item">한정판 보바 키링</string>
+    <string name="missions_nw_items_1_tip">재미있는 수집품 — 모아서 사면 좋아요!</string>
+    <string name="missions_nw_items_2_item">영양 균형 점심 식사</string>
+    <string name="missions_nw_items_2_tip">건강한 식사는 핵심 필요 항목입니다.</string>
+    <string name="missions_nw_items_3_item">반짝이는 게임 스킨</string>
+    <string name="missions_nw_items_3_tip">꾸미기 아이템 — 여윳돈으로 즐겨요!</string>
+    <string name="missions_nw_items_4_item">통학 버스 요금</string>
+    <string name="missions_nw_items_4_tip">등교에 꼭 필요한 교통비입니다.</string>
+    <string name="missions_escape_stages_0_title">금고 문 1: 사라진 간식 누수</string>
+    <string name="missions_escape_stages_0_story">탐정님, 금고 자물쇠를 열려면 1주일 간식 예산을 구해야 해요! 6일 동안 매일 오후 충동 음료에 Rp15.000씩 썼습니다.</string>
+    <string name="missions_escape_stages_0_clue">총 지출 = 6 × Rp15.000. 그중 4일은 집에서 물을 챙겨 간다면 얼마를 절약할까요?</string>
+    <string name="missions_escape_stages_0_options_0_label">Rp45.000 절약</string>
+    <string name="missions_escape_stages_0_options_0_feedback">다시 계산해 보세요: 4일 × Rp15.000!</string>
+    <string name="missions_escape_stages_0_options_1_label">Rp60.000 절약</string>
+    <string name="missions_escape_stages_0_options_1_feedback">찰칵! 금고 문 1이 열렸습니다 — 4 × Rp15.000 = Rp60.000 절약!</string>
+    <string name="missions_escape_stages_0_options_2_label">Rp90.000 절약</string>
+    <string name="missions_escape_stages_0_options_2_feedback">Rp90.000은 4일이 아니라 6일 전체 금액입니다.</string>
+    <string name="missions_escape_stages_1_title">금고 문 2: 필요 vs 원함 암호</string>
+    <string name="missions_escape_stages_1_story">책상 위에 세 가지가 있습니다: 버스비(Rp24.000), 숙제용 인터넷 데이터(Rp30.000), 빛나는 폰 케이스(Rp45.000). 가진 돈은 Rp60.000뿐입니다.</string>
+    <string name="missions_escape_stages_1_clue">모든 \"필요\"를 해결하면서 저축할 잔돈도 남기는 조합은?</string>
+    <string name="missions_escape_stages_1_options_0_label">버스비 + 폰 케이스 (Rp69.000)</string>
+    <string name="missions_escape_stages_1_options_0_feedback">예산을 Rp9.000 초과했고 숙제 데이터도 빠졌어요!</string>
+    <string name="missions_escape_stages_1_options_1_label">버스비 + 인터넷 데이터 (Rp54.000, Rp6.000 저축)</string>
+    <string name="missions_escape_stages_1_options_1_feedback">금고 문 2 해제! 모든 필요를 충족하고 Rp6.000을 아꼈습니다.</string>
+    <string name="missions_escape_stages_1_options_2_label">인터넷 데이터 + 폰 케이스 (Rp75.000)</string>
+    <string name="missions_escape_stages_1_options_2_feedback">너무 비싸서 버스를 탈 수 없게 됩니다!</string>
+    <string name="missions_escape_stages_2_title">최종 금고: 미니 비즈니스 마진</string>
+    <string name="missions_escape_stages_2_story">황금 장부를 가지고 탈출하려면 수제 쿠키 가격을 알맞게 정해야 합니다. 한 상자 굽는 원가는 Rp12.000입니다.</string>
+    <string name="missions_escape_stages_2_clue">상자당 Rp8.000의 이익을 남기고 5상자를 팔려면 한 상자 판매 가격은 얼마여야 할까요?</string>
+    <string name="missions_escape_stages_2_options_0_label">상자당 Rp16.000</string>
+    <string name="missions_escape_stages_2_options_0_feedback">그러면 상자당 이익이 Rp4.000뿐이에요.</string>
+    <string name="missions_escape_stages_2_options_1_label">상자당 Rp20.000</string>
+    <string name="missions_escape_stages_2_options_1_feedback">금고 완전 해제! 원가 Rp12.000 + 이익 Rp8.000 = 상자당 Rp20.000 (총 이익 Rp40.000)!</string>
+    <string name="missions_escape_stages_2_options_2_label">상자당 Rp24.000</string>
+    <string name="missions_escape_stages_2_options_2_feedback">상자당 이익이 Rp12.000이 되어 목표 Rp8.000보다 많습니다.</string>
+    <string name="missions_lessons_edu_needs_wants_title">필요 vs 원함 레이더</string>
+    <string name="missions_lessons_edu_needs_wants_summary">필요는 건강·학교·일에 필수적인 것이고, 원함은 계획을 세워 모은 뒤 살 수 있는 즐거움입니다.</string>
+    <string name="missions_lessons_edu_needs_wants_example">학교 신발 = 필요. 한정판 스티커 팩 = 원함.</string>
+    <string name="missions_lessons_edu_503020_title">스마트 저금통 예산법</string>
+    <string name="missions_lessons_edu_503020_summary">돈이 들어오면 즉시 나누세요: 필수 지출 먼저, 저축 두 번째, 즐거움 세 번째.</string>
+    <string name="missions_lessons_edu_503020_example">Rp50.000 중 필수 Rp25.000, 즐거움 Rp15.000, 저금통 Rp10.000.</string>
+    <string name="missions_lessons_edu_emergency_title">나만의 금융 우산</string>
+    <string name="missions_lessons_edu_emergency_summary">비상금은 갑작스러운 수리비나 병원비가 생겼을 때 당신을 지켜줍니다.</string>
+    <string name="missions_lessons_edu_emergency_example">Rp200.000만 모아두어도 자전거 타이어가 터졌을 때 돈을 빌리지 않아도 됩니다.</string>
+    <string name="missions_lessons_edu_profit_title">미니 비즈니스 이익 계산</string>
+    <string name="missions_lessons_edu_profit_summary">매출은 들어온 모든 돈이고, 이익은 재료비와 도구 비용을 뺀 뒤에 남는 진짜 돈입니다.</string>
+    <string name="missions_lessons_edu_profit_example">매출 Rp100.000 − 재료비 Rp65.000 = 순이익 Rp35.000.</string>
+    <string name="profile_title">로컬 탐정 프로필</string>
+    <string name="profile_subtitle">가입 선택 사항 · 이 기기에만 안전하게 저장됩니다</string>
+    <string name="profile_light_mode_btn">라이트 모드</string>
+    <string name="profile_dark_mode_btn">다크 모드</string>
+    <string name="profile_nickname_label">닉네임</string>
+    <string name="profile_age_range_label">연령대 (선택)</string>
+    <string name="profile_age_options_prefer_not">선택 안 함</string>
+    <string name="profile_age_options_under_13">13세 미만 (어린이 개인정보 보호)</string>
+    <string name="profile_age_options_13_17">13 – 17세</string>
+    <string name="profile_age_options_18_24">18 – 24세</string>
+    <string name="profile_age_options_25_plus">25세 이상</string>
+    <string name="profile_mode_label">체험 모드</string>
+    <string name="profile_country_label">국가 (선택)</string>
+    <string name="profile_province_label">도/시/주 (선택)</string>
+    <string name="profile_province_placeholder">예: 서자바</string>
+    <string name="profile_city_label">도시 (선택)</string>
+    <string name="profile_city_placeholder">예: 반둥</string>
+    <string name="profile_no_gps_note">집 주소나 GPS 위치 정보는 절대 요구하지 않습니다.</string>
+    <string name="profile_profile_saved_btn">저장됨</string>
+    <string name="profile_save_profile_btn">프로필 저장</string>
+    <string name="profile_language_section_title">언어 및 지역</string>
+    <string name="profile_language_section_sub">금융 기록이나 XP를 잃지 않고 언제든 앱 언어를 변경할 수 있습니다.</string>
+    <string name="profile_language_current_indicator">현재 사용 중: %1$s (%2$s)</string>
+    <string name="profile_language_auto_source">자동 · 기기 언어</string>
+    <string name="profile_language_manual_source">수동 선택</string>
+    <string name="profile_language_use_auto_btn">자동 감지 언어로 돌아가기</string>
+    <string name="profile_language_select_label">앱 언어 선택</string>
+    <string name="profile_money_wrapped_kicker">머니 랩드 · %1$s</string>
+    <string name="profile_money_wrapped_title">월간 금융 스토리</string>
+    <string name="profile_monthly_income">월간 수입</string>
+    <string name="profile_monthly_spending">월간 지출</string>
+    <string name="profile_saved_in_goals">꿈 목표 저축액</string>
+    <string name="profile_top_category">최다 지출 카테고리</string>
+    <string name="profile_export_csv_btn">개인정보 안전 CSV 리포트 내보내기</string>
+    <string name="profile_calendar_title">금융 캘린더 (%1$s)</string>
+    <string name="profile_calendar_hint">날짜를 눌러 단서 확인</string>
+    <string name="profile_activity_on">%1$s 활동 내역</string>
+    <string name="profile_no_activity_on_day">이 날짜에 기록된 거래가 없습니다.</string>
+    <string name="profile_roadmap_title">Google 드라이브 백업 &amp; 향후 로드맵</string>
+    <string name="profile_roadmap_desc">확장 대비 설계: 선택적 Google 로그인, 복원 미리보기가 포함된 암호화 드라이브 백업, 익명 통합 분석, 영수증 스캐너, 패밀리 탐정, 탐정 AI 어시스턴트는 향후 출시 예정이며 현재 오프라인 빌드에서는 비활성화되어 있습니다.</string>
+    <string name="profile_drive_backup_title">Google 드라이브 암호화 백업</string>
+    <string name="profile_drive_backup_sub">출시 예정 · 미연결 (오프라인 모드 활성)</string>
+    <string name="profile_privacy_title">개인정보 보호 및 로컬 데이터 안전</string>
+    <string name="profile_privacy_desc">잔액, 채무, 거래 내역은 절대 기기 밖으로 전송되지 않습니다. 어린 탐정에게는 더욱 강력한 보호가 자동 적용됩니다.</string>
+    <string name="profile_remove_demo_btn">샘플 데모 데이터 삭제</string>
+    <string name="profile_confirm_delete_all_btn">모든 로컬 데이터 삭제 확인</string>
+    <string name="profile_delete_all_btn">모든 로컬 데이터 삭제</string>
+    <string name="levels_1">루키 탐정</string>
+    <string name="levels_2">주니어 탐정</string>
+    <string name="levels_3">스마트 탐정</string>
+    <string name="levels_4">시니어 탐정</string>
+    <string name="levels_5">마스터 탐정</string>
+    <string name="categories_snacks_and_drinks">간식 &amp; 음료</string>
+    <string name="categories_food_and_meals">식사</string>
+    <string name="categories_transport">교통비</string>
+    <string name="categories_school_and_books">학용품 &amp; 도서</string>
+    <string name="categories_games_and_hobbies">게임 &amp; 취미</string>
+    <string name="categories_shopping">쇼핑</string>
+    <string name="categories_bills_and_data">요금 &amp; 데이터</string>
+    <string name="categories_savings_transfer">저축 이체</string>
+    <string name="categories_other_expense">기타 지출</string>
+    <string name="categories_allowance">용돈</string>
+    <string name="categories_pocket_money">쌈짓돈</string>
+    <string name="categories_gift_and_bonus">선물 &amp; 보너스</string>
+    <string name="categories_part_time_and_freelance">아르바이트 &amp; 프리랜서</string>
+    <string name="categories_mini_business">미니 비즈니스</string>
+    <string name="categories_salary">급여</string>
+    <string name="categories_other_income">기타 수입</string>
+    <string name="dream_icons_headphones">헤드폰</string>
+    <string name="dream_icons_bicycle">자전거</string>
+    <string name="dream_icons_laptop">노트북</string>
+    <string name="dream_icons_books">책</string>
+    <string name="dream_icons_emergency">비상금</string>
+    <string name="dream_icons_camera">카메라</string>
+    <string name="dream_icons_travel">여행</string>
+    <string name="dream_icons_gift">선물</string>
+    <string-array name="common_weekdays_short">
+        <item>일</item>
+        <item>월</item>
+        <item>화</item>
+        <item>수</item>
+        <item>목</item>
+        <item>금</item>
+        <item>토</item>
+    </string-array>
+    <string-array name="modes_junior_highlights">
+        <item>가상 머니 시뮬레이션</item>
+        <item>어린이 친화적 설명</item>
+        <item>간단한 꿈 목표</item>
+    </string-array>
+    <string-array name="modes_teen_highlights">
+        <item>매일 용돈 관리</item>
+        <item>머니 미스터리 단서</item>
+        <item>주간 XP 챌린지</item>
+    </string-array>
+    <string-array name="modes_pro_highlights">
+        <item>카테고리별 예산 한도</item>
+        <item>빌린 돈/빌려준 돈 기록</item>
+        <item>월간 요약 리포트</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_needs_wants_1_options">
+        <item>키링을 먼저 사고 내일 종이를 빌리기를 기대한다</item>
+        <item>공책(필요)을 먼저 사고 남은 Rp12.000을 저축한다</item>
+        <item>고민이 사라지도록 간식에 Rp30.000을 다 쓴다</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_saving_first_options">
+        <item>쓰기 전에 일정 비율(예: 20% = Rp20.000)을 먼저 저축에 떼어 둔다</item>
+        <item>월말까지 기다렸다가 남을 때만 저축한다</item>
+        <item>물가가 오르기 전에 얼른 다 써 버린다</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_emergency_fund_options">
+        <item>타이어 펑크나 갑작스러운 병원비 같은 돌발 상황에서 빚지거나 꿈 저축을 깨지 않기 위해</item>
+        <item>은행이 비상금 계좌에만 특별 스티커를 주기 때문에</item>
+        <item>깜짝 세일 때 죄책감 없이 쓰기 위해</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_profit_loss_options">
+        <item>Rp60.000 이익</item>
+        <item>Rp20.000 이익</item>
+        <item>Rp10.000 손실</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_budget_503020_options">
+        <item>Rp200.000 (10%)</item>
+        <item>Rp400.000 (20%)</item>
+        <item>Rp1.000.000 (50%)</item>
+    </string-array>
+    <string name="about_entry_title">앱 정보</string>
+    <string name="about_entry_sub">창립자 정보, 공식 채널, 버전 및 아키텍처 기반</string>
+    <string name="about_open_about_btn">DOMPET DETECTIVE 정보</string>
+    <string name="about_page_title">DOMPET DETECTIVE 정보</string>
+    <string name="about_back_to_profile">프로필로 돌아가기</string>
+    <string name="about_founder_label">창립자</string>
+    <string name="about_brand_label">브랜드</string>
+    <string name="about_role_label">역할</string>
+    <string name="about_version_label">앱 버전</string>
+    <string name="about_year_label">개발 연도</string>
+    <string name="about_official_channels_title">공식 창립자 채널</string>
+    <string name="about_instagram_aria">Instagram @itsme.cuya 열기</string>
+    <string name="about_tiktok_aria">TikTok @itsme.cuya 열기</string>
+    <string name="about_whatsapp_aria">WhatsApp 08172300004 채팅</string>
+    <string name="about_founder_dashboard_title">파운더 대시보드 아키텍처 기반</string>
+    <string name="about_founder_dashboard_status">향후 확장용 아키텍처 · 오프라인 모드 활성</string>
+    <string name="about_founder_dashboard_desc">향후 별도 파운더 대시보드를 위한 아키텍처 기반입니다. 현재 앱 내 원격 수집이나 관리자 자격 증명은 포함되어 있지 않습니다.</string>
+    <string name="about_founder_capabilities_title">예정된 집계 기능</string>
+    <string name="about_founder_security_title">보안 및 개인정보 보호 원칙</string>
+    <string name="support_entry_title">개발 응원하기</string>
+    <string name="support_entry_sub">QRIS를 통한 자율 후원 — 선택 사항이며 항상 무료입니다</string>
+    <string name="support_open_support_btn">개발 응원하기</string>
+    <string name="support_page_title">개발 응원하기</string>
+    <string name="support_back_btn">뒤로</string>
+    <string name="support_headline">DOMPET DETECTIVE가 마음에 드시나요?</string>
+    <string name="support_body_paragraph1">이 앱이 유용하고 더 현명하게 돈을 관리하는 데 도움이 되었다면 개발을 함께 응원해 주실 수 있습니다.</string>
+    <string name="support_body_paragraph2">금액에 관계없이 보내주시는 응원은 새로운 기능을 만들고 앱 품질을 높이는 데 큰 힘이 됩니다.</string>
+    <string name="support_body_paragraph3">이 후원은 전적으로 자발적입니다. 후원 의무 없이 DOMPET DETECTIVE를 계속 무료로 이용하실 수 있습니다.</string>
+    <string name="support_body_paragraph4">DOMPET DETECTIVE의 여정에 함께해 주셔서 감사합니다!</string>
+    <string name="support_recipient_card_title">공식 QRIS 수취인 정보</string>
+    <string name="support_recipient_name_label">표시 이름</string>
+    <string name="support_owner_label">소유자</string>
+    <string name="support_method_label">결제 방식</string>
+    <string name="support_nmid_label">NMID</string>
+    <string name="support_support_via_qris_btn">QRIS로 응원하기</string>
+    <string name="support_gentle_prompt_title">DOMPET DETECTIVE가 마음에 드시나요?</string>
+    <string name="support_gentle_prompt_desc" formatted="false">모든 핵심 기능은 영구적으로 100% 무료입니다. 원하실 때 언제든 자율적인 QRIS 응원 페이지를 확인하실 수 있습니다.</string>
+    <string name="support_later_btn">나중에</string>
+    <string name="support_never_show_btn">다시 보지 않기</string>
+    <string name="support_qris_modal_title">QRIS 자율 후원</string>
+    <string name="support_qris_manual_note">QRIS를 지원하는 은행 또는 전자지갑 앱에서 직접 수동으로 결제합니다. 이 오프라인 앱은 결제를 자동 확인하지 않습니다.</string>
+    <string name="support_qris_zoom_in">확대</string>
+    <string name="support_qris_zoom_out">축소</string>
+    <string name="support_qris_reset_zoom">원래 크기</string>
+    <string name="support_qris_save_btn">이미지 저장</string>
+    <string name="support_qris_share_btn">QRIS 공유</string>
+    <string name="support_qris_close_btn">닫기</string>
+    <string name="support_qris_back_btn">뒤로</string>
+    <string name="support_qris_saved_notice">원본 QRIS 이미지가 저장되었습니다.</string>
+    <string name="support_qris_share_copied_notice">QRIS 공유 정보가 준비되었습니다.</string>
+    <string name="support_qris_missing_title">원본 QRIS 이미지 파일 대기 중</string>
+    <string name="support_qris_missing_desc">가짜 또는 AI 생성 QR로 대체하지 않고 정확한 스캔을 유지하기 위해 원본 QRIS 이미지 파일을 배치하거나 선택해 주세요.</string>
+    <string name="support_qris_attach_local_btn">원본 QRIS 이미지 파일 선택</string>
+    <string-array name="about_founder_capabilities">
+        <item>전체 사용자, 일간/월간 활성 사용자(DAU / MAU) 및 성장 추이</item>
+        <item>개인 금융 데이터와 분리된 언어 및 지역별 집계 분포</item>
+        <item>인기 기능 통계 및 활성 앱 버전 분포</item>
+        <item>피드백, 버그 신고 및 앱 내 공지사항 관리</item>
+        <item>향후 제공 시 Free / Pro 에디션 사용 통계</item>
+    </string-array>
+    <string-array name="about_founder_security_rules">
+        <item>서버 측 인증 및 RBAC 권한 검증 필수 (사용자 이름만으로 관리자 인증 금지)</item>
+        <item>클라이언트 코드나 APK 내부에 비밀번호, 관리자 토큰, 비밀 키 저장 금지</item>
+        <item>실제 백엔드 연결 전 가짜 통계 수치 생성 금지</item>
+        <item>잔액, 거래, 부채 및 개인 메모는 기기 밖으로 절대 전송되지 않음</item>
+    </string-array>
+    <string name="wallet_accounts_title">지갑 및 이체</string>
+    <string name="wallet_new_wallet_btn">새 지갑</string>
+    <string name="wallet_transfer_btn">이체</string>
+    <string name="wallet_all_wallets">전체 지갑</string>
+    <string name="wallet_name_label">지갑 이름</string>
+    <string name="wallet_name_placeholder">예: 비상금</string>
+    <string name="wallet_starting_balance_label">시작 잔액 (IDR)</string>
+    <string name="wallet_from_label">출금 지갑</string>
+    <string name="wallet_to_label">입금 지갑</string>
+    <string name="wallet_default_badge">기본</string>
+    <string name="wallet_select_label">지갑</string>
+    <string name="wallet_recent_transfers_title">최근 지갑 이체</string>
+    <string name="profile_backup_title">오프라인 백업 및 복원</string>
+    <string name="profile_backup_desc">SHA-256 검증이 포함된 JSON 스냅샷을 내보내거나 클라우드 없이 안전하게 복원하세요.</string>
+    <string name="profile_export_json_btn">JSON 백업 내보내기</string>
+    <string name="profile_restore_json_btn">JSON 백업 복원</string>
+    <string name="profile_last_backup_label">최근 백업: %1$s</string>
+    <string name="profile_restore_confirm_title">백업 스냅샷을 복원할까요?</string>
+    <string name="profile_restore_confirm_desc">현재 로컬 기록을 검증된 백업(거래 %1$d건, 지갑 %2$d개)으로 교체합니다.</string>
+</resources>

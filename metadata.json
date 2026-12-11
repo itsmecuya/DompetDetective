@@ -1,0 +1,6 @@
+{
+  "name": "Dompet Detective",
+  "description": "Misi Kecil, Keuangan Lebih Pintar! Offline-first personal finance, financial literacy, savings goals, and detective gamification app.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

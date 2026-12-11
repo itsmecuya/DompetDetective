@@ -1,0 +1,584 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from Dompet Detective i18n dictionary (ja-JP / 日本語) -->
+<resources>
+    <string name="app_name">Dompet Detective</string>
+    <string name="app_tagline">小さなミッション、もっと賢いお金の管理！</string>
+    <string name="app_loading_vault">Dompet Detective 金庫を開いています...</string>
+    <string name="app_add_clue">手がかりを追加</string>
+    <string name="app_switch_theme">テーマを切り替え</string>
+    <string name="nav_home">ホーム</string>
+    <string name="nav_wallet">お財布</string>
+    <string name="nav_investigate">調査</string>
+    <string name="nav_missions">ミッション</string>
+    <string name="nav_profile">プロフィール</string>
+    <string name="common_cancel">キャンセル</string>
+    <string name="common_confirm">確認</string>
+    <string name="common_save">保存</string>
+    <string name="common_edit">編集</string>
+    <string name="common_delete">削除</string>
+    <string name="common_add">追加</string>
+    <string name="common_close">閉じる</string>
+    <string name="common_play_again">もう一度プレイ</string>
+    <string name="common_sample_tag">サンプル</string>
+    <string name="common_need_tag">必要</string>
+    <string name="common_want_tag">ほしい</string>
+    <string name="common_selected">選択中</string>
+    <string name="common_coming_soon">近日公開</string>
+    <string name="common_day_unit">日</string>
+    <string name="common_days_unit">日</string>
+    <string name="common_per_day">/ 日</string>
+    <string name="common_per_week">/ 週</string>
+    <string name="common_per_month">/ 月</string>
+    <string name="modes_junior_title">ジュニア探偵</string>
+    <string name="modes_junior_short_title">ジュニア</string>
+    <string name="modes_junior_subtitle">楽しいお金の基本・必要vsほしい・シンプルな目標</string>
+    <string name="modes_teen_title">ティーン探偵</string>
+    <string name="modes_teen_short_title">ティーン</string>
+    <string name="modes_teen_subtitle">お小遣い記録・週間ミッション＆クイズ</string>
+    <string name="modes_pro_title">プロ探偵</string>
+    <string name="modes_pro_short_title">プロ</string>
+    <string name="modes_pro_subtitle">予算管理・貸し借り帳＆月次レポート</string>
+    <string name="onboarding_headline">ストレスなく、お金の謎を解き明かそう。</string>
+    <string name="onboarding_description">インドネシアルピア（IDR）をオフラインで記録し、隠れた出費の手がかりを発見し、貯蓄目標をシミュレーションして探偵ランクを上げましょう。</string>
+    <string name="onboarding_privacy_note">登録不要 · 端末内に安全保存 · GPS追跡なし</string>
+    <string name="onboarding_nickname_label">探偵ニックネーム（任意）</string>
+    <string name="onboarding_nickname_placeholder">例：探偵ミア</string>
+    <string name="onboarding_choose_mode_label">体験モードを選択（いつでも変更可能）</string>
+    <string name="onboarding_language_label">言語</string>
+    <string name="onboarding_start_button">調査をはじめる</string>
+    <string name="mascot_mood_label">気分</string>
+    <string name="mascot_moods_happy">ハッピー</string>
+    <string name="mascot_moods_curious">好奇心</string>
+    <string name="mascot_moods_celebrating">お祝い</string>
+    <string name="mascot_moods_thinking">考え中</string>
+    <string name="mascot_headlines_goal_achieved_junior">やったね！事件解決！</string>
+    <string name="mascot_headlines_goal_achieved_default">目標達成！</string>
+    <string name="mascot_headlines_high_spending_junior">うーん、手がかりを見直そう</string>
+    <string name="mascot_headlines_high_spending_default">支出警戒モード中</string>
+    <string name="mascot_headlines_low_balance">夢に向かって追跡中！</string>
+    <string name="mascot_headlines_healthy_pro">家計バランスが良好です</string>
+    <string name="mascot_headlines_healthy_default">今日のミッション準備完了！</string>
+    <string name="mascot_messages_goal_reached_with_name">「%1$s」の目標を達成しました！その調子で素敵な習慣を続けましょう。</string>
+    <string name="mascot_messages_goal_reached_generic">すごい探偵ワークです！素晴らしい貯蓄習慣をそのままキープしよう。</string>
+    <string name="mascot_messages_negative_balance">支出が残高を上回っています。一度立ち止まって最近の手がかりを確認しましょう！</string>
+    <string name="mascot_messages_high_spending_pct">今月の収入の %1$d%% を使いました。少し節約すると目標貯蓄を守れます。</string>
+    <string name="mascot_messages_remaining_for_goal">「%2$s」まであと %1$s。小さなコインも目標に近づく一歩です！</string>
+    <string name="mascot_messages_healthy_with_goal">残高は %1$s で順調です — 「%2$s」は %3$d%% 達成中。</string>
+    <string name="mascot_messages_healthy_no_goal">現在の残高は %1$s です。今日の手がかりを記録してXPを獲得しよう！</string>
+    <string name="home_greeting_prefix">こんにちは、%1$sさん</string>
+    <string name="home_demo_banner_title">サンプル事件データが有効です。</string>
+    <string name="home_demo_banner_desc">編集を試すか、いつでも削除してご自身のルピア記録を始められます。</string>
+    <string name="home_remove_demo_btn">デモデータを削除</string>
+    <string name="home_quick_income">収入</string>
+    <string name="home_quick_expense">支出</string>
+    <string name="home_quick_quiz">クイズ</string>
+    <string name="home_quick_time_machine">タイムマシン</string>
+    <string name="home_current_balance_label">現在のウォレット残高</string>
+    <string name="home_offline_vault">オフライン金庫</string>
+    <string name="home_today_income">今日の収入</string>
+    <string name="home_today_expense">今日の支出</string>
+    <string name="home_weekly_summary_title">週間マネーサマリー</string>
+    <string name="home_weekly_summary_sub">直近7日間 · 収入 vs 支出</string>
+    <string name="home_open_wallet">お財布を開く</string>
+    <string name="home_weekly_legend">緑：収入 · 琥珀：支出</string>
+    <string name="home_month_net_prefix">今月の収支：</string>
+    <string name="home_level_label">レベル %1$s</string>
+    <string name="home_streak_suffix">%1$s日連続</string>
+    <string name="home_xp_to_next">次の探偵ランクまであと %1$s XP</string>
+    <string name="home_max_rank_reached">最高探偵ランクに到達しました！</string>
+    <string name="home_daily_mission_label">デイリーミッション</string>
+    <string name="home_view_all">すべて見る</string>
+    <string name="home_savings_progress_title">貯蓄の進捗</string>
+    <string name="home_manage_goals">目標を管理</string>
+    <string name="home_goal_achieved_short">目標達成！</string>
+    <string name="home_suggested_pace_weekly">おすすめペース：週 %1$s</string>
+    <string name="home_no_goals_yet">まだ貯蓄目標がありません。「調査」タブで最初の夢ウィッシュリストを作りましょう！</string>
+    <string name="home_latest_investigation_title">最新の調査レポート</string>
+    <string name="home_open_case_board">事件ボードを開く</string>
+    <string name="home_no_expenses_yet">実際の支出を1件以上お財布に記録すると、探偵が手がかりを分析できます。</string>
+    <string name="wallet_balance_label">ウォレット残高 · オフライン台帳</string>
+    <string name="wallet_add_income">収入を追加</string>
+    <string name="wallet_add_expense">支出を追加</string>
+    <string name="wallet_periods_today">今日</string>
+    <string name="wallet_periods_week">週間</string>
+    <string name="wallet_periods_month">月間</string>
+    <string name="wallet_periods_all">すべて</string>
+    <string name="wallet_income_label">収入：</string>
+    <string name="wallet_expense_label">支出：</string>
+    <string name="wallet_net_label">差引：</string>
+    <string name="wallet_tabs_transactions">取引履歴 (%1$s)</string>
+    <string name="wallet_tabs_budgets">カテゴリ予算</string>
+    <string name="wallet_tabs_debts">貸し借り帳 (%1$s)</string>
+    <string name="wallet_search_placeholder">メモ、カテゴリ、日付を検索...</string>
+    <string name="wallet_all_types">すべて</string>
+    <string name="wallet_income_only">収入のみ</string>
+    <string name="wallet_expenses_only">支出のみ</string>
+    <string name="wallet_all_categories">すべてのカテゴリ</string>
+    <string name="wallet_no_tx_match">条件に一致する取引がありません</string>
+    <string name="wallet_no_tx_match_hint">最初の収入・支出を記録するか、上のフィルターを解除してください。</string>
+    <string name="wallet_budgets_title">月間カテゴリ予算</string>
+    <string name="wallet_budgets_desc">カテゴリごとに月間上限を設定して、予想外の使いすぎを防ぎましょう。</string>
+    <string name="wallet_category_label">カテゴリ</string>
+    <string name="wallet_monthly_limit_label">月間上限（IDR）</string>
+    <string name="wallet_set_budget_btn">予算を設定</string>
+    <string name="wallet_over_limit_by">上限を %1$s 超過</string>
+    <string name="wallet_remaining_this_month">今月の残り %1$s</string>
+    <string name="wallet_debts_title">貸し借り（債権・債務）の記録</string>
+    <string name="wallet_debts_desc">貸したお金・借りたお金をすっきり管理。端末内だけに安全に保存されます。</string>
+    <string name="wallet_record_type_label">記録の種類</string>
+    <string name="wallet_receivable_option">貸したお金（受取予定）</string>
+    <string name="wallet_debt_option">借りたお金（返済予定）</string>
+    <string name="wallet_person_label">相手の名前</string>
+    <string name="wallet_person_placeholder">例：ラカ</string>
+    <string name="wallet_amount_idr_label">金額（IDR）</string>
+    <string name="wallet_add_record_btn">記録を追加</string>
+    <string name="wallet_no_debts">未精算の貸し借りはありません。</string>
+    <string name="wallet_owes_you">あなたに支払い予定</string>
+    <string name="wallet_you_owe">あなたが支払い予定</string>
+    <string name="wallet_no_note">メモなし</string>
+    <string name="wallet_settled_label">精算済み</string>
+    <string name="wallet_open_label">未精算</string>
+    <string name="wallet_reopen_btn">未精算に戻す</string>
+    <string name="wallet_mark_settled_btn">精算済みにする</string>
+    <string name="tx_modal_edit_title">取引を編集</string>
+    <string name="tx_modal_add_title">お金の手がかりを記録</string>
+    <string name="tx_modal_expense_tab">支出</string>
+    <string name="tx_modal_income_tab">収入</string>
+    <string name="tx_modal_amount_label">金額（IDR）</string>
+    <string name="tx_modal_formatted_prefix">表示：</string>
+    <string name="tx_modal_category_label">カテゴリ</string>
+    <string name="tx_modal_date_label">日付</string>
+    <string name="tx_modal_need_want_prompt">手がかりタグ：これは「必要」ですか「ほしい」ですか？</string>
+    <string name="tx_modal_essential_need">生活に必要なもの</string>
+    <string name="tx_modal_fun_want">楽しみ・ほしいもの</string>
+    <string name="tx_modal_note_label">メモ（任意）</string>
+    <string name="tx_modal_note_placeholder">例：ミニマルタバク、理科の本</string>
+    <string name="tx_modal_save_changes">変更を保存</string>
+    <string name="tx_modal_save_transaction">取引を保存</string>
+    <string name="validation_invalid_amount">Rp0より大きい有効なルピア金額を入力してください。</string>
+    <string name="validation_amount_positive">金額はRp0より大きくしてください。</string>
+    <string name="validation_whole_rupiah">小数点なしの整数ルピアで入力してください。</string>
+    <string name="validation_amount_max">金額は %1$s 以下にしてください。</string>
+    <string name="validation_select_category">取引カテゴリを選択してください。</string>
+    <string name="validation_invalid_date">有効な日付（YYYY-MM-DD）を選択してください。</string>
+    <string name="validation_note_too_long">メモは120文字以内で入力してください。</string>
+    <string name="validation_goal_name_short">目標名は2文字以上で入力してください。</string>
+    <string name="validation_goal_name_long">目標名は50文字以内で入力してください。</string>
+    <string name="validation_negative_savings">現在の貯蓄額は0以上にしてください。</string>
+    <string name="validation_person_name_short">相手の名前を2文字以上で入力してください。</string>
+    <string name="investigate_tabs_mysteries">マネーミステリー (%1$s)</string>
+    <string name="investigate_tabs_savings">貯蓄＆ウィッシュリスト (%1$s)</string>
+    <string name="investigate_tabs_timemachine">マネータイムマシン</string>
+    <string name="investigate_mystery_banner_kicker">実データ事件ボード · 端末内計算</string>
+    <string name="investigate_mystery_banner_title">マネーミステリー調査</string>
+    <string name="investigate_mystery_banner_sub">以下の手がかりはすべて保存された取引履歴から正確に算出されます。確認してXPをゲット！</string>
+    <string name="investigate_no_clues_title">調査できる支出の手がかりがまだありません</string>
+    <string name="investigate_no_clues_sub">お財布に支出を記録すると、支出パターンや節約チャンスを分析できます。</string>
+    <string name="investigate_potential_savings">節約のヒント：月最大 %1$s</string>
+    <string name="investigate_clue_reviewed">調査済み（+30 XP 獲得済み）</string>
+    <string name="investigate_mark_clue_reviewed">手がかりを調査済みにする（+30 XP）</string>
+    <string name="investigate_cases_largest_title">最大の足跡</string>
+    <string name="investigate_cases_largest_headline">事件解決！%1$s が %2$s で支出第1位です。</string>
+    <string name="investigate_cases_largest_detail">%1$s は記録された %2$s 件の支出合計の %3$s%% を占めています。</string>
+    <string name="investigate_cases_frequent_title">よく立ち寄る場所</string>
+    <string name="investigate_cases_frequent_headline">%1$s を %2$s 回利用しています（1回平均 %3$s）。</string>
+    <string name="investigate_cases_frequent_detail">小さな回数の積み重ねが大きな差に。週に1回 %1$s を控えるだけで月 %2$s 節約できます。</string>
+    <string name="investigate_cases_small_leaks_title">こぼれた小銭の謎</string>
+    <string name="investigate_cases_small_leaks_headline">事件解決！少額購入 %1$s 回で合計 %2$s 使っています。</string>
+    <string name="investigate_cases_small_leaks_detail">%1$s 以下の買い物は小さく見えても、合計で支出全体の %2$s%% になります。</string>
+    <string name="investigate_cases_spike_title">急増スパイクの手がかり</string>
+    <string name="investigate_cases_spike_headline">通常より大きな支出：「%1$s」に %2$s。</string>
+    <string name="investigate_cases_spike_detail">この1件は普段の中央値 %1$s の %2$s倍 です。大きな買い物は事前計画で予算を守れます。</string>
+    <string name="investigate_cases_needs_wants_title">「必要」と「ほしい」のバランス</string>
+    <string name="investigate_cases_needs_wants_headline">支出の %1$s%%（%2$s）が「ほしいもの」でした。</string>
+    <string name="investigate_cases_needs_wants_detail_high">「ほしいもの」の20%%だけでも貯蓄に回すと、夢の目標に %1$s 近づきます。</string>
+    <string name="investigate_cases_needs_wants_detail_good">見事な自制心です！お金の大部分が本当に必要なものに使われています。</string>
+    <string name="investigate_savings_title">貯蓄＆夢のウィッシュリスト</string>
+    <string name="investigate_savings_sub" formatted="false">一歩ずつ夢を育てよう。100%達成でお祝いモードが発動！</string>
+    <string name="investigate_close_form">フォームを閉じる</string>
+    <string name="investigate_new_dream_goal">新しい夢の目標</string>
+    <string name="investigate_create_goal_title">貯蓄目標を作成</string>
+    <string name="investigate_goal_name_label">目標名</string>
+    <string name="investigate_goal_name_placeholder">例：新しいスニーカー</string>
+    <string name="investigate_dream_icon_label">夢アイコン</string>
+    <string name="investigate_target_amount_label">目標金額（IDR）</string>
+    <string name="investigate_starting_savings_label">初期貯蓄額（IDR）</string>
+    <string name="investigate_target_date_label">目標日（任意）</string>
+    <string name="investigate_save_goal_btn">目標を保存</string>
+    <string name="investigate_empty_wishlist_title">夢のウィッシュリストは空です</string>
+    <string name="investigate_empty_wishlist_sub">上の「新しい夢の目標」をタップしてワクワクする目標を始めよう！</string>
+    <string name="investigate_flexible_timeline">期限なし</string>
+    <string name="investigate_target_prefix">目標日：%1$s</string>
+    <string name="investigate_saved_prefix">貯蓄額：%1$s</string>
+    <string name="investigate_goal_prefix">目標：%1$s</string>
+    <string name="investigate_goal_reached_msg">目標達成！Dompet Detective が一緒にお祝いしています。</string>
+    <string name="investigate_suggested_goal_pace">おすすめペース：1日 %1$s または 週 %2$s</string>
+    <string name="investigate_add_savings_btn">貯蓄を追加</string>
+    <string name="investigate_time_machine_kicker">貯蓄シミュレーター</string>
+    <string name="investigate_time_machine_title">マネータイムマシン</string>
+    <string name="investigate_time_machine_sub">1日の貯蓄ペースを動かして、夢の到着日を予測しよう！</string>
+    <string name="investigate_need_goal_for_tm">タイムマシンを使うには先に貯蓄目標を作成してください。</string>
+    <string name="investigate_select_goal_label">夢の目標を選択</string>
+    <string name="investigate_remaining_label">残り：%1$s</string>
+    <string name="investigate_daily_pace_label">1日の貯蓄ペース：</string>
+    <string name="investigate_estimated_arrival_for">「%1$s」の達成予測日</string>
+    <string name="investigate_already_achieved">すでに達成済み！</string>
+    <string name="investigate_saved_per_week">週あたり %1$s 貯蓄</string>
+    <string name="investigate_scenarios_gentle">マイペース</string>
+    <string name="investigate_scenarios_steady">コツコツ探偵</string>
+    <string name="investigate_scenarios_turbo">ターボ探偵</string>
+    <string name="investigate_reached_today">今日達成！</string>
+    <string name="investigate_arrives_on">%1$s日 · %2$s に達成予定</string>
+    <string name="missions_rank_header">探偵ランク · レベル %1$s / %2$s</string>
+    <string name="missions_level_of">レベル %1$s / %2$s</string>
+    <string name="missions_streak_gentle">%1$s日連続のやさしい記録 · ペナルティなし</string>
+    <string name="missions_tabs_missions">ミッション＆バッジ</string>
+    <string name="missions_tabs_academy">マネーアカデミー</string>
+    <string name="missions_challenges_title">デイリー・7日間・30日間チャレンジ</string>
+    <string name="missions_cadence_daily">デイリー</string>
+    <string name="missions_cadence_weekly_7d">7日間チャレンジ</string>
+    <string name="missions_cadence_monthly_30d">30日間チャレンジ</string>
+    <string name="missions_claimed">受取済み</string>
+    <string name="missions_claim_xp">+%1$s XP を受け取る</string>
+    <string name="missions_complete_and_claim">達成して +%1$s XP を獲得</string>
+    <string name="missions_badges_title">バーチャル探偵バッジ</string>
+    <string name="missions_unlocked">解除済み</string>
+    <string name="missions_locked_hint">探索して解除しよう</string>
+    <string name="missions_academy_tabs_quizzes">インタラクティブクイズ</string>
+    <string name="missions_academy_tabs_needswants">必要 vs ほしいゲーム</string>
+    <string name="missions_academy_tabs_escape">マネー脱出ゲーム</string>
+    <string name="missions_academy_tabs_business">ミニ起業シム</string>
+    <string name="missions_academy_tabs_lessons">かんたんガイド</string>
+    <string name="missions_nw_kicker">必要 vs ほしいレーダー · 完了で +40 XP</string>
+    <string name="missions_nw_title">各アイテムを「必要」か「ほしい」に仕分けよう</string>
+    <string name="missions_score_label">スコア：%1$s/%2$s</string>
+    <string name="missions_item_of">%1$s / %2$s 問目</string>
+    <string name="missions_nw_feedback_right_need">正解！%1$s</string>
+    <string name="missions_nw_feedback_wrong_need">おっと — それは「ほしい」です。%1$s</string>
+    <string name="missions_nw_feedback_right_want">ナイス判断！%1$s</string>
+    <string name="missions_nw_feedback_wrong_want">注意 — それは生活に必要なものです。%1$s</string>
+    <string name="missions_nw_complete">レーダー完了！%1$s 問中 %2$s 問正解しました！</string>
+    <string name="missions_quiz_completed">完了</string>
+    <string name="missions_quiz_correct_prefix">正解！ </string>
+    <string name="missions_quiz_wrong_prefix">おしい — </string>
+    <string name="missions_escape_stage_of">ステージ %1$s / %2$s</string>
+    <string name="missions_escape_title">マネー脱出ゲーム</string>
+    <string name="missions_escape_unlocked_title">金庫解除！黄金の台帳を持って脱出成功！</string>
+    <string name="missions_escape_unlocked_desc">お菓子の無駄遣いを見抜き、必要なものを優先し、ミニビジネスの利益も計算できました。</string>
+    <string name="missions_escape_replay">脱出ゲームをもう一度</string>
+    <string name="missions_escape_clue_prefix">手がかり：</string>
+    <string name="missions_biz_kicker">仮想ミニビジネス体験（実際のお金は使いません）</string>
+    <string name="missions_biz_title">アイスティー探偵スタンド（5日間チャレンジ）</string>
+    <string name="missions_biz_cash_label">事業資金：</string>
+    <string name="missions_biz_day_cups_label">%1$s日目：作るカップ数（原価 Rp2.500 / 杯）</string>
+    <string name="missions_biz_ingredient_cost">%1$s杯 · 材料費：%2$s</string>
+    <string name="missions_biz_price_label">1杯の販売価格：%1$s</string>
+    <string name="missions_biz_price_tip">ヒント：手頃な価格ほど近所のお客さんが多く集まります！</string>
+    <string name="missions_biz_open_stand">%1$s日目のスタンドを開店</string>
+    <string name="missions_biz_complete">5日間の営業完了！純利益：%1$s</string>
+    <string name="missions_biz_capital_note">初期資金は Rp100.000。最終残高は %1$s です。</string>
+    <string name="missions_biz_new_run">新しく5日間チャレンジ</string>
+    <string name="missions_biz_table_day">日</string>
+    <string name="missions_biz_table_cost">原価</string>
+    <string name="missions_biz_table_sold">販売数</string>
+    <string name="missions_biz_table_revenue">売上</string>
+    <string name="missions_biz_table_profit">利益</string>
+    <string name="missions_biz_table_cups_unit">杯</string>
+    <string name="missions_lesson_example_prefix">例：</string>
+    <string name="missions_items_mission_log_today_title">今日のお金の手がかりを1件記録</string>
+    <string name="missions_items_mission_log_today_description">お財布に収入か支出を1件記録して、1ルピアも見逃さないようにしよう。</string>
+    <string name="missions_items_mission_solve_case_title">マネーミステリーを調査</string>
+    <string name="missions_items_mission_solve_case_description">「調査」タブを開き、あなたの取引履歴から見つかったヒントを1つ確認しよう。</string>
+    <string name="missions_items_mission_quiz_daily_title">マネークイズを1問解く</string>
+    <string name="missions_items_mission_quiz_daily_description">金融リテラシークイズに答えて探偵の直感を磨こう。</string>
+    <string name="missions_items_challenge_7d_savings_title">7日間貯金箱チャレンジ</string>
+    <string name="missions_items_challenge_7d_savings_description">今週中に貯蓄目標へ3回入金しよう — Rp5.000 でも立派な一歩！</string>
+    <string name="missions_items_challenge_30d_budget_title">30日間スマート支出</string>
+    <string name="missions_items_challenge_30d_budget_description">「必要」な支出を「ほしい」より多く保ち、10件以上記録しよう。</string>
+    <string name="missions_badges_badge_first_clue_title">最初の手がかり</string>
+    <string name="missions_badges_badge_first_clue_description">初めての取引記録を残しました。</string>
+    <string name="missions_badges_badge_dream_starter_title">ドリームビルダー</string>
+    <string name="missions_badges_badge_dream_starter_description">貯蓄目標を作成または入金しました。</string>
+    <string name="missions_badges_badge_case_cracker_title">名探偵</string>
+    <string name="missions_badges_badge_case_cracker_description">「調査」でマネーミステリーを解決しました。</string>
+    <string name="missions_badges_badge_quiz_whiz_title">アカデミー優等生</string>
+    <string name="missions_badges_badge_quiz_whiz_description">クイズまたは脱出ゲームをクリアしました。</string>
+    <string name="missions_badges_badge_mini_ceo_title">ミニビジネスCEO</string>
+    <string name="missions_badges_badge_mini_ceo_description">仮想ミニビジネス体験で利益を出しました。</string>
+    <string name="missions_badges_badge_streak_keeper_title">コツコツ継続賞</string>
+    <string name="missions_badges_badge_streak_keeper_description">無理なく複数日にわたって手がかりを記録しました。</string>
+    <string name="missions_quizzes_quiz_needs_wants_1_topic">必要 vs ほしい</string>
+    <string name="missions_quizzes_quiz_needs_wants_1_question">今日は残り Rp30.000 あります。明日の算数の授業にノート（Rp18.000）が必要ですが、限定キーホルダー（Rp25.000）も見つけました。賢い探偵はまず何をしますか？</string>
+    <string name="missions_quizzes_quiz_needs_wants_1_explanation">「必要」は毎日の生活や学びを支えます。必要なものを先に満たせば、残った Rp12.000 を将来の「ほしいもの」に回せます！</string>
+    <string name="missions_quizzes_quiz_saving_first_topic">先取り貯蓄</string>
+    <string name="missions_quizzes_quiz_saving_first_question">Rp100.000 のお小遣いや収入を受け取ったときの黄金ルール「まず自分に支払う」とは？</string>
+    <string name="missions_quizzes_quiz_saving_first_explanation">最初に Rp20.000 を目標貯蓄へ移すことで、「余ったら貯金」より確実に夢に近づけます。</string>
+    <string name="missions_quizzes_quiz_emergency_fund_topic">緊急予備費</string>
+    <string name="missions_quizzes_quiz_emergency_fund_question">新しいヘッドホンなどの夢リストとは別に「緊急予備費」を用意する理由は？</string>
+    <string name="missions_quizzes_quiz_emergency_fund_explanation">緊急予備費は突然のトラブルからあなたと長期貯蓄を守る盾になります。</string>
+    <string name="missions_quizzes_quiz_profit_loss_topic">利益と損失</string>
+    <string name="missions_quizzes_quiz_profit_loss_question">レモン・お茶・カップ代に Rp40.000 使い、1杯 Rp5.000 で12杯売れました。純利益はいくら？</string>
+    <string name="missions_quizzes_quiz_profit_loss_explanation">売上は 12 × Rp5.000 = Rp60.000。材料費 Rp40.000 を引くと、本当の利益は Rp20.000 です！</string>
+    <string name="missions_quizzes_quiz_budget_503020_topic">予算ルール</string>
+    <string name="missions_quizzes_quiz_budget_503020_question">定番の 50 / 30 / 20 ルールで月収が Rp2.000.000 のとき、貯蓄＆目標に回す金額は？</string>
+    <string name="missions_quizzes_quiz_budget_503020_explanation" formatted="false">50%（Rp1.000.000）が必要費、30%（Rp600.000）がほしいもの、20%（Rp400.000）が貯蓄・緊急費になります。</string>
+    <string name="missions_nw_items_0_item">学校の算数ノート</string>
+    <string name="missions_nw_items_0_tip">毎日の授業に欠かせない必需品です！</string>
+    <string name="missions_nw_items_1_item">限定ボバキーホルダー</string>
+    <string name="missions_nw_items_1_tip">楽しいコレクション — 貯金して買おう！</string>
+    <string name="missions_nw_items_2_item">栄養バランスランチ</string>
+    <string name="missions_nw_items_2_tip">毎日の食事は大切な「必要」です。</string>
+    <string name="missions_nw_items_3_item">光るゲームスキン</string>
+    <string name="missions_nw_items_3_tip">見た目アイテム — お楽しみ枠から買おう！</string>
+    <string name="missions_nw_items_4_item">通学バス運賃</string>
+    <string name="missions_nw_items_4_tip">移動に必要な交通費です。</string>
+    <string name="missions_escape_stages_0_title">第1の扉：消えたおやつの謎</string>
+    <string name="missions_escape_stages_0_story">金庫のカギを開けるには1週間のおやつ予算を救出せよ！6日間毎日午後に衝動買いで Rp15.000 使っていました。</string>
+    <string name="missions_escape_stages_0_clue">合計支出 = 6 × Rp15.000。そのうち4日間家から水筒を持参したらいくら節約できますか？</string>
+    <string name="missions_escape_stages_0_options_0_label">Rp45.000 節約</string>
+    <string name="missions_escape_stages_0_options_0_feedback">もう一度計算しよう：4日 × Rp15.000！</string>
+    <string name="missions_escape_stages_0_options_1_label">Rp60.000 節約</string>
+    <string name="missions_escape_stages_0_options_1_feedback">ガチャッ！第1の扉が開いた！4 × Rp15.000 = Rp60.000 の節約！</string>
+    <string name="missions_escape_stages_0_options_2_label">Rp90.000 節約</string>
+    <string name="missions_escape_stages_0_options_2_feedback">Rp90.000 は4日ではなく6日分の合計です。</string>
+    <string name="missions_escape_stages_1_title">第2の扉：必要 vs ほしいの暗号</string>
+    <string name="missions_escape_stages_1_story">机の上に3つあります：バス代（Rp24.000）、宿題用ネット通信費（Rp30.000）、光るスマホケース（Rp45.000）。所持金は Rp60.000 だけ。</string>
+    <string name="missions_escape_stages_1_clue">すべての「必要」を満たしつつ貯金も残せる組み合わせはどれ？</string>
+    <string name="missions_escape_stages_1_options_0_label">バス代＋スマホケース (Rp69.000)</string>
+    <string name="missions_escape_stages_1_options_0_feedback">Rp9.000 予算オーバーで宿題用ネットも買えません！</string>
+    <string name="missions_escape_stages_1_options_1_label">バス代＋ネット通信費 (Rp54.000、残り Rp6.000 貯金)</string>
+    <string name="missions_escape_stages_1_options_1_feedback">第2の扉が解除！すべての「必要」を満たし Rp6.000 貯金できます。</string>
+    <string name="missions_escape_stages_1_options_2_label">ネット通信費＋スマホケース (Rp75.000)</string>
+    <string name="missions_escape_stages_1_options_2_feedback">高すぎてバスに乗れなくなってしまいます！</string>
+    <string name="missions_escape_stages_2_title">最終扉：ミニビジネスの利益率</string>
+    <string name="missions_escape_stages_2_story">黄金の台帳を持って脱出するため手作りクッキーを値付けしよう。1箱の原価は Rp12.000。</string>
+    <string name="missions_escape_stages_2_clue">1箱あたり Rp8.000 の利益を得て5箱売りたい場合、1箱の販売価格はいくら？</string>
+    <string name="missions_escape_stages_2_options_0_label">1箱 Rp16.000</string>
+    <string name="missions_escape_stages_2_options_0_feedback">それだと1箱あたりの利益は Rp4.000 だけです。</string>
+    <string name="missions_escape_stages_2_options_1_label">1箱 Rp20.000</string>
+    <string name="missions_escape_stages_2_options_1_feedback">金庫室完全解除！原価 Rp12.000 + 利益 Rp8.000 = 1箱 Rp20.000（合計利益 Rp40.000）！</string>
+    <string name="missions_escape_stages_2_options_2_label">1箱 Rp24.000</string>
+    <string name="missions_escape_stages_2_options_2_feedback">それだと1箱あたり Rp12.000 の利益になり目標と異なります。</string>
+    <string name="missions_lessons_edu_needs_wants_title">必要 vs ほしいレーダー</string>
+    <string name="missions_lessons_edu_needs_wants_summary">「必要」は健康・学校・仕事に不可欠なもの。「ほしい」は計画して貯めてから買えるお楽しみです。</string>
+    <string name="missions_lessons_edu_needs_wants_example">通学靴 = 必要。限定ステッカー = ほしい。</string>
+    <string name="missions_lessons_edu_503020_title">スマート瓶分け予算術</string>
+    <string name="missions_lessons_edu_503020_summary">お金が入ったらすぐに分けましょう：最初は生活必需品、次に貯蓄、最後にお楽しみ。</string>
+    <string name="missions_lessons_edu_503020_example">Rp50.000 なら：必需品 Rp25.000、楽しみ Rp15.000、貯金箱 Rp10.000。</string>
+    <string name="missions_lessons_edu_emergency_title">お金の傘（緊急予備費）</string>
+    <string name="missions_lessons_edu_emergency_summary">緊急予備費は、急な修理や医療費が必要になったときにあなたを守ってくれます。</string>
+    <string name="missions_lessons_edu_emergency_example">Rp200.000 の備えがあれば、自転車のタイヤがパンクしても借金せずに済みます。</string>
+    <string name="missions_lessons_edu_profit_title">ミニビジネスの利益計算</string>
+    <string name="missions_lessons_edu_profit_summary">売上は入ってきた全額、利益は材料費や道具代を引いた「あとに残るお金」です。</string>
+    <string name="missions_lessons_edu_profit_example">売上 Rp100.000 － 材料費 Rp65.000 ＝ 本当の利益 Rp35.000。</string>
+    <string name="profile_title">ローカル探偵プロフィール</string>
+    <string name="profile_subtitle">登録は任意 · 端末内のみに安全に保存されます</string>
+    <string name="profile_light_mode_btn">ライトモード</string>
+    <string name="profile_dark_mode_btn">ダークモード</string>
+    <string name="profile_nickname_label">ニックネーム</string>
+    <string name="profile_age_range_label">年齢層（任意）</string>
+    <string name="profile_age_options_prefer_not">回答しない</string>
+    <string name="profile_age_options_under_13">13歳未満（キッズプライバシー保護）</string>
+    <string name="profile_age_options_13_17">13 – 17歳</string>
+    <string name="profile_age_options_18_24">18 – 24歳</string>
+    <string name="profile_age_options_25_plus">25歳以上</string>
+    <string name="profile_mode_label">体験モード</string>
+    <string name="profile_country_label">国（任意）</string>
+    <string name="profile_province_label">都道府県・州（任意）</string>
+    <string name="profile_province_placeholder">例：西ジャワ</string>
+    <string name="profile_city_label">市区町村（任意）</string>
+    <string name="profile_city_placeholder">例：バンドン</string>
+    <string name="profile_no_gps_note">自宅住所やGPS位置情報を求めることは一切ありません。</string>
+    <string name="profile_profile_saved_btn">保存しました</string>
+    <string name="profile_save_profile_btn">プロフィールを保存</string>
+    <string name="profile_language_section_title">言語と地域</string>
+    <string name="profile_language_section_sub">取引履歴や目標、XPを失うことなくいつでもアプリの言語を切り替えられます。</string>
+    <string name="profile_language_current_indicator">現在：%1$s（%2$s）</string>
+    <string name="profile_language_auto_source">自動 · 端末の言語</string>
+    <string name="profile_language_manual_source">手動選択</string>
+    <string name="profile_language_use_auto_btn">自動検出に戻す</string>
+    <string name="profile_language_select_label">アプリの言語を選択</string>
+    <string name="profile_money_wrapped_kicker">マネーまとめ · %1$s</string>
+    <string name="profile_money_wrapped_title">月間マネーストーリー</string>
+    <string name="profile_monthly_income">今月の収入</string>
+    <string name="profile_monthly_spending">今月の支出</string>
+    <string name="profile_saved_in_goals">夢目標の貯蓄総額</string>
+    <string name="profile_top_category">最多カテゴリ</string>
+    <string name="profile_export_csv_btn">プライバシー保護CSVを書き出す</string>
+    <string name="profile_calendar_title">マネーカレンダー (%1$s)</string>
+    <string name="profile_calendar_hint">日付をタップして手がかりを確認</string>
+    <string name="profile_activity_on">%1$s の記録</string>
+    <string name="profile_no_activity_on_day">この日の取引記録はありません。</string>
+    <string name="profile_roadmap_title">Google ドライブ バックアップ＆今後の予定</string>
+    <string name="profile_roadmap_desc">将来対応予定の設計：任意のGoogleログイン、復元プレビュー付き暗号化ドライブバックアップ、匿名集計分析、レシートスキャナー、ファミリー探偵、探偵AIアシスタントは今後のリリース予定であり、このオフライン版では無効化されています。</string>
+    <string name="profile_drive_backup_title">Google ドライブ暗号化バックアップ</string>
+    <string name="profile_drive_backup_sub">近日公開 · 未接続（オフラインモード有効）</string>
+    <string name="profile_privacy_title">プライバシー設定＆ローカルデータ保護</string>
+    <string name="profile_privacy_desc">残高や取引履歴が端末の外へ送信されることはありません。年少の探偵にはより強いプライバシー保護が自動適用されます。</string>
+    <string name="profile_remove_demo_btn">サンプルデモデータを削除</string>
+    <string name="profile_confirm_delete_all_btn">すべてのローカルデータを完全削除</string>
+    <string name="profile_delete_all_btn">ローカルデータをすべて削除</string>
+    <string name="levels_1">見習い探偵</string>
+    <string name="levels_2">ジュニア探偵</string>
+    <string name="levels_3">スマート探偵</string>
+    <string name="levels_4">シニア探偵</string>
+    <string name="levels_5">マスター探偵</string>
+    <string name="categories_snacks_and_drinks">おやつ＆飲み物</string>
+    <string name="categories_food_and_meals">食事</string>
+    <string name="categories_transport">交通費</string>
+    <string name="categories_school_and_books">学校＆書籍</string>
+    <string name="categories_games_and_hobbies">ゲーム＆趣味</string>
+    <string name="categories_shopping">ショッピング</string>
+    <string name="categories_bills_and_data">通信費・請求</string>
+    <string name="categories_savings_transfer">貯蓄振替</string>
+    <string name="categories_other_expense">その他の支出</string>
+    <string name="categories_allowance">お小遣い</string>
+    <string name="categories_pocket_money">小遣い・お年玉</string>
+    <string name="categories_gift_and_bonus">ギフト＆ボーナス</string>
+    <string name="categories_part_time_and_freelance">アルバイト・副業</string>
+    <string name="categories_mini_business">ミニビジネス</string>
+    <string name="categories_salary">給与</string>
+    <string name="categories_other_income">その他の収入</string>
+    <string name="dream_icons_headphones">ヘッドホン</string>
+    <string name="dream_icons_bicycle">自転車</string>
+    <string name="dream_icons_laptop">ノートPC</string>
+    <string name="dream_icons_books">本</string>
+    <string name="dream_icons_emergency">緊急予備費</string>
+    <string name="dream_icons_camera">カメラ</string>
+    <string name="dream_icons_travel">旅行</string>
+    <string name="dream_icons_gift">ギフト</string>
+    <string-array name="common_weekdays_short">
+        <item>日</item>
+        <item>月</item>
+        <item>火</item>
+        <item>水</item>
+        <item>木</item>
+        <item>金</item>
+        <item>土</item>
+    </string-array>
+    <string-array name="modes_junior_highlights">
+        <item>仮想マネーシミュレーション</item>
+        <item>わかりやすいやさしい表現</item>
+        <item>シンプルな夢の目標</item>
+    </string-array>
+    <string-array name="modes_teen_highlights">
+        <item>毎日のお小遣い管理</item>
+        <item>マネーミステリーの手がかり</item>
+        <item>週間XPチャレンジ</item>
+    </string-array>
+    <string-array name="modes_pro_highlights">
+        <item>カテゴリ別予算上限</item>
+        <item>貸し借り（債権・債務）記録</item>
+        <item>月間まとめレポート</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_needs_wants_1_options">
+        <item>キーホルダーを先に買って、明日ノートを誰かに借りる</item>
+        <item>まずノート（必要）を買い、残りの Rp12.000 を貯金する</item>
+        <item>悩まないように Rp30.000 全部おやつに使う</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_saving_first_options">
+        <item>使う前にまず決まった割合（例：20% = Rp20.000）を貯蓄へ移す</item>
+        <item>月末まで待って、余ったときだけ貯金する</item>
+        <item>インフレで価値が下がる前にすぐ全部使う</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_emergency_fund_options">
+        <item>パンク修理や急な薬代などの予想外の出費で借金したり夢貯金を崩さないため</item>
+        <item>銀行が緊急口座にだけおまけステッカーをくれるから</item>
+        <item>タイムセールで罪悪感なく使うため</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_profit_loss_options">
+        <item>Rp60.000 の利益</item>
+        <item>Rp20.000 の利益</item>
+        <item>Rp10.000 の赤字</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_budget_503020_options">
+        <item>Rp200.000 (10%)</item>
+        <item>Rp400.000 (20%)</item>
+        <item>Rp1.000.000 (50%)</item>
+    </string-array>
+    <string name="about_entry_title">アプリについて</string>
+    <string name="about_entry_sub">創設者情報、公式チャンネル、バージョン・設計基盤</string>
+    <string name="about_open_about_btn">DOMPET DETECTIVE について</string>
+    <string name="about_page_title">DOMPET DETECTIVE について</string>
+    <string name="about_back_to_profile">プロフィールへ戻る</string>
+    <string name="about_founder_label">創設者</string>
+    <string name="about_brand_label">ブランド</string>
+    <string name="about_role_label">役割</string>
+    <string name="about_version_label">アプリバージョン</string>
+    <string name="about_year_label">開発年</string>
+    <string name="about_official_channels_title">公式チャンネル</string>
+    <string name="about_instagram_aria">Instagram @itsme.cuya を開く</string>
+    <string name="about_tiktok_aria">TikTok @itsme.cuya を開く</string>
+    <string name="about_whatsapp_aria">WhatsApp 08172300004 で連絡</string>
+    <string name="about_founder_dashboard_title">ファウンダーダッシュボード設計基盤</string>
+    <string name="about_founder_dashboard_status">将来用アーキテクチャ準備済み・オフライン動作中</string>
+    <string name="about_founder_dashboard_desc">将来の独立したファウンダーダッシュボード向け基盤。現在はテレメトリや管理者認証情報をアプリ内に保存していません。</string>
+    <string name="about_founder_capabilities_title">予定されている集計機能</string>
+    <string name="about_founder_security_title">セキュリティ・プライバシー保証</string>
+    <string name="support_entry_title">開発を応援する</string>
+    <string name="support_entry_sub">QRISによる任意の応援 — 強制なし・完全無料で利用可能</string>
+    <string name="support_open_support_btn">開発を応援する</string>
+    <string name="support_page_title">開発を応援する</string>
+    <string name="support_back_btn">戻る</string>
+    <string name="support_headline">DOMPET DETECTIVE を気に入りましたか？</string>
+    <string name="support_body_paragraph1">このアプリが役に立ち、よりスマートなお金の管理に役立っているなら、開発を応援することができます。</string>
+    <string name="support_body_paragraph2">金額の大小にかかわらず、皆さまの応援が新機能の開発や品質向上の大きな力になります。</string>
+    <string name="support_body_paragraph3">この応援は完全に任意です。寄付をしなくても DOMPET DETECTIVE は無料で使い続けられます。</string>
+    <string name="support_body_paragraph4">DOMPET DETECTIVE の旅にご参加いただきありがとうございます！</string>
+    <string name="support_recipient_card_title">公式 QRIS 受取人情報</string>
+    <string name="support_recipient_name_label">表示名</string>
+    <string name="support_owner_label">所有者</string>
+    <string name="support_method_label">方法</string>
+    <string name="support_nmid_label">NMID</string>
+    <string name="support_support_via_qris_btn">QRIS で応援する</string>
+    <string name="support_gentle_prompt_title">DOMPET DETECTIVE を気に入りましたか？</string>
+    <string name="support_gentle_prompt_desc" formatted="false">すべての基本機能はずっと100%無料です。もし開発を応援したい場合は、いつでも QRIS をご確認いただけます。</string>
+    <string name="support_later_btn">あとで</string>
+    <string name="support_never_show_btn">今後表示しない</string>
+    <string name="support_qris_modal_title">QRIS による任意の応援</string>
+    <string name="support_qris_manual_note">お支払いは QRIS 対応の電子マネーや銀行アプリから手動で行います。このオフラインアプリは支払いの自動確認を行いません。</string>
+    <string name="support_qris_zoom_in">拡大</string>
+    <string name="support_qris_zoom_out">縮小</string>
+    <string name="support_qris_reset_zoom">サイズをリセット</string>
+    <string name="support_qris_save_btn">画像を保存</string>
+    <string name="support_qris_share_btn">QRIS を共有</string>
+    <string name="support_qris_close_btn">閉じる</string>
+    <string name="support_qris_back_btn">戻る</string>
+    <string name="support_qris_saved_notice">元の QRIS 画像を保存しました。</string>
+    <string name="support_qris_share_copied_notice">QRIS 情報の共有準備ができました。</string>
+    <string name="support_qris_missing_title">元の QRIS 画像ファイルを待機中</string>
+    <string name="support_qris_missing_desc">ダミーやAI生成のQRに置き換えず正確な読み取りを保つため、原本の QRIS 画像ファイルを選択または配置してください。</string>
+    <string name="support_qris_attach_local_btn">原本の QRIS 画像ファイルを選択</string>
+    <string-array name="about_founder_capabilities">
+        <item>総ユーザー数、日間/月間アクティブ数（DAU / MAU）と成長率</item>
+        <item>個人情報と分離された言語・地域別の集計分布</item>
+        <item>人気機能・利用中のアプリバージョン統計</item>
+        <item>フィードバック、バグ報告および公式お知らせ管理</item>
+        <item>Free版・Pro版の将来的な利用統計</item>
+    </string-array>
+    <string-array name="about_founder_security_rules">
+        <item>サーバー側の認証およびRBAC認可が必須（ユーザー名のみでの管理者判定は禁止）</item>
+        <item>パスワード、管理者トークン、秘密鍵はAPKやクライアントコードに含めません</item>
+        <item>バックエンド未接続時に架空の統計数値は一切表示しません</item>
+        <item>残高、取引、負債、メモなどの個人データは端末外へ送信されません</item>
+    </string-array>
+    <string name="wallet_accounts_title">ウォレットと振替</string>
+    <string name="wallet_new_wallet_btn">新規ウォレット</string>
+    <string name="wallet_transfer_btn">振替</string>
+    <string name="wallet_all_wallets">すべて</string>
+    <string name="wallet_name_label">ウォレット名</string>
+    <string name="wallet_name_placeholder">例：緊急資金</string>
+    <string name="wallet_starting_balance_label">開始残高 (IDR)</string>
+    <string name="wallet_from_label">振替元ウォレット</string>
+    <string name="wallet_to_label">振替先ウォレット</string>
+    <string name="wallet_default_badge">標準</string>
+    <string name="wallet_select_label">ウォレット</string>
+    <string name="wallet_recent_transfers_title">最近のウォレット振替</string>
+    <string name="profile_backup_title">オフラインバックアップと復元</string>
+    <string name="profile_backup_desc">SHA-256検証付きJSONスナップショットを書き出し、クラウドなしで安全に復元します。</string>
+    <string name="profile_export_json_btn">JSONバックアップ出力</string>
+    <string name="profile_restore_json_btn">JSONバックアップ復元</string>
+    <string name="profile_last_backup_label">最終バックアップ：%1$s</string>
+    <string name="profile_restore_confirm_title">バックアップを復元しますか？</string>
+    <string name="profile_restore_confirm_desc">現在のローカル記録を検証済みバックアップ（取引%1$d件、ウォレット%2$d件）で置き換えます。</string>
+</resources>

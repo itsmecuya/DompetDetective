@@ -1,0 +1,333 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isFounderEmail() {
+      return isSignedIn() && request.auth.token.email == 'kontakcuya@gmail.com';
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        isFounderEmail() ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_.-]+$');
+    }
+
+    function isValidHttpsUrl(url) {
+      return url is string && url.size() <= 1024 && (url == '' || url.matches('^https://.*'));
+    }
+
+    function isValidMode(mode) {
+      return mode in ['junior', 'teen', 'pro'];
+    }
+
+    function isValidTheme(theme) {
+      return theme in ['light', 'dark'];
+    }
+
+    function isValidLang(lang) {
+      return lang is string && lang.size() >= 2 && lang.size() <= 10;
+    }
+
+    function isValidCount(n, maxVal) {
+      return n is int && n >= 0 && n <= maxVal;
+    }
+
+    // ===============================================================
+    // Domain Validation Functions
+    // ===============================================================
+
+    function isValidUserCreate(userId) {
+      let data = request.resource.data;
+      return data.keys().hasAll(['uid', 'mode', 'theme', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'photoURL',
+          'mode',
+          'theme',
+          'languagePreference',
+          'role',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid == userId
+        && data.role == 'user'
+        && isValidMode(data.mode)
+        && isValidTheme(data.theme)
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 254))
+        && (!('photoURL' in data) || isValidHttpsUrl(data.photoURL))
+        && (!('languagePreference' in data) || isValidLang(data.languagePreference))
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function isValidUserUpdate(userId) {
+      let data = request.resource.data;
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'displayName',
+          'email',
+          'photoURL',
+          'mode',
+          'theme',
+          'languagePreference',
+          'updatedAt'
+        ])
+        && data.uid == userId
+        && data.uid == resource.data.uid
+        && data.role == resource.data.role
+        && data.createdAt == resource.data.createdAt
+        && data.updatedAt == request.time
+        && isValidMode(data.mode)
+        && isValidTheme(data.theme)
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 254))
+        && (!('photoURL' in data) || isValidHttpsUrl(data.photoURL))
+        && (!('languagePreference' in data) || isValidLang(data.languagePreference));
+    }
+
+    function isValidAdminUserUpdate(userId) {
+      let data = request.resource.data;
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'displayName',
+          'email',
+          'photoURL',
+          'mode',
+          'theme',
+          'languagePreference',
+          'role',
+          'updatedAt'
+        ])
+        && data.uid == userId
+        && data.uid == resource.data.uid
+        && data.role in ['user', 'admin']
+        && data.createdAt == resource.data.createdAt
+        && data.updatedAt == request.time
+        && isValidMode(data.mode)
+        && isValidTheme(data.theme)
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 254))
+        && (!('photoURL' in data) || isValidHttpsUrl(data.photoURL))
+        && (!('languagePreference' in data) || isValidLang(data.languagePreference));
+    }
+
+    function isValidDriveBackupCreate(userId, backupId) {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'driveFileId',
+          'fileName',
+          'transactionCount',
+          'goalCount',
+          'budgetCount',
+          'debtCount',
+          'appVersion',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'driveFileId',
+          'fileName',
+          'transactionCount',
+          'goalCount',
+          'budgetCount',
+          'debtCount',
+          'appVersion',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id == backupId
+        && data.ownerId == userId
+        && data.driveFileId is string && data.driveFileId.size() >= 1 && data.driveFileId.size() <= 256
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 160
+        && isValidCount(data.transactionCount, 1000000)
+        && isValidCount(data.goalCount, 10000)
+        && isValidCount(data.budgetCount, 100)
+        && isValidCount(data.debtCount, 10000)
+        && data.appVersion is string && data.appVersion.size() >= 1 && data.appVersion.size() <= 32
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function isValidDriveBackupUpdate(userId, backupId) {
+      let data = request.resource.data;
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'fileName',
+          'transactionCount',
+          'goalCount',
+          'budgetCount',
+          'debtCount',
+          'appVersion',
+          'updatedAt'
+        ])
+        && data.id == backupId
+        && data.id == resource.data.id
+        && data.ownerId == userId
+        && data.ownerId == resource.data.ownerId
+        && data.driveFileId == resource.data.driveFileId
+        && data.createdAt == resource.data.createdAt
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 160
+        && isValidCount(data.transactionCount, 1000000)
+        && isValidCount(data.goalCount, 10000)
+        && isValidCount(data.budgetCount, 100)
+        && isValidCount(data.debtCount, 10000)
+        && data.appVersion is string && data.appVersion.size() >= 1 && data.appVersion.size() <= 32
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAnnouncementCreate(announcementId) {
+      let data = request.resource.data;
+      return data.keys().hasAll(['id', 'authorId', 'title', 'body', 'active', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id',
+          'authorId',
+          'title',
+          'body',
+          'targetMinVersion',
+          'active',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id == announcementId
+        && data.authorId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 2000
+        && (!('targetMinVersion' in data) || (data.targetMinVersion is string && data.targetMinVersion.size() <= 32))
+        && data.active is bool
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAnnouncementUpdate(announcementId) {
+      let data = request.resource.data;
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'title',
+          'body',
+          'targetMinVersion',
+          'active',
+          'updatedAt'
+        ])
+        && data.id == announcementId
+        && data.id == resource.data.id
+        && data.authorId == resource.data.authorId
+        && data.createdAt == resource.data.createdAt
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 2000
+        && (!('targetMinVersion' in data) || (data.targetMinVersion is string && data.targetMinVersion.size() <= 32))
+        && data.active is bool
+        && data.updatedAt == request.time;
+    }
+
+    function isValidFeedbackCreate(feedbackId) {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'id',
+          'authorId',
+          'category',
+          'appVersion',
+          'language',
+          'mode',
+          'message',
+          'consentedToSend',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'authorId',
+          'category',
+          'appVersion',
+          'language',
+          'mode',
+          'message',
+          'consentedToSend',
+          'createdAt'
+        ])
+        && data.id == feedbackId
+        && data.authorId == request.auth.uid
+        && data.category in ['feedback', 'bug_report']
+        && data.appVersion is string && data.appVersion.size() >= 1 && data.appVersion.size() <= 32
+        && isValidLang(data.language)
+        && isValidMode(data.mode)
+        && data.message is string && data.message.size() >= 3 && data.message.size() <= 2000
+        && data.consentedToSend == true
+        && data.createdAt == request.time;
+    }
+
+    function isValidAdminDoc(userId) {
+      let data = request.resource.data;
+      return data.keys().hasAll(['uid', 'email', 'role', 'grantedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'role', 'grantedAt'])
+        && data.uid == userId
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.role == 'founder_admin'
+        && data.grantedAt == request.time;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /admins/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isFounderEmail();
+      allow create, update: if isAdmin() && isValidId(userId) && isValidAdminDoc(userId);
+      allow delete: if isAdmin() && userId != request.auth.uid;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUserCreate(userId);
+      allow update: if (isOwner(userId) && isValidUserUpdate(userId)) || (isAdmin() && isValidAdminUserUpdate(userId));
+      allow delete: if isOwner(userId) || isAdmin();
+
+      match /driveBackups/{backupId} {
+        allow get, list: if isOwner(userId) || isFounderEmail();
+        allow create: if isOwner(userId) && isValidId(backupId) && isValidDriveBackupCreate(userId, backupId);
+        allow update: if isOwner(userId) && isValidId(backupId) && isValidDriveBackupUpdate(userId, backupId);
+        allow delete: if isOwner(userId) || isAdmin();
+      }
+    }
+
+    match /announcements/{announcementId} {
+      allow get, list: if isSignedIn();
+      allow create: if isAdmin() && isValidId(announcementId) && isValidAnnouncementCreate(announcementId);
+      allow update: if isAdmin() && isValidId(announcementId) && isValidAnnouncementUpdate(announcementId);
+      allow delete: if isAdmin();
+    }
+
+    match /feedback/{feedbackId} {
+      allow get: if isSignedIn() && (resource.data.authorId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (isFounderEmail() || resource.data.authorId == request.auth.uid);
+      allow create: if isSignedIn() && isValidId(feedbackId) && isValidFeedbackCreate(feedbackId);
+      allow update: if false;
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.authorId == request.auth.uid);
+    }
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

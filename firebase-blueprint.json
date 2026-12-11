@@ -1,0 +1,247 @@
+{
+  "entities": {
+    "UserProfileDoc": {
+      "title": "UserProfileDoc",
+      "description": "Private owner-only user profile, app preferences, and non-privileged role metadata.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication UID of the owner."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name or detective nickname (max 120 chars)."
+        },
+        "email": {
+          "type": "string",
+          "description": "Google account email address (private to owner and admin)."
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "HTTPS avatar photo URL."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["junior", "teen", "pro"],
+          "description": "Active Dompet Detective experience mode."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"],
+          "description": "Preferred visual theme."
+        },
+        "languagePreference": {
+          "type": "string",
+          "description": "Preferred language code or 'auto'."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "admin"],
+          "description": "Access role; always defaults to 'user' on self-signup."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["uid", "mode", "theme", "role", "createdAt", "updatedAt"]
+    },
+    "DriveBackupMeta": {
+      "title": "DriveBackupMeta",
+      "description": "Privacy-safe index metadata for a user's Google Drive backup file (contains no monetary amounts, balances, or transaction notes).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Metadata document ID."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the user who owns the Google Drive backup."
+        },
+        "driveFileId": {
+          "type": "string",
+          "description": "Google Drive v3 file resource ID."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Backup file name in Google Drive."
+        },
+        "transactionCount": {
+          "type": "integer",
+          "description": "Count of backed-up transactions (no amounts)."
+        },
+        "goalCount": {
+          "type": "integer",
+          "description": "Count of backed-up savings goals (no amounts)."
+        },
+        "budgetCount": {
+          "type": "integer",
+          "description": "Count of backed-up category budgets."
+        },
+        "debtCount": {
+          "type": "integer",
+          "description": "Count of backed-up debt/receivable records."
+        },
+        "appVersion": {
+          "type": "string",
+          "description": "Dompet Detective application version string."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "driveFileId",
+        "fileName",
+        "transactionCount",
+        "goalCount",
+        "budgetCount",
+        "debtCount",
+        "appVersion",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppAnnouncement": {
+      "title": "AppAnnouncement",
+      "description": "Official founder announcement broadcast to authenticated users; writable only by verified admin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "authorId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        },
+        "targetMinVersion": {
+          "type": "string"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "authorId", "title", "body", "active", "createdAt", "updatedAt"]
+    },
+    "FeedbackReport": {
+      "title": "FeedbackReport",
+      "description": "Opt-in non-financial bug report or product feedback submitted with explicit user consent.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "authorId": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["feedback", "bug_report"]
+        },
+        "appVersion": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["junior", "teen", "pro"]
+        },
+        "message": {
+          "type": "string"
+        },
+        "consentedToSend": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "authorId",
+        "category",
+        "appVersion",
+        "language",
+        "mode",
+        "message",
+        "consentedToSend",
+        "createdAt"
+      ]
+    },
+    "AdminRoleDoc": {
+      "title": "AdminRoleDoc",
+      "description": "Explicit RBAC admin assignment record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["founder_admin"]
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "grantedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfileDoc" },
+      "description": "Owner-only user profile and non-sensitive app preferences."
+    },
+    "/users/{userId}/driveBackups/{backupId}": {
+      "schema": { "$ref": "#/entities/DriveBackupMeta" },
+      "description": "Owner-only Google Drive backup metadata history (counts and Drive file IDs only; no financial data)."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/AppAnnouncement" },
+      "description": "Official app announcements readable by verified signed-in users and writable only by founder admin."
+    },
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/FeedbackReport" },
+      "description": "Opt-in non-financial bug/feedback reports authored by verified users."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRoleDoc" },
+      "description": "Admin RBAC roster writable only by existing founder admin."
+    }
+  }
+}

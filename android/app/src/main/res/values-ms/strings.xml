@@ -1,0 +1,584 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from Dompet Detective i18n dictionary (ms-MY / Bahasa Melayu) -->
+<resources>
+    <string name="app_name">Dompet Detective</string>
+    <string name="app_tagline">Misi Kecil, Kewangan Lebih Pintar!</string>
+    <string name="app_loading_vault">Membuka Peti Besi Dompet Detective...</string>
+    <string name="app_add_clue">Tambah Petunjuk</string>
+    <string name="app_switch_theme">Tukar tema</string>
+    <string name="nav_home">Utama</string>
+    <string name="nav_wallet">Dompet</string>
+    <string name="nav_investigate">Siasat</string>
+    <string name="nav_missions">Misi</string>
+    <string name="nav_profile">Profil</string>
+    <string name="common_cancel">Batal</string>
+    <string name="common_confirm">Sahkan</string>
+    <string name="common_save">Simpan</string>
+    <string name="common_edit">Sunting</string>
+    <string name="common_delete">Padam</string>
+    <string name="common_add">Tambah</string>
+    <string name="common_close">Tutup</string>
+    <string name="common_play_again">Main Semula</string>
+    <string name="common_sample_tag">Contoh</string>
+    <string name="common_need_tag">Keperluan</string>
+    <string name="common_want_tag">Kehendak</string>
+    <string name="common_selected">Dipilih</string>
+    <string name="common_coming_soon">Akan Datang</string>
+    <string name="common_day_unit">hari</string>
+    <string name="common_days_unit">hari</string>
+    <string name="common_per_day">/ hari</string>
+    <string name="common_per_week">/ minggu</string>
+    <string name="common_per_month">/ bulan</string>
+    <string name="modes_junior_title">Detektif Junior</string>
+    <string name="modes_junior_short_title">Junior</string>
+    <string name="modes_junior_subtitle">Konsep ceria, Keperluan vs Kehendak &amp; matlamat mudah</string>
+    <string name="modes_teen_title">Detektif Remaja</string>
+    <string name="modes_teen_short_title">Remaja</string>
+    <string name="modes_teen_subtitle">Rekod wang saku, misi mingguan &amp; kuiz</string>
+    <string name="modes_pro_title">Detektif Pro</string>
+    <string name="modes_pro_short_title">Pro</string>
+    <string name="modes_pro_subtitle">Bajet lengkap, rekod hutang &amp; laporan bulanan</string>
+    <string name="onboarding_headline">Selesaikan misteri kewangan anda tanpa tekanan.</string>
+    <string name="onboarding_description">Jejaki Rupiah secara luar talian, bongkar petunjuk perbelanjaan tersembunyi, simulasikan simpanan, dan tingkatkan pangkat detektif anda.</string>
+    <string name="onboarding_privacy_note">Tiada pendaftaran wajib · Disimpan setempat · Tiada penjejakan GPS</string>
+    <string name="onboarding_nickname_label">Nama Samaran Detektif (Pilihan)</string>
+    <string name="onboarding_nickname_placeholder">cth., Detektif Mira</string>
+    <string name="onboarding_choose_mode_label">Pilih Mod Pengalaman (Boleh ditukar bila-bila masa)</string>
+    <string name="onboarding_language_label">Bahasa</string>
+    <string name="onboarding_start_button">Mula Menyiasat</string>
+    <string name="mascot_mood_label">Ekspresi</string>
+    <string name="mascot_moods_happy">Gembira</string>
+    <string name="mascot_moods_curious">Ingin Tahu</string>
+    <string name="mascot_moods_celebrating">Meraikan</string>
+    <string name="mascot_moods_thinking">Berfikir</string>
+    <string name="mascot_headlines_goal_achieved_junior">Hore! Kes Selesai!</string>
+    <string name="mascot_headlines_goal_achieved_default">Matlamat Tercapai!</string>
+    <string name="mascot_headlines_high_spending_junior">Hmm, Mari Semak Petunjuk Kita</string>
+    <string name="mascot_headlines_high_spending_default">Pemantauan Perbelanjaan Aktif</string>
+    <string name="mascot_headlines_low_balance">Menjejaki Impian Anda!</string>
+    <string name="mascot_headlines_healthy_pro">Kewangan Kelihatan Kemas</string>
+    <string name="mascot_headlines_healthy_default">Bersedia untuk Misi Hari Ini!</string>
+    <string name="mascot_messages_goal_reached_with_name">Anda telah mencapai matlamat \"%1$s\"! Teruskan tabiat emas anda.</string>
+    <string name="mascot_messages_goal_reached_generic">Kerja detektif yang hebat! Teruskan tabiat menabung anda.</string>
+    <string name="mascot_messages_negative_balance">Perbelanjaan melebihi baki dompet. Mari berhenti sejenak dan semak petunjuk terkini!</string>
+    <string name="mascot_messages_high_spending_pct">Anda telah membelanjakan %1$d%% pendapatan bulan ini. Penjimatan kecil melindungi simpanan anda.</string>
+    <string name="mascot_messages_remaining_for_goal">Tinggal %1$s lagi untuk \"%2$s\". Setiap syiling membawa anda lebih dekat!</string>
+    <string name="mascot_messages_healthy_with_goal">Baki sihat pada %1$s — \"%2$s\" telah dibiayai %3$d%%.</string>
+    <string name="mascot_messages_healthy_no_goal">Baki dompet anda %1$s. Rekod petunjuk hari ini untuk meraih XP!</string>
+    <string name="home_greeting_prefix">Hai, %1$s</string>
+    <string name="home_demo_banner_title">Data Contoh sedang aktif.</string>
+    <string name="home_demo_banner_desc">Cuba sunting atau padam bila-bila masa untuk mula dengan rekod Rupiah anda sendiri.</string>
+    <string name="home_remove_demo_btn">Buang Data Contoh</string>
+    <string name="home_quick_income">Pendapatan</string>
+    <string name="home_quick_expense">Perbelanjaan</string>
+    <string name="home_quick_quiz">Kuiz</string>
+    <string name="home_quick_time_machine">Mesin Masa</string>
+    <string name="home_current_balance_label">Baki Dompet Semasa</string>
+    <string name="home_offline_vault">Peti Besi Luar Talian</string>
+    <string name="home_today_income">Pendapatan Hari Ini</string>
+    <string name="home_today_expense">Perbelanjaan Hari Ini</string>
+    <string name="home_weekly_summary_title">Ringkasan Kewangan Mingguan</string>
+    <string name="home_weekly_summary_sub">7 hari terakhir · Pendapatan vs Perbelanjaan</string>
+    <string name="home_open_wallet">Buka Dompet</string>
+    <string name="home_weekly_legend">Hijau: Pendapatan · Amber: Perbelanjaan</string>
+    <string name="home_month_net_prefix">Bersih Bulan Ini:</string>
+    <string name="home_level_label">Tahap %1$s</string>
+    <string name="home_streak_suffix">rentetan %1$s hari</string>
+    <string name="home_xp_to_next">%1$s XP lagi ke pangkat seterusnya</string>
+    <string name="home_max_rank_reached">Pangkat detektif tertinggi dicapai!</string>
+    <string name="home_daily_mission_label">Misi Harian</string>
+    <string name="home_view_all">Lihat Semua</string>
+    <string name="home_savings_progress_title">Kemajuan Simpanan</string>
+    <string name="home_manage_goals">Urus Matlamat</string>
+    <string name="home_goal_achieved_short">Matlamat tercapai!</string>
+    <string name="home_suggested_pace_weekly">Cadangan simpanan: %1$s / minggu</string>
+    <string name="home_no_goals_yet">Belum ada matlamat simpanan. Cipta impian pertama anda di Siasat!</string>
+    <string name="home_latest_investigation_title">Siasatan Terkini</string>
+    <string name="home_open_case_board">Buka Papan Kes</string>
+    <string name="home_no_expenses_yet">Rekod sekurang-kurangnya satu perbelanjaan di Dompet supaya Dompet Detective boleh menganalisis petunjuk sebenar.</string>
+    <string name="wallet_balance_label">Baki Dompet · Lejar Luar Talian</string>
+    <string name="wallet_add_income">Tambah Pendapatan</string>
+    <string name="wallet_add_expense">Tambah Perbelanjaan</string>
+    <string name="wallet_periods_today">Harian</string>
+    <string name="wallet_periods_week">Mingguan</string>
+    <string name="wallet_periods_month">Bulanan</string>
+    <string name="wallet_periods_all">Semua</string>
+    <string name="wallet_income_label">Masuk:</string>
+    <string name="wallet_expense_label">Keluar:</string>
+    <string name="wallet_net_label">Bersih:</string>
+    <string name="wallet_tabs_transactions">Transaksi (%1$s)</string>
+    <string name="wallet_tabs_budgets">Bajet Kategori</string>
+    <string name="wallet_tabs_debts">Hutang &amp; Piutang (%1$s)</string>
+    <string name="wallet_search_placeholder">Cari nota, kategori atau tarikh...</string>
+    <string name="wallet_all_types">Semua Jenis</string>
+    <string name="wallet_income_only">Pendapatan Sahaja</string>
+    <string name="wallet_expenses_only">Perbelanjaan Sahaja</string>
+    <string name="wallet_all_categories">Semua Kategori</string>
+    <string name="wallet_no_tx_match">Tiada transaksi sepadan</string>
+    <string name="wallet_no_tx_match_hint">Tambah petunjuk pendapatan atau perbelanjaan pertama anda, atau kosongkan penapis.</string>
+    <string name="wallet_budgets_title">Bajet Kategori Bulanan</string>
+    <string name="wallet_budgets_desc">Tetapkan had perbelanjaan bulanan bagi setiap kategori untuk mengelakkan kejutan.</string>
+    <string name="wallet_category_label">Kategori</string>
+    <string name="wallet_monthly_limit_label">Had Bulanan (IDR)</string>
+    <string name="wallet_set_budget_btn">Tetapkan Bajet</string>
+    <string name="wallet_over_limit_by">Melebihi had sebanyak %1$s</string>
+    <string name="wallet_remaining_this_month">Baki %1$s bulan ini</string>
+    <string name="wallet_debts_title">Rekod Hutang &amp; Piutang</string>
+    <string name="wallet_debts_desc">Jejaki wang yang dipinjam kepada orang lain atau hutang anda secara peribadi pada peranti ini.</string>
+    <string name="wallet_record_type_label">Jenis Rekod</string>
+    <string name="wallet_receivable_option">Piutang (Orang berhutang kepada saya)</string>
+    <string name="wallet_debt_option">Hutang (Saya berhutang)</string>
+    <string name="wallet_person_label">Nama</string>
+    <string name="wallet_person_placeholder">cth. Raka</string>
+    <string name="wallet_amount_idr_label">Jumlah (IDR)</string>
+    <string name="wallet_add_record_btn">Tambah Rekod</string>
+    <string name="wallet_no_debts">Tiada rekod hutang atau piutang aktif.</string>
+    <string name="wallet_owes_you">Berhutang kepada anda</string>
+    <string name="wallet_you_owe">Anda berhutang</string>
+    <string name="wallet_no_note">Tiada nota</string>
+    <string name="wallet_settled_label">Selesai</string>
+    <string name="wallet_open_label">Belum Selesai</string>
+    <string name="wallet_reopen_btn">Buka Semula</string>
+    <string name="wallet_mark_settled_btn">Tanda Selesai</string>
+    <string name="tx_modal_edit_title">Sunting Transaksi</string>
+    <string name="tx_modal_add_title">Rekod Petunjuk Wang</string>
+    <string name="tx_modal_expense_tab">Perbelanjaan</string>
+    <string name="tx_modal_income_tab">Pendapatan</string>
+    <string name="tx_modal_amount_label">Jumlah (IDR)</string>
+    <string name="tx_modal_formatted_prefix">Diformat:</string>
+    <string name="tx_modal_category_label">Kategori</string>
+    <string name="tx_modal_date_label">Tarikh</string>
+    <string name="tx_modal_need_want_prompt">Label Petunjuk: Adakah ini Keperluan atau Kehendak?</string>
+    <string name="tx_modal_essential_need">Keperluan Penting</string>
+    <string name="tx_modal_fun_want">Kehendak Seronok</string>
+    <string name="tx_modal_note_label">Nota (Pilihan)</string>
+    <string name="tx_modal_note_placeholder">cth. Martabak mini atau buku sains</string>
+    <string name="tx_modal_save_changes">Simpan Perubahan</string>
+    <string name="tx_modal_save_transaction">Simpan Transaksi</string>
+    <string name="validation_invalid_amount">Masukkan jumlah Rupiah yang sah melebihi Rp0.</string>
+    <string name="validation_amount_positive">Jumlah mestilah lebih daripada Rp0.</string>
+    <string name="validation_whole_rupiah">Gunakan angka Rupiah bulat tanpa perpuluhan.</string>
+    <string name="validation_amount_max">Jumlah tidak boleh melebihi %1$s.</string>
+    <string name="validation_select_category">Pilih kategori transaksi.</string>
+    <string name="validation_invalid_date">Pilih tarikh yang sah (YYYY-MM-DD).</string>
+    <string name="validation_note_too_long">Nota mestilah 120 aksara atau kurang.</string>
+    <string name="validation_goal_name_short">Nama matlamat mestilah sekurang-kurangnya 2 aksara.</string>
+    <string name="validation_goal_name_long">Nama matlamat mestilah 50 aksara atau kurang.</string>
+    <string name="validation_negative_savings">Simpanan semasa tidak boleh negatif.</string>
+    <string name="validation_person_name_short">Masukkan nama sekurang-kurangnya 2 aksara.</string>
+    <string name="investigate_tabs_mysteries">Misteri Wang (%1$s)</string>
+    <string name="investigate_tabs_savings">Simpanan &amp; Impian (%1$s)</string>
+    <string name="investigate_tabs_timemachine">Mesin Masa Wang</string>
+    <string name="investigate_mystery_banner_kicker">Papan Kes Data Sebenar · Dikira Setempat</string>
+    <string name="investigate_mystery_banner_title">Siasatan Misteri Wang</string>
+    <string name="investigate_mystery_banner_sub">Setiap petunjuk di bawah dikira terus daripada transaksi anda—semak petunjuk untuk meraih XP!</string>
+    <string name="investigate_no_clues_title">Belum ada petunjuk perbelanjaan untuk disiasat</string>
+    <string name="investigate_no_clues_sub">Tambah perbelanjaan dalam Dompet supaya Dompet Detective dapat mengesan corak belanja dan peluang penjimatan.</string>
+    <string name="investigate_potential_savings">Potensi jimat: sehingga %1$s / bulan</string>
+    <string name="investigate_clue_reviewed">Petunjuk Disemak (+30 XP dituntut)</string>
+    <string name="investigate_mark_clue_reviewed">Tanda Petunjuk Disemak (+30 XP)</string>
+    <string name="investigate_cases_largest_title">Jejak Perbelanjaan Terbesar</string>
+    <string name="investigate_cases_largest_headline">KES SELESAI! %1$s ialah perbelanjaan #1 anda sebanyak %2$s.</string>
+    <string name="investigate_cases_largest_detail">%1$s menyumbang %2$s%% daripada jumlah perbelanjaan anda merentasi %3$s transaksi.</string>
+    <string name="investigate_cases_frequent_title">Pelawat Paling Kerap</string>
+    <string name="investigate_cases_frequent_headline">Anda berbelanja pada %1$s sebanyak %2$s kali (purata %3$s).</string>
+    <string name="investigate_cases_frequent_detail">Perbelanjaan kecil yang kerap cepat bertambah—mengurangkan 1 kali %1$s seminggu boleh jimat %2$s sebulan.</string>
+    <string name="investigate_cases_small_leaks_title">Kes Kebocoran Syiling Kecil</string>
+    <string name="investigate_cases_small_leaks_headline">KES SELESAI! Anda membelanjakan %1$s untuk %2$s pembelian kecil.</string>
+    <string name="investigate_cases_small_leaks_detail">Pembelian %1$s ke bawah terasa kecil, namun jumlahnya mencapai %2$s%% daripada perbelanjaan anda.</string>
+    <string name="investigate_cases_spike_title">Petunjuk Lonjakan Mengejut</string>
+    <string name="investigate_cases_spike_headline">Lonjakan luar biasa: %1$s untuk \"%2$s\".</string>
+    <string name="investigate_cases_spike_detail">Perbelanjaan tunggal itu %1$s× lebih besar daripada belanja biasa anda (%2$s).</string>
+    <string name="investigate_cases_needs_wants_title">Keseimbangan Keperluan vs Kehendak</string>
+    <string name="investigate_cases_needs_wants_headline">%1$s%% perbelanjaan anda (%2$s) pergi kepada Kehendak.</string>
+    <string name="investigate_cases_needs_wants_detail_high">Mengalihkan 20%% Kehendak kepada simpanan membebaskan %1$s untuk impian anda.</string>
+    <string name="investigate_cases_needs_wants_detail_good">Kawalan detektif yang hebat! Kebanyakan wang anda digunakan untuk Keperluan sebenar.</string>
+    <string name="investigate_savings_title">Simpanan &amp; Senarai Impian</string>
+    <string name="investigate_savings_sub" formatted="false">Bina impian anda langkah demi langkah. Mencapai 100% membuka sambutan!</string>
+    <string name="investigate_close_form">Tutup Borang</string>
+    <string name="investigate_new_dream_goal">Matlamat Impian Baru</string>
+    <string name="investigate_create_goal_title">Cipta Matlamat Simpanan</string>
+    <string name="investigate_goal_name_label">Nama Matlamat</string>
+    <string name="investigate_goal_name_placeholder">cth. Kasut Baru</string>
+    <string name="investigate_dream_icon_label">Ikon Impian</string>
+    <string name="investigate_target_amount_label">Jumlah Sasaran (IDR)</string>
+    <string name="investigate_starting_savings_label">Simpanan Permulaan (IDR)</string>
+    <string name="investigate_target_date_label">Tarikh Sasaran (Pilihan)</string>
+    <string name="investigate_save_goal_btn">Simpan Matlamat</string>
+    <string name="investigate_empty_wishlist_title">Senarai Impian anda masih kosong</string>
+    <string name="investigate_empty_wishlist_sub">Ketik \"Matlamat Impian Baru\" di atas untuk mula menabung!</string>
+    <string name="investigate_flexible_timeline">Tempoh fleksibel</string>
+    <string name="investigate_target_prefix">Sasaran: %1$s</string>
+    <string name="investigate_saved_prefix">Disimpan: %1$s</string>
+    <string name="investigate_goal_prefix">Sasaran: %1$s</string>
+    <string name="investigate_goal_reached_msg">Matlamat tercapai! Dompet Detective meraikan bersama anda.</string>
+    <string name="investigate_suggested_goal_pace">Cadangan: %1$s/hari atau %2$s/minggu</string>
+    <string name="investigate_add_savings_btn">Tambah Simpanan</string>
+    <string name="investigate_time_machine_kicker">Simulator Simpanan</string>
+    <string name="investigate_time_machine_title">Mesin Masa Wang</string>
+    <string name="investigate_time_machine_sub">Luncurkan kelajuan simpanan harian anda untuk melihat bila impian anda tiba!</string>
+    <string name="investigate_need_goal_for_tm">Cipta Matlamat Simpanan dahulu untuk menjalankan Mesin Masa Wang.</string>
+    <string name="investigate_select_goal_label">Pilih Matlamat Impian</string>
+    <string name="investigate_remaining_label">Baki: %1$s</string>
+    <string name="investigate_daily_pace_label">Kadar Simpanan Harian Anda:</string>
+    <string name="investigate_estimated_arrival_for">Anggaran Tiba untuk \"%1$s\"</string>
+    <string name="investigate_already_achieved">Sudah Tercapai!</string>
+    <string name="investigate_saved_per_week">%1$s disimpan seminggu</string>
+    <string name="investigate_scenarios_gentle">Rentak Santai</string>
+    <string name="investigate_scenarios_steady">Jejak Stabil</string>
+    <string name="investigate_scenarios_turbo">Detektif Turbo</string>
+    <string name="investigate_reached_today">Tercapai hari ini!</string>
+    <string name="investigate_arrives_on">%1$s hari · Tiba %2$s</string>
+    <string name="missions_rank_header">Pangkat Detektif · Tahap %1$s daripada %2$s</string>
+    <string name="missions_level_of">Tahap %1$s daripada %2$s</string>
+    <string name="missions_streak_gentle">Rentetan santai %1$s hari · Tiada penalti keras</string>
+    <string name="missions_tabs_missions">Misi &amp; Lencana</string>
+    <string name="missions_tabs_academy">Akademi Kewangan</string>
+    <string name="missions_challenges_title">Cabaran Harian, 7 Hari &amp; 30 Hari</string>
+    <string name="missions_cadence_daily">Misi Harian</string>
+    <string name="missions_cadence_weekly_7d">Cabaran 7 Hari</string>
+    <string name="missions_cadence_monthly_30d">Cabaran 30 Hari</string>
+    <string name="missions_claimed">Dituntut</string>
+    <string name="missions_claim_xp">Tuntut +%1$s XP</string>
+    <string name="missions_complete_and_claim">Selesai &amp; Tuntut +%1$s XP</string>
+    <string name="missions_badges_title">Lencana Detektif Maya</string>
+    <string name="missions_unlocked">Dibuka</string>
+    <string name="missions_locked_hint">Terus meneroka untuk membuka</string>
+    <string name="missions_academy_tabs_quizzes">Kuiz Interaktif</string>
+    <string name="missions_academy_tabs_needswants">Permainan Keperluan vs Kehendak</string>
+    <string name="missions_academy_tabs_escape">Bilik Lolos Kewangan</string>
+    <string name="missions_academy_tabs_business">Simulasi Perniagaan Mini</string>
+    <string name="missions_academy_tabs_lessons">Panduan Ringkas</string>
+    <string name="missions_nw_kicker">Radar Keperluan vs Kehendak · +40 XP apabila tamat</string>
+    <string name="missions_nw_title">Susun Setiap Petunjuk ke Keperluan atau Kehendak</string>
+    <string name="missions_score_label">Skor: %1$s/%2$s</string>
+    <string name="missions_item_of">Item %1$s daripada %2$s</string>
+    <string name="missions_nw_feedback_right_need">Tepat sekali! %1$s</string>
+    <string name="missions_nw_feedback_wrong_need">Alamak — itu ialah Kehendak. %1$s</string>
+    <string name="missions_nw_feedback_right_want">Pemerhatian tajam! %1$s</string>
+    <string name="missions_nw_feedback_wrong_want">Berhati-hati — itu ialah Keperluan Penting. %1$s</string>
+    <string name="missions_nw_complete">Radar Selesai! Skor anda %1$s daripada %2$s!</string>
+    <string name="missions_quiz_completed">Selesai</string>
+    <string name="missions_quiz_correct_prefix">Betul! </string>
+    <string name="missions_quiz_wrong_prefix">Belum tepat — </string>
+    <string name="missions_escape_stage_of">Peringkat %1$s daripada %2$s</string>
+    <string name="missions_escape_title">Bilik Lolos Kewangan</string>
+    <string name="missions_escape_unlocked_title">Peti Besi Dibuka! Anda berjaya keluar bersama Lejar Emas!</string>
+    <string name="missions_escape_unlocked_desc">Anda menyelesaikan kebocoran snek, mengutamakan Keperluan, dan mengira untung Perniagaan Mini.</string>
+    <string name="missions_escape_replay">Main Semula Bilik Lolos</string>
+    <string name="missions_escape_clue_prefix">Petunjuk:</string>
+    <string name="missions_biz_kicker">Simulasi Perniagaan Mini Maya (Tiada Wang Sebenar)</string>
+    <string name="missions_biz_title">Gerai Teh Ais Detektif (5 Hari)</string>
+    <string name="missions_biz_cash_label">Tunai Perniagaan:</string>
+    <string name="missions_biz_day_cups_label">Hari %1$s: Cawan Dibancuh (Kos Rp2.500 / cawan)</string>
+    <string name="missions_biz_ingredient_cost">%1$s cawan · Kos Bahan: %2$s</string>
+    <string name="missions_biz_price_label">Harga Jualan setiap Cawan: %1$s</string>
+    <string name="missions_biz_price_tip">Tip: Harga berpatutan menarik lebih ramai pembeli!</string>
+    <string name="missions_biz_open_stand">Buka Gerai Hari %1$s</string>
+    <string name="missions_biz_complete">Simulasi 5 Hari Tamat! Untung Bersih: %1$s</string>
+    <string name="missions_biz_capital_note">Modal permulaan ialah Rp100.000. Tunai akhir gerai ialah %1$s.</string>
+    <string name="missions_biz_new_run">Mulakan Larian 5 Hari Baru</string>
+    <string name="missions_biz_table_day">Hari</string>
+    <string name="missions_biz_table_cost">Kos</string>
+    <string name="missions_biz_table_sold">Terjual</string>
+    <string name="missions_biz_table_revenue">Hasil</string>
+    <string name="missions_biz_table_profit">Untung</string>
+    <string name="missions_biz_table_cups_unit">cawan</string>
+    <string name="missions_lesson_example_prefix">Contoh:</string>
+    <string name="missions_items_mission_log_today_title">Rekod 1 Petunjuk Wang Hari Ini</string>
+    <string name="missions_items_mission_log_today_description">Catat sebarang pendapatan atau perbelanjaan dalam Dompet anda.</string>
+    <string name="missions_items_mission_solve_case_title">Periksa 1 Misteri Wang</string>
+    <string name="missions_items_mission_solve_case_description">Buka Siasat dan semak satu petunjuk perbelanjaan daripada rekod anda.</string>
+    <string name="missions_items_mission_quiz_daily_title">Lengkapkan 1 Kuiz Minda</string>
+    <string name="missions_items_mission_quiz_daily_description">Jawab satu soalan literasi kewangan untuk mengasah naluri detektif anda.</string>
+    <string name="missions_items_challenge_7d_savings_title">Rentetan Tabung 7 Hari</string>
+    <string name="missions_items_challenge_7d_savings_description">Tambah simpanan ke mana-mana matlamat 3 kali minggu ini!</string>
+    <string name="missions_items_challenge_30d_budget_title">Pembeli Bijak 30 Hari</string>
+    <string name="missions_items_challenge_30d_budget_description">Pastikan Keperluan bulanan lebih tinggi daripada Kehendak dan rekod 10+ transaksi.</string>
+    <string name="missions_badges_badge_first_clue_title">Petunjuk Pertama Direkod</string>
+    <string name="missions_badges_badge_first_clue_description">Merekod transaksi kewangan sebenar yang pertama.</string>
+    <string name="missions_badges_badge_dream_starter_title">Pembina Impian</string>
+    <string name="missions_badges_badge_dream_starter_description">Mencipta atau membiayai matlamat simpanan peribadi.</string>
+    <string name="missions_badges_badge_case_cracker_title">Penyelesai Kes</string>
+    <string name="missions_badges_badge_case_cracker_description">Menyemak penemuan Misteri Wang dalam menu Siasat.</string>
+    <string name="missions_badges_badge_quiz_whiz_title">Sarjana Akademi</string>
+    <string name="missions_badges_badge_quiz_whiz_description">Menamatkan kuiz literasi kewangan atau Bilik Lolos.</string>
+    <string name="missions_badges_badge_mini_ceo_title">CEO Perniagaan Mini</string>
+    <string name="missions_badges_badge_mini_ceo_description">Mendapat keuntungan dalam simulator Perniagaan Mini Maya.</string>
+    <string name="missions_badges_badge_streak_keeper_title">Penjaga Konsistensi</string>
+    <string name="missions_badges_badge_streak_keeper_description">Merekod petunjuk merentasi beberapa hari tanpa tekanan.</string>
+    <string name="missions_quizzes_quiz_needs_wants_1_topic">Keperluan vs Kehendak</string>
+    <string name="missions_quizzes_quiz_needs_wants_1_question">Anda ada baki Rp30.000 hari ini. Anda perlukan buku latihan matematik esok (Rp18.000), dan nampak rantai kunci edisi terhad (Rp25.000). Apakah tindakan Detektif Dompet yang bijak?</string>
+    <string name="missions_quizzes_quiz_needs_wants_1_explanation">Keperluan memastikan pembelajaran berjalan lancar. Mengutamakan Keperluan membolehkan baki Rp12.000 disimpan!</string>
+    <string name="missions_quizzes_quiz_saving_first_topic">Menyimpan vs Berbelanja</string>
+    <string name="missions_quizzes_quiz_saving_first_question">Apakah peraturan emas \"Bayar Diri Anda Dahulu\" apabila menerima wang saku Rp100.000?</string>
+    <string name="missions_quizzes_quiz_saving_first_explanation">Memindahkan Rp20.000 terus ke matlamat simpanan menjamin kemajuan berbanding menunggu baki.</string>
+    <string name="missions_quizzes_quiz_emergency_fund_topic">Dana Kecemasan</string>
+    <string name="missions_quizzes_quiz_emergency_fund_question">Mengapa Dana Kecemasan diasingkan daripada matlamat Senarai Impian seperti fon kepala baharu?</string>
+    <string name="missions_quizzes_quiz_emergency_fund_explanation">Dana kecemasan melindungi anda daripada kos luar jangka agar simpanan jangka panjang kekal selamat.</string>
+    <string name="missions_quizzes_quiz_profit_loss_topic">Untung &amp; Rugi</string>
+    <string name="missions_quizzes_quiz_profit_loss_question">Anda membelanjakan Rp40.000 untuk bahan minuman dan menjual 12 cawan pada harga Rp5.000 setiap satu. Apakah untung bersih anda?</string>
+    <string name="missions_quizzes_quiz_profit_loss_explanation">Hasil ialah 12 × Rp5.000 = Rp60.000. Tolak kos Rp40.000 meninggalkan untung bersih Rp20.000!</string>
+    <string name="missions_quizzes_quiz_budget_503020_topic">Pengurusan Bajet</string>
+    <string name="missions_quizzes_quiz_budget_503020_question">Mengikut panduan 50 / 30 / 20, jika pendapatan bulanan ialah Rp2.000.000, berapakah bahagian Simpanan &amp; Matlamat?</string>
+    <string name="missions_quizzes_quiz_budget_503020_explanation" formatted="false">50% untuk Keperluan, 30% untuk Kehendak, dan 20% (Rp400.000) membina Simpanan &amp; Dana Kecemasan.</string>
+    <string name="missions_nw_items_0_item">Buku Nota Matematik Sekolah</string>
+    <string name="missions_nw_items_0_tip">Penting untuk kelas harian!</string>
+    <string name="missions_nw_items_1_item">Rantai Kunci Boba Terhad</string>
+    <string name="missions_nw_items_1_tip">Koleksi seronok — sesuai untuk Kehendak yang ditabung!</string>
+    <string name="missions_nw_items_2_item">Makan Tengah Hari Sihat</string>
+    <string name="missions_nw_items_2_tip">Pemakanan harian ialah Keperluan asas.</string>
+    <string name="missions_nw_items_3_item">Kulit Permainan Bercahaya</string>
+    <string name="missions_nw_items_3_tip">Hanya kosmetik — simpan daripada wang hiburan!</string>
+    <string name="missions_nw_items_4_item">Tambang Bas ke Sekolah</string>
+    <string name="missions_nw_items_4_tip">Keperluan pengangkutan yang wajib.</string>
+    <string name="missions_escape_stages_0_title">Pintu Peti Besi 1: Kebocoran Snek</string>
+    <string name="missions_escape_stages_0_story">Detektif, kunci memerlukan penyelamatan bajet snek 1 minggu! Anda belanja Rp15.000 setiap petang selama 6 hari.</string>
+    <string name="missions_escape_stages_0_clue">Jumlah = 6 × Rp15.000. Jika anda bawa air dari rumah selama 4 hari, berapakah penjimatan anda?</string>
+    <string name="missions_escape_stages_0_options_0_label">Jimat Rp45.000</string>
+    <string name="missions_escape_stages_0_options_0_feedback">Semak semula: 4 hari × Rp15.000!</string>
+    <string name="missions_escape_stages_0_options_1_label">Jimat Rp60.000</string>
+    <string name="missions_escape_stages_0_options_1_feedback">Klik! Pintu 1 terbuka — 4 × Rp15.000 = Rp60.000 diselamatkan!</string>
+    <string name="missions_escape_stages_0_options_2_label">Jimat Rp90.000</string>
+    <string name="missions_escape_stages_0_options_2_feedback">Rp90.000 ialah untuk 6 hari penuh, bukan 4 hari.</string>
+    <string name="missions_escape_stages_1_title">Pintu Peti Besi 2: Sifer Keperluan vs Kehendak</string>
+    <string name="missions_escape_stages_1_story">Tiga barang di atas meja: Tambang bas (Rp24.000), Kuota internet kerja sekolah (Rp30.000), dan Sarung telefon (Rp45.000). Anda ada Rp60.000.</string>
+    <string name="missions_escape_stages_1_clue">Gabungan mana memenuhi SEMUA Keperluan dan masih ada baki simpanan?</string>
+    <string name="missions_escape_stages_1_options_0_label">Tambang bas + Sarung telefon (Rp69.000)</string>
+    <string name="missions_escape_stages_1_options_0_feedback">Melebihi bajet dan tertinggal kuota kerja sekolah!</string>
+    <string name="missions_escape_stages_1_options_1_label">Tambang bas + Kuota internet (Rp54.000, baki Rp6.000)</string>
+    <string name="missions_escape_stages_1_options_1_feedback">Pintu 2 dibuka! Semua Keperluan dipenuhi dengan baki Rp6.000.</string>
+    <string name="missions_escape_stages_1_options_2_label">Kuota internet + Sarung telefon (Rp75.000)</string>
+    <string name="missions_escape_stages_1_options_2_feedback">Terlalu mahal — tiada tambang bas!</string>
+    <string name="missions_escape_stages_2_title">Peti Besi Akhir: Margin Perniagaan Mini</string>
+    <string name="missions_escape_stages_2_story">Untuk keluar bersama Lejar Emas, tetapkan harga biskut anda. Kos setiap kotak ialah Rp12.000.</string>
+    <string name="missions_escape_stages_2_clue">Jika anda mahu untung Rp8.000 sekotak dan menjual 5 kotak, berapakah harga jualan sekotak?</string>
+    <string name="missions_escape_stages_2_options_0_label">Rp16.000 sekotak</string>
+    <string name="missions_escape_stages_2_options_0_feedback">Itu hanya memberi untung Rp4.000 sekotak.</string>
+    <string name="missions_escape_stages_2_options_1_label">Rp20.000 sekotak</string>
+    <string name="missions_escape_stages_2_options_1_feedback">BILIK DIBUKA! Kos Rp12.000 + untung Rp8.000 = Rp20.000/kotak (jumlah untung Rp40.000)!</string>
+    <string name="missions_escape_stages_2_options_2_label">Rp24.000 sekotak</string>
+    <string name="missions_escape_stages_2_options_2_feedback">Itu memberi untung Rp12.000 sekotak, melebihi sasaran Rp8.000.</string>
+    <string name="missions_lessons_edu_needs_wants_title">Radar Keperluan vs Kehendak</string>
+    <string name="missions_lessons_edu_needs_wants_summary">Keperluan penting untuk kesihatan, sekolah atau kerja. Kehendak ialah tambahan seronok yang boleh dirancang.</string>
+    <string name="missions_lessons_edu_needs_wants_example">Kasut sekolah = Keperluan. Pek pelekat terhad = Kehendak.</string>
+    <string name="missions_lessons_edu_503020_title">Bajet Balang Bijak</string>
+    <string name="missions_lessons_edu_503020_summary">Bahagikan wang sebaik sahaja diterima: Keperluan dahulu, Simpanan kedua, Hiburan ketiga.</string>
+    <string name="missions_lessons_edu_503020_example">Daripada Rp50.000: Rp25.000 keperluan, Rp15.000 hiburan, Rp10.000 tabung.</string>
+    <string name="missions_lessons_edu_emergency_title">Payung Kewangan Anda</string>
+    <string name="missions_lessons_edu_emergency_summary">Dana Kecemasan melindungi anda apabila pembaikan mengejut atau kos perubatan muncul.</string>
+    <string name="missions_lessons_edu_emergency_example">Simpanan Rp200.000 mengelakkan hutang jika tayar basikal bocor.</string>
+    <string name="missions_lessons_edu_profit_title">Matematik Untung Perniagaan Mini</string>
+    <string name="missions_lessons_edu_profit_summary">Hasil ialah semua wang masuk; Untung ialah baki SELEPAS menolak kos bahan dan peralatan.</string>
+    <string name="missions_lessons_edu_profit_example">Jualan Rp100.000 tolak kos bahan Rp65.000 = untung sebenar Rp35.000.</string>
+    <string name="profile_title">Profil Detektif Setempat</string>
+    <string name="profile_subtitle">Pendaftaran adalah pilihan · Disimpan pada peranti anda sahaja</string>
+    <string name="profile_light_mode_btn">Mod Cerah</string>
+    <string name="profile_dark_mode_btn">Mod Gelap</string>
+    <string name="profile_nickname_label">Nama Samaran</string>
+    <string name="profile_age_range_label">Julat Umur (Pilihan)</string>
+    <string name="profile_age_options_prefer_not">Tidak mahu nyatakan</string>
+    <string name="profile_age_options_under_13">Bawah 13 (Perisai Privasi Kanak-kanak)</string>
+    <string name="profile_age_options_13_17">13 – 17</string>
+    <string name="profile_age_options_18_24">18 – 24</string>
+    <string name="profile_age_options_25_plus">25+</string>
+    <string name="profile_mode_label">Mod Pengalaman</string>
+    <string name="profile_country_label">Negara (Pilihan)</string>
+    <string name="profile_province_label">Negeri / Wilayah (Pilihan)</string>
+    <string name="profile_province_placeholder">cth. Selangor</string>
+    <string name="profile_city_label">Bandar (Pilihan)</string>
+    <string name="profile_city_placeholder">cth. Kuala Lumpur</string>
+    <string name="profile_no_gps_note">Kami tidak pernah meminta alamat rumah atau lokasi GPS.</string>
+    <string name="profile_profile_saved_btn">Profil Disimpan</string>
+    <string name="profile_save_profile_btn">Simpan Profil</string>
+    <string name="profile_language_section_title">Bahasa &amp; Rantau</string>
+    <string name="profile_language_section_sub">Tukar bahasa aplikasi bila-bila masa tanpa kehilangan transaksi, matlamat atau XP.</string>
+    <string name="profile_language_current_indicator">Aktif: %1$s (%2$s)</string>
+    <string name="profile_language_auto_source">Automatik · Bahasa Peranti</string>
+    <string name="profile_language_manual_source">Pilihan Manual</string>
+    <string name="profile_language_use_auto_btn">Kembali ke Automatik</string>
+    <string name="profile_language_select_label">Pilih Bahasa Aplikasi</string>
+    <string name="profile_money_wrapped_kicker">Money Wrapped · %1$s</string>
+    <string name="profile_money_wrapped_title">Kisah Kewangan Bulanan</string>
+    <string name="profile_monthly_income">Pendapatan Bulanan</string>
+    <string name="profile_monthly_spending">Perbelanjaan Bulanan</string>
+    <string name="profile_saved_in_goals">Disimpan dalam Impian</string>
+    <string name="profile_top_category">Kategori Tertinggi</string>
+    <string name="profile_export_csv_btn">Eksport Laporan CSV Selamat Privasi</string>
+    <string name="profile_calendar_title">Kalendar Kewangan (%1$s)</string>
+    <string name="profile_calendar_hint">Ketik tarikh untuk menyemak petunjuk</string>
+    <string name="profile_activity_on">Aktiviti pada %1$s</string>
+    <string name="profile_no_activity_on_day">Tiada transaksi direkod pada tarikh ini.</string>
+    <string name="profile_roadmap_title">Sandaran Google Drive &amp; Pelan Hala Tuju</string>
+    <string name="profile_roadmap_desc">Seni bina sedia masa hadapan: Log masuk Google pilihan, sandaran Drive disulitkan dengan pratonton pemulihan, analitik agregat terpisah privasi, Pengimbas Resit, Detektif Keluarga dan Pembantu AI dirancang untuk versi akan datang.</string>
+    <string name="profile_drive_backup_title">Sandaran Disulitkan Google Drive</string>
+    <string name="profile_drive_backup_sub">Akan Datang · Tidak Disambungkan (Mod Luar Talian Aktif)</string>
+    <string name="profile_privacy_title">Kawalan Privasi &amp; Keselamatan Data Setempat</string>
+    <string name="profile_privacy_desc">Baki, hutang dan transaksi anda tidak pernah meninggalkan peranti ini. Perlindungan privasi lebih kukuh aktif secara automatik untuk detektif muda.</string>
+    <string name="profile_remove_demo_btn">Buang Data Contoh</string>
+    <string name="profile_confirm_delete_all_btn">Sahkan Padam Semua Data Setempat</string>
+    <string name="profile_delete_all_btn">Padam Semua Data Setempat</string>
+    <string name="levels_1">Detektif Baharu</string>
+    <string name="levels_2">Detektif Junior</string>
+    <string name="levels_3">Detektif Pintar</string>
+    <string name="levels_4">Detektif Kanan</string>
+    <string name="levels_5">Master Detektif</string>
+    <string name="categories_snacks_and_drinks">Snek &amp; Minuman</string>
+    <string name="categories_food_and_meals">Makanan Harian</string>
+    <string name="categories_transport">Pengangkutan</string>
+    <string name="categories_school_and_books">Sekolah &amp; Buku</string>
+    <string name="categories_games_and_hobbies">Permainan &amp; Hobi</string>
+    <string name="categories_shopping">Membeli-belah</string>
+    <string name="categories_bills_and_data">Bil &amp; Data</string>
+    <string name="categories_savings_transfer">Pindahan Simpanan</string>
+    <string name="categories_other_expense">Perbelanjaan Lain</string>
+    <string name="categories_allowance">Elaun / Wang Saku</string>
+    <string name="categories_pocket_money">Duit Belanja</string>
+    <string name="categories_gift_and_bonus">Hadiah &amp; Bonus</string>
+    <string name="categories_part_time_and_freelance">Sambilan &amp; Bebas</string>
+    <string name="categories_mini_business">Perniagaan Mini</string>
+    <string name="categories_salary">Gaji</string>
+    <string name="categories_other_income">Pendapatan Lain</string>
+    <string name="dream_icons_headphones">Fon Kepala</string>
+    <string name="dream_icons_bicycle">Basikal</string>
+    <string name="dream_icons_laptop">Komputer Riba</string>
+    <string name="dream_icons_books">Buku</string>
+    <string name="dream_icons_emergency">Dana Kecemasan</string>
+    <string name="dream_icons_camera">Kamera</string>
+    <string name="dream_icons_travel">Percutian</string>
+    <string name="dream_icons_gift">Hadiah</string>
+    <string-array name="common_weekdays_short">
+        <item>Ahd</item>
+        <item>Isn</item>
+        <item>Sel</item>
+        <item>Rab</item>
+        <item>Kha</item>
+        <item>Jum</item>
+        <item>Sab</item>
+    </string-array>
+    <string-array name="modes_junior_highlights">
+        <item>Simulasi wang maya</item>
+        <item>Bahasa mesra kanak-kanak</item>
+        <item>Matlamat impian ringkas</item>
+    </string-array>
+    <string-array name="modes_teen_highlights">
+        <item>Jejak wang saku harian</item>
+        <item>Petunjuk Misteri Wang</item>
+        <item>Cabaran XP mingguan</item>
+    </string-array>
+    <string-array name="modes_pro_highlights">
+        <item>Had bajet kategori</item>
+        <item>Rekod hutang &amp; piutang</item>
+        <item>Laporan bulanan terperinci</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_needs_wants_1_options">
+        <item>Beli rantai kunci dahulu dan harap dapat pinjam kertas esok</item>
+        <item>Beli buku latihan (Keperluan) dahulu dan simpan baki Rp12.000</item>
+        <item>Belanja semua Rp30.000 untuk snek</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_saving_first_options">
+        <item>Asingkan bahagian simpanan tetap (seperti 20% = Rp20.000) sebelum berbelanja</item>
+        <item>Tunggu hujung bulan dan simpan jika ada baki syiling sahaja</item>
+        <item>Belanjakan segera supaya tidak susut</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_emergency_fund_options">
+        <item>Supaya kejadian mengejut (tayar pecah, ubat kecemasan) tidak menjejaskan simpanan impian anda</item>
+        <item>Kerana bank hanya memberi pelekat untuk akaun kecemasan</item>
+        <item>Supaya boleh digunakan untuk jualan kilat</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_profit_loss_options">
+        <item>Untung Rp60.000</item>
+        <item>Untung Rp20.000</item>
+        <item>Rugi Rp10.000</item>
+    </string-array>
+    <string-array name="missions_quizzes_quiz_budget_503020_options">
+        <item>Rp200.000 (10%)</item>
+        <item>Rp400.000 (20%)</item>
+        <item>Rp1.000.000 (50%)</item>
+    </string-array>
+    <string name="about_entry_title">Tentang Aplikasi</string>
+    <string name="about_entry_sub">Identiti Pengasas, saluran rasmi, versi &amp; asas seni bina</string>
+    <string name="about_open_about_btn">Tentang DOMPET DETECTIVE</string>
+    <string name="about_page_title">Tentang DOMPET DETECTIVE</string>
+    <string name="about_back_to_profile">Kembali ke Profil</string>
+    <string name="about_founder_label">Pengasas</string>
+    <string name="about_brand_label">Jenama</string>
+    <string name="about_role_label">Peranan</string>
+    <string name="about_version_label">Versi Aplikasi</string>
+    <string name="about_year_label">Tahun Pembangunan</string>
+    <string name="about_official_channels_title">Saluran Rasmi Pengasas</string>
+    <string name="about_instagram_aria">Buka Instagram @itsme.cuya</string>
+    <string name="about_tiktok_aria">Buka TikTok @itsme.cuya</string>
+    <string name="about_whatsapp_aria">Hubungi WhatsApp 08172300004</string>
+    <string name="about_founder_dashboard_title">Asas Seni Bina Papan Pemuka Pengasas</string>
+    <string name="about_founder_dashboard_status">Seni Bina Disediakan · Mod Luar Talian Aktif</string>
+    <string name="about_founder_dashboard_desc">Asas seni bina untuk Papan Pemuka Pengasas berasingan pada masa hadapan tanpa mengaktifkan telemetri atau menyimpan kelayakan pentadbir dalam aplikasi.</string>
+    <string name="about_founder_capabilities_title">Keupayaan Agregat Terancang</string>
+    <string name="about_founder_security_title">Jaminan Keselamatan &amp; Privasi</string>
+    <string name="support_entry_title">Sokong Pembangunan</string>
+    <string name="support_entry_sub">Sokongan sukarela melalui QRIS — pilihan sepenuhnya &amp; kekal percuma</string>
+    <string name="support_open_support_btn">Sokong Pembangunan</string>
+    <string name="support_page_title">Sokong Pembangunan</string>
+    <string name="support_back_btn">Kembali</string>
+    <string name="support_headline">Suka DOMPET DETECTIVE?</string>
+    <string name="support_body_paragraph1">Jika aplikasi ini bermanfaat dan membantu anda mengurus kewangan dengan lebih bijak, anda boleh turut menyokong pembangunannya.</string>
+    <string name="support_body_paragraph2">Sokongan walau sekecil mana amat bermakna untuk membantu kami membina ciri baharu dan meningkatkan kualiti aplikasi.</string>
+    <string name="support_body_paragraph3">Sokongan ini adalah sukarela sepenuhnya. DOMPET DETECTIVE tetap boleh digunakan secara percuma tanpa sebarang kewajipan menderma.</string>
+    <string name="support_body_paragraph4">Terima kasih kerana menjadi sebahagian daripada perjalanan DOMPET DETECTIVE!</string>
+    <string name="support_recipient_card_title">Identiti Penerima QRIS</string>
+    <string name="support_recipient_name_label">Nama Penerima</string>
+    <string name="support_owner_label">Pemilik</string>
+    <string name="support_method_label">Kaedah</string>
+    <string name="support_nmid_label">NMID</string>
+    <string name="support_support_via_qris_btn">Sokong melalui QRIS</string>
+    <string name="support_gentle_prompt_title">Suka DOMPET DETECTIVE?</string>
+    <string name="support_gentle_prompt_desc" formatted="false">Semua ciri utama kekal 100% percuma. Jika anda ingin memberi sokongan sukarela, lihat QRIS bila-bila masa.</string>
+    <string name="support_later_btn">Nanti sahaja</string>
+    <string name="support_never_show_btn">Jangan papar lagi</string>
+    <string name="support_qris_modal_title">Sokongan Sukarela QRIS</string>
+    <string name="support_qris_manual_note">Pembayaran dilakukan secara manual melalui mana-mana e-dompet atau perbankan yang menyokong QRIS. Aplikasi luar talian ini tidak mengesahkan bayaran secara automatik.</string>
+    <string name="support_qris_zoom_in">Zum Masuk</string>
+    <string name="support_qris_zoom_out">Zum Keluar</string>
+    <string name="support_qris_reset_zoom">Set Semula Zum</string>
+    <string name="support_qris_save_btn">Simpan Imej</string>
+    <string name="support_qris_share_btn">Kongsi QRIS</string>
+    <string name="support_qris_close_btn">Tutup</string>
+    <string name="support_qris_back_btn">Kembali</string>
+    <string name="support_qris_saved_notice">Imej QRIS asal disimpan.</string>
+    <string name="support_qris_share_copied_notice">Butiran QRIS sedia dikongsi.</string>
+    <string name="support_qris_missing_title">Menunggu Fail Imej QRIS Asal</string>
+    <string name="support_qris_missing_desc">Untuk memastikan kod QRIS kekal boleh diimbas tanpa QRIS palsu, sila muatkan fail imej QRIS asal anda.</string>
+    <string name="support_qris_attach_local_btn">Pilih Fail Imej QRIS Asal</string>
+    <string-array name="about_founder_capabilities">
+        <item>Jumlah pengguna, pengguna aktif harian &amp; bulanan (DAU / MAU) serta pertumbuhan</item>
+        <item>Taburan bahasa dan wilayah secara agregat tanpa data peribadi</item>
+        <item>Statistik ciri popular &amp; versi aplikasi yang digunakan</item>
+        <item>Pengurusan maklum balas, laporan pepijat &amp; pengumuman rasmi</item>
+        <item>Statistik edisi Percuma dan Pro apabila tersedia kelak</item>
+    </string-array>
+    <string-array name="about_founder_security_rules">
+        <item>Pengesahan &amp; keizinan RBAC di pelayan wajib; tidak pernah mengesahkan admin hanya melalui nama pengguna</item>
+        <item>Tiada kata laluan, token admin, atau kunci peribadi dalam kod klien atau APK</item>
+        <item>Tiada nombor statistik palsu sebelum pelayan sebenar tersedia</item>
+        <item>Baki, transaksi, hutang dan nota peribadi tidak pernah meninggalkan peranti anda</item>
+    </string-array>
+    <string name="wallet_accounts_title">Dompet &amp; Pindahan</string>
+    <string name="wallet_new_wallet_btn">Dompet Baharu</string>
+    <string name="wallet_transfer_btn">Pindah</string>
+    <string name="wallet_all_wallets">Semua Dompet</string>
+    <string name="wallet_name_label">Nama Dompet</string>
+    <string name="wallet_name_placeholder">cth. Tunai Kecemasan</string>
+    <string name="wallet_starting_balance_label">Baki Permulaan (IDR)</string>
+    <string name="wallet_from_label">Dari Dompet</string>
+    <string name="wallet_to_label">Ke Dompet</string>
+    <string name="wallet_default_badge">Utama</string>
+    <string name="wallet_select_label">Dompet</string>
+    <string name="wallet_recent_transfers_title">Pindahan Dompet Terkini</string>
+    <string name="profile_backup_title">Sandaran &amp; Pulihkan Luar Talian</string>
+    <string name="profile_backup_desc">Eksport syot JSON disahkan SHA-256 atau pulihkan rekod tersimpan secara peribadi tanpa awan.</string>
+    <string name="profile_export_json_btn">Eksport Sandaran JSON</string>
+    <string name="profile_restore_json_btn">Pulihkan Sandaran JSON</string>
+    <string name="profile_last_backup_label">Sandaran terakhir: %1$s</string>
+    <string name="profile_restore_confirm_title">Pulihkan Syot Sandaran?</string>
+    <string name="profile_restore_confirm_desc">Ini menggantikan rekod tempatan semasa dengan fail sandaran disahkan (%1$d transaksi, %2$d dompet).</string>
+</resources>

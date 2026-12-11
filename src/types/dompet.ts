@@ -1,0 +1,210 @@
+export type ExperienceMode = 'junior' | 'teen' | 'pro';
+
+export type NavTab = 'home' | 'wallet' | 'investigate' | 'missions' | 'profile';
+
+export type MascotMood = 'happy' | 'curious' | 'celebrating' | 'thinking';
+
+export type TransactionType = 'income' | 'expense';
+
+export type ExpenseCategory =
+  | 'Snacks & Drinks'
+  | 'Food & Meals'
+  | 'Transport'
+  | 'School & Books'
+  | 'Games & Hobbies'
+  | 'Shopping'
+  | 'Bills & Data'
+  | 'Savings Transfer'
+  | 'Other Expense';
+
+export type IncomeCategory =
+  | 'Allowance'
+  | 'Pocket Money'
+  | 'Gift & Bonus'
+  | 'Part-Time & Freelance'
+  | 'Mini Business'
+  | 'Salary'
+  | 'Other Income';
+
+export type TransactionCategory = ExpenseCategory | IncomeCategory;
+
+export interface Transaction {
+  id: string;
+  type: TransactionType;
+  amount: number; // integer IDR
+  category: TransactionCategory;
+  note: string;
+  date: string; // YYYY-MM-DD
+  createdAt: string;
+  updatedAt?: string;
+  isNeed?: boolean; // helpful for Junior/Teen needs vs wants learning
+  isDemo?: boolean;
+}
+
+export type DreamIconType = 'bicycle' | 'laptop' | 'books' | 'headphones' | 'emergency' | 'travel' | 'camera' | 'gift';
+
+export interface SavingsGoal {
+  id: string;
+  name: string;
+  targetAmount: number;
+  currentAmount: number;
+  targetDate?: string; // YYYY-MM-DD optional
+  icon: DreamIconType;
+  createdAt: string;
+  updatedAt?: string;
+  isDemo?: boolean;
+}
+
+export interface CategoryBudget {
+  category: ExpenseCategory;
+  limitAmount: number;
+  updatedAt?: string;
+}
+
+export interface DebtRecord {
+  id: string;
+  kind: 'debt' | 'receivable'; // debt = hutang (we owe), receivable = piutang (owed to us)
+  personName: string;
+  amount: number;
+  note: string;
+  dueDate?: string;
+  settled: boolean;
+  createdAt: string;
+  updatedAt?: string;
+  annualInterestRate?: number; // APR % (0-200)
+  minimumPayment?: number; // Monthly minimum payment in IDR
+  originalAmount?: number; // Initial principal for progress tracking
+  isDemo?: boolean;
+}
+
+export interface InvestigationCase {
+  id: string;
+  title: string;
+  headline: string;
+  detail: string;
+  clueType:
+    | 'largest_category'
+    | 'most_frequent'
+    | 'small_recurring'
+    | 'unusual_spike'
+    | 'spending_trend'
+    | 'savings_opportunity';
+  amountInvolved: number;
+  potentialMonthlySavings?: number;
+  severity: 'info' | 'clue' | 'alert';
+}
+
+export interface MissionItem {
+  id: string;
+  title: string;
+  description: string;
+  xpReward: number;
+  cadence: 'daily' | 'weekly_7d' | 'monthly_30d';
+  targetCount: number;
+  progressCount: number;
+  completed: boolean;
+  claimed: boolean;
+  modes: ExperienceMode[];
+}
+
+export interface BadgeItem {
+  id: string;
+  title: string;
+  description: string;
+  unlocked: boolean;
+  unlockedAt?: string;
+  iconKey: 'magnifier' | 'coin' | 'shield' | 'flame' | 'trophy' | 'brain';
+}
+
+export interface UserProfile {
+  nickname: string;
+  mode: ExperienceMode;
+  ageRange?: 'under_13' | '13_17' | '18_24' | '25_plus' | 'prefer_not';
+  country?: string;
+  province?: string;
+  city?: string;
+  onboarded: boolean;
+  theme: 'light' | 'dark';
+  autoBackupEnabled: boolean; // future architecture preference only
+  privacyMaskEnabled?: boolean;
+  languagePreference?: 'auto' | 'id' | 'en' | 'ms' | 'ar' | 'es' | 'pt' | 'fr' | 'de' | 'ja' | 'ko' | 'zh-CN' | 'hi';
+}
+
+export interface GamificationState {
+  xp: number;
+  streakDays: number;
+  lastActiveDate: string;
+  solvedCaseIds: string[];
+  completedQuizIds: string[];
+  escapeRoomSolved: boolean;
+  miniBusinessBestProfit: number;
+  missions: MissionItem[];
+  badges: BadgeItem[];
+  rewardedDebtIds?: string[];
+  debtStrategyBonusClaimed?: boolean;
+  debtPaymentsCount?: number;
+}
+
+export interface SupportPreferencesState {
+  dismissedPermanently: boolean;
+  snoozedUntilEpochMs: number;
+  lastShownEpochMs: number;
+}
+
+export type SyncHistoryAction =
+  | 'backup_create'
+  | 'backup_update'
+  | 'restore_merge'
+  | 'restore_replace'
+  | 'restore_rollback'
+  | 'sync_manual';
+
+export type SyncHistoryStatus =
+  | 'success'
+  | 'partial'
+  | 'conflict_resolved'
+  | 'cancelled'
+  | 'failed';
+
+export interface SyncHistoryEntry {
+  id: string;
+  timestampIso: string;
+  action: SyncHistoryAction;
+  status: SyncHistoryStatus;
+  fileId?: string;
+  fileName?: string;
+  addedCount: number;
+  updatedCount: number;
+  skippedCount: number;
+  conflictCount: number;
+  preservedCount?: number;
+  uploadedAfterSync: boolean;
+  message: string;
+}
+
+export interface DriveSyncState {
+  lastSyncAtIso?: string;
+  lastBackupAtIso?: string;
+  activeFileId?: string;
+  activeFileName?: string;
+  lastSyncedCloudExportedAtIso?: string;
+  history: SyncHistoryEntry[];
+}
+
+export interface VaultTombstone {
+  kind: 'transaction' | 'goal' | 'budget' | 'debt';
+  id: string;
+  deletedAtIso: string;
+}
+
+export interface AppState {
+  profile: UserProfile;
+  transactions: Transaction[];
+  goals: SavingsGoal[];
+  budgets: CategoryBudget[];
+  debts: DebtRecord[];
+  tombstones?: VaultTombstone[];
+  gamification: GamificationState;
+  supportPreferences?: SupportPreferencesState;
+  driveSync?: DriveSyncState;
+}

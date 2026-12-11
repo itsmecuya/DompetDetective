@@ -1,0 +1,114 @@
+{
+  "task_id": "FIX-LOCALE-GLOBAL-004",
+  "base_task_id": "FIX-UI-LOCALE-003",
+  "project": "Dompet Detective",
+  "package_name": "FIX-LOCALE-GLOBAL-004-PATCH.zip",
+  "file_count": 21,
+  "files": [
+    {
+      "path": "android/app/src/main/res/values/strings.xml",
+      "size_bytes": 50854,
+      "sha256": "90325BEF14C9D69A264998EC93ABD1E669E48BC398ABFA9A2389547277D5C37D"
+    },
+    {
+      "path": "android/app/src/main/res/values-id/strings.xml",
+      "size_bytes": 50923,
+      "sha256": "D5FA22AAF3C2B854A83B125483EEACB14ABDF668F8AAF7AE54007C55CA6C6246"
+    },
+    {
+      "path": "android/app/src/main/java/com/dompetdetective/i18n/LocaleManager.kt",
+      "size_bytes": 10321,
+      "sha256": "FF463AA79DF72F72A008EE71914FFAD2E57E0391BE9108C835F4AFCCAD3E756B"
+    },
+    {
+      "path": "android/app/src/main/java/com/dompetdetective/ui/viewmodel/DompetViewModel.kt",
+      "size_bytes": 24094,
+      "sha256": "15725FDBBD1F0CD7B2241EEA46975A3B10FCD4EEDD5610E70FF720D0C6C72B07"
+    },
+    {
+      "path": "android/app/src/main/java/com/dompetdetective/domain/FinanceMath.kt",
+      "size_bytes": 7398,
+      "sha256": "A51E7D89359AF3BCFEF0600A77264C0C502BC06D892B877E00DB464E22EC0F4F"
+    },
+    {
+      "path": "android/app/src/main/java/com/dompetdetective/ui/screens/WalletScreen.kt",
+      "size_bytes": 43550,
+      "sha256": "CC5B88E590C3D6C0461D391ED576761D31A53B4136E1945FD63B55E20297B920"
+    },
+    {
+      "path": "android/app/src/main/java/com/dompetdetective/ui/components/TransactionDialog.kt",
+      "size_bytes": 11254,
+      "sha256": "E41D7AC3FD5969C5DB92F1252A5CE81732D602C8A9D19CEE06301FF91470D52B"
+    },
+    {
+      "path": "android/app/src/main/java/com/dompetdetective/ui/screens/InvestigateScreen.kt",
+      "size_bytes": 26118,
+      "sha256": "51B86D67EC60E4F96BFAAC1418BBCEF1DE92E5C45A530A083BCB0BB42EB18BC8"
+    },
+    {
+      "path": "android/app/src/main/java/com/dompetdetective/ui/screens/ProfileScreen.kt",
+      "size_bytes": 19608,
+      "sha256": "B715B1E5BB71009297E0BBF3BAC44A012DE96C4FACEB3080B822EBB877E2449D"
+    },
+    {
+      "path": "android/app/src/test/java/com/dompetdetective/i18n/LocaleManagerTest.kt",
+      "size_bytes": 7356,
+      "sha256": "49AD0BBC5F67905307B28F26960CA026C54446DA0FA165F503638CEBAA099057"
+    },
+    {
+      "path": "android/app/src/test/java/com/dompetdetective/i18n/LocalizationResourcesTest.kt",
+      "size_bytes": 10263,
+      "sha256": "E0DCD199737AD162BEFC29ADACA097A7A11C4BC37EA6AB8B3771157A8217956B"
+    },
+    {
+      "path": "android/app/src/test/java/com/dompetdetective/domain/FinanceMathTest.kt",
+      "size_bytes": 5085,
+      "sha256": "41078DF0D769F9D7C3E872F91A04C724EB400E99A0B2AF33B12DBA637EEC4FEE"
+    },
+    {
+      "path": "AI-HANDOFF/CHANGELOG.md",
+      "size_bytes": 7704,
+      "sha256": "F3D111BE2511FC76D67366B1D7626A7C31EE7BB69BA58ECC0107372562D74806"
+    },
+    {
+      "path": "AI-HANDOFF/PROJECT_STATE.md",
+      "size_bytes": 4038,
+      "sha256": "8436F626D9D274C5B23F5D60A6BA34B6945F88789A4DA03200EE99380A1D2ABE"
+    },
+    {
+      "path": "AI-HANDOFF/RESUME.md",
+      "size_bytes": 2031,
+      "sha256": "75E8E79D8CF06AD583CBC5EDACCC4E0F6572AC7710E20E19F1B64DBA9DC485EA"
+    },
+    {
+      "path": "AI-HANDOFF/TASK_QUEUE.md",
+      "size_bytes": 2329,
+      "sha256": "4C645B5781EAA23E93A85A09DF1DC3C798AEAA76B79EFE996DECCFEBDBB9FEDE"
+    },
+    {
+      "path": "AI-HANDOFF/TECHNICAL_DECISIONS.md",
+      "size_bytes": 3648,
+      "sha256": "27AD2A5A83764D1294019C215DF3FE6DD2340818D1D5E5F137F6101232EDEEC1"
+    },
+    {
+      "path": "AI-HANDOFF/TEST_REPORT.md",
+      "size_bytes": 4137,
+      "sha256": "C630A95E48397DFF6B9C7C62E230AAC6C96F637FFB5B804018CD47A8A87F87AF"
+    },
+    {
+      "path": "AUDIT-REPORT-FIX-LOCALE-GLOBAL-004.md",
+      "size_bytes": 6518,
+      "sha256": "667D5253CAA6535414B43E0A40FB5D1347044B1B5037ECA70989FF197968A083"
+    },
+    {
+      "path": "CHANGELOG-FIX-LOCALE-GLOBAL-004.md",
+      "size_bytes": 5251,
+      "sha256": "42A94FBC1C47B7A89DFE9550B7F3353134AC10FBFBF107ACA4027BBCCEBD3C45"
+    },
+    {
+      "path": "APPLY-PATCH-WINDOWS-POWERSHELL.md",
+      "size_bytes": 3447,
+      "sha256": "508074351077F7D46CFD3321FB86C95045FFA984CDA7016334573BFC254BB423"
+    }
+  ]
+}
