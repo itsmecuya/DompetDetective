@@ -4,14 +4,19 @@
 
 ---
 
-## 1. GitHub Actions CI Status (`DD-ANDROID-CI-FIX-003`)
+## 1. GitHub Actions CI Status (`DD-ANDROID-CI-FIX-004`)
 
-- **Run #2 (`48845641944`) & Run #3 (`c62372ee`) — Fixed:** SDK initialization, JDK 17 + Gradle setup, manifest/security/static checks, Gradle wrapper execution, and Kotlin test compilation all **PASSED** in Run #4 (`48847187561`, commit `8de0880ef23ad0db080fdf60f7ddf7468b5089a3`).
-- **Run #4 (`48847187561`) Failure:** `86 tests completed, 1 failed` — `ReceiptParserTest > parsesIndomaretReceiptTotalDateMerchantAndCategory` (`ReceiptParserTest.kt:31`) failed because `ReceiptParser.inferCategoryAndNeed()` matched food/snack item keyword `roti` (`Snacks & Drinks`) before retail merchant keyword `indomaret` (`Shopping`).
-- **Fix Applied (`DD-ANDROID-CI-FIX-003`):**
-  - Updated `ReceiptParser.inferCategoryAndNeed()` in `android/app/src/main/java/com/dompetdetective/domain/ReceiptParser.kt` so extracted merchant identity (`merchant`) and retail store keywords (`alfamart`, `alfamidi`, `indomaret`, `indomarco`, `superindo`, `hypermart`, `transmart`, `minimarket`, `familymart`, `lawson`, `circle k`, `apotek`, `kimia farma`, `guardian`, `watsons`, `uniqlo`) take priority over item keywords (`roti`, `kopi`, `snack`, `nasi`, etc.), while preserving all existing keywords, offline deterministic behavior, and manual review flow before saving.
-  - Added regression tests in `ReceiptParserTest.kt` for Indomaret with bread & coffee (`Shopping`), Alfamart/Superindo with food items (`Shopping`), Coffee shop/Bakery (`Snacks & Drinks`), and Warteg with drink item (`Food & Meals`).
-- **Current CI Status:** **PENDING** — Static Kotlin/workflow/Web checks pass (no JDK/Gradle in container); live `testDebugUnitTest` and `lintDebug` execution awaits user Pull Changes + Sync/Push to GitHub `main`.
+- **Run #5 (`48848145178`, commit `3c00fc8e41c425ba79ba2c27c62a3448559443a0`):**
+  - `testDebugUnitTest`: **PASS** (all unit tests including `ReceiptParserTest` passed).
+  - `lintDebug`: **FAIL** (`2 errors, 247 warnings`) — both `MissingPermission` errors were on `NotificationManagerCompat.from(...).notify(...)` calls where the runtime permission check happened in an external helper function (`UpdateNotificationManager.hasNotificationPermission`) opaque to Android Lint's intraprocedural detector:
+    1. `android/app/src/main/java/com/dompetdetective/reminders/DompetReminderWorker.kt` (`postNotification`)
+    2. `android/app/src/main/java/com/dompetdetective/update/UpdateNotificationManager.kt` (`maybePostUpdateNotification`)
+- **Fixes Applied (`DD-ANDROID-CI-FIX-004`):**
+  - Kept runtime `POST_NOTIFICATIONS` (API 33+) and `areNotificationsEnabled()` checks intact, and placed direct inline `ContextCompat.checkSelfPermission(...)` + `areNotificationsEnabled()` + `try/catch(SecurityException)` guards immediately before `NotificationManagerCompat.from(...).notify(...)` in both `DompetReminderWorker.postNotification()` and `UpdateNotificationManager.dispatchUpdateNotification()`.
+  - Applied scope-limited `@SuppressLint("MissingPermission")` strictly to those two guarded dispatch functions with technical comments documenting the runtime guards (no global lint suppression, no baseline).
+  - Updated `DompetReminderWorker.postNotification()` to return `Boolean` and only mark Cooling Vault, debt, or daily reminders as notified when dispatch succeeds (`shouldRecordReminderDelivered`).
+  - Added pure-JVM unit tests in `UpdateCheckerTest.kt` (`notificationPermissionAndEnabledGateRespectApiLevels`) and `ReminderEvaluatorTest.kt` (`reminderDispatchAndDeliveryMarkingRequirePermissionAndSuccessfulPost`).
+- **Current CI Status:** **PENDING** — Static Kotlin & Web checks pass (no JDK/Gradle in container); live `testDebugUnitTest` and `lintDebug` verification awaits user Pull Changes + Sync/Push to GitHub `main`.
 
 ---
 

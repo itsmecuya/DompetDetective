@@ -196,4 +196,15 @@ class UpdateCheckerTest {
         assertEquals(0, AndroidUpdateChecker.compareSemver("v2.0.0", "2.0.0"))
         assertTrue(AndroidUpdateChecker.compareSemver("1.9.9", "2.0.0") < 0)
     }
+
+    // Scenario 15: Notification dispatch permission & system toggle enforcement
+    @Test
+    fun notificationPermissionAndEnabledGateRespectApiLevels() {
+        assertFalse(UpdateNotificationManager.canDispatchNotification(sdkInt = 33, isPostNotificationsGranted = false, notificationsEnabled = true))
+        assertFalse(UpdateNotificationManager.canDispatchNotification(sdkInt = 36, isPostNotificationsGranted = false, notificationsEnabled = true))
+        assertFalse(UpdateNotificationManager.canDispatchNotification(sdkInt = 33, isPostNotificationsGranted = true, notificationsEnabled = false))
+        assertTrue(UpdateNotificationManager.canDispatchNotification(sdkInt = 33, isPostNotificationsGranted = true, notificationsEnabled = true))
+        assertTrue(UpdateNotificationManager.canDispatchNotification(sdkInt = 32, isPostNotificationsGranted = false, notificationsEnabled = true))
+        assertFalse(UpdateNotificationManager.canDispatchNotification(sdkInt = 26, isPostNotificationsGranted = true, notificationsEnabled = false))
+    }
 }

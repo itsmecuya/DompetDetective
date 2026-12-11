@@ -1,6 +1,7 @@
 package com.dompetdetective.domain
 
 import com.dompetdetective.data.local.DebtEntity
+import com.dompetdetective.reminders.ReminderNotificationContract
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -79,5 +80,43 @@ class ReminderEvaluatorTest {
             notifiedCoolingIds = emptySet()
         )
         assertFalse(eval.hasAnyReminder)
+    }
+
+    @Test
+    fun reminderDispatchAndDeliveryMarkingRequirePermissionAndSuccessfulPost() {
+        assertFalse(
+            ReminderNotificationContract.canDispatchReminderNotification(
+                remindersEnabled = false,
+                sdkInt = 35,
+                isPostNotificationsGranted = true,
+                notificationsEnabled = true
+            )
+        )
+        assertFalse(
+            ReminderNotificationContract.canDispatchReminderNotification(
+                remindersEnabled = true,
+                sdkInt = 33,
+                isPostNotificationsGranted = false,
+                notificationsEnabled = true
+            )
+        )
+        assertFalse(
+            ReminderNotificationContract.canDispatchReminderNotification(
+                remindersEnabled = true,
+                sdkInt = 35,
+                isPostNotificationsGranted = true,
+                notificationsEnabled = false
+            )
+        )
+        assertTrue(
+            ReminderNotificationContract.canDispatchReminderNotification(
+                remindersEnabled = true,
+                sdkInt = 36,
+                isPostNotificationsGranted = true,
+                notificationsEnabled = true
+            )
+        )
+        assertFalse(ReminderNotificationContract.shouldRecordReminderDelivered(false))
+        assertTrue(ReminderNotificationContract.shouldRecordReminderDelivered(true))
     }
 }

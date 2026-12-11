@@ -1,6 +1,8 @@
 package com.dompetdetective.update
 
 import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -29,17 +31,34 @@ object UpdateNotificationManager {
     private const val KEY_SNOOZED_UNTIL_MS = "snoozed_until_ms"
     const val EXTRA_OPEN_UPDATE_DIALOG = "dompet_open_update_dialog"
 
+    internal fun canDispatchNotification(
+        sdkInt: Int,
+        isPostNotificationsGranted: Boolean,
+        notificationsEnabled: Boolean
+    ): Boolean {
+        if (sdkInt >= Build.VERSION_CODES.TIRAMISU && !isPostNotificationsGranted) {
+            return false
+        }
+        return notificationsEnabled
+    }
+
     fun hasNotificationPermission(context: Context): Boolean {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val granted = ContextCompat.checkSelfPermission(
+        val postNotificationsGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ContextCompat.checkSelfPermission(
                 context,
                 Manifest.permission.POST_NOTIFICATIONS
             ) == PackageManager.PERMISSION_GRANTED
-            if (!granted) return false
+        } else {
+            true
         }
-        return runCatching {
+        val notificationsEnabled = runCatching {
             NotificationManagerCompat.from(context).areNotificationsEnabled()
         }.getOrDefault(false)
+        return canDispatchNotification(
+            sdkInt = Build.VERSION.SDK_INT,
+            isPostNotificationsGranted = postNotificationsGranted,
+            notificationsEnabled = notificationsEnabled
+        )
     }
 
     fun ensureUpdateNotificationChannel(context: Context) {
@@ -131,10 +150,48 @@ object UpdateNotificationManager {
             .setContentIntent(pendingIntent)
             .build()
 
-        return runCatching {
-            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+        val dispatched = dispatchUpdateNotification(context, NOTIFICATION_ID, notification)
+        if (dispatched) {
             prefs.edit().putString(KEY_LAST_NOTIFIED_VERSION, latestLabel).apply()
-            true
+        }
+        return dispatched
+    }
+
+    /**
+     * Runtime permission guard verified immediately prior to NotificationManagerCompat.notify():
+     * - API 33+ (TIRAMISU): ContextCompat.checkSelfPermission(POST_NOTIFICATIONS) == PERMISSION_GRANTED
+     * - All API levels: NotificationManagerCompat.areNotificationsEnabled() == true
+     * - Wraps notify() in try/catch(SecurityException) so revoked runtime state never crashes.
+     * Scope-limited @SuppressLint prevents Lint MissingPermission false-positives across SDK_INT checks.
+     */
+    @SuppressLint("MissingPermission")
+    private fun dispatchUpdateNotification(
+        context: Context,
+        notificationId: Int,
+        notification: Notification
+    ): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return false
+        }
+        val notificationsEnabled = runCatching {
+            NotificationManagerCompat.from(context).areNotificationsEnabled()
         }.getOrDefault(false)
+        if (!notificationsEnabled) {
+            return false
+        }
+
+        return try {
+            NotificationManagerCompat.from(context).notify(notificationId, notification)
+            true
+        } catch (_: SecurityException) {
+            false
+        } catch (_: RuntimeException) {
+            false
+        }
     }
 }

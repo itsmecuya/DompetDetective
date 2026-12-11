@@ -1,13 +1,17 @@
 package com.dompetdetective.reminders
 
+import android.Manifest
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -83,6 +87,22 @@ object ReminderNotificationContract {
         val next = (getNotifiedCoolingIds(context) + ids).toList().takeLast(60).toSet()
         prefs(context).edit().putStringSet(KEY_NOTIFIED_COOLING_IDS, next).apply()
     }
+
+    internal fun canDispatchReminderNotification(
+        remindersEnabled: Boolean,
+        sdkInt: Int,
+        isPostNotificationsGranted: Boolean,
+        notificationsEnabled: Boolean
+    ): Boolean {
+        if (!remindersEnabled) return false
+        return UpdateNotificationManager.canDispatchNotification(
+            sdkInt = sdkInt,
+            isPostNotificationsGranted = isPostNotificationsGranted,
+            notificationsEnabled = notificationsEnabled
+        )
+    }
+
+    internal fun shouldRecordReminderDelivered(dispatched: Boolean): Boolean = dispatched
 }
 
 object ReminderScheduler {
@@ -169,7 +189,7 @@ class DompetReminderWorker(
         if (evaluation.shouldSendCoolingReminder) {
             val count = evaluation.expiredCoolingItems.size
             val firstTitle = evaluation.expiredCoolingItems.firstOrNull()?.itemName.orEmpty()
-            postNotification(
+            val coolingDispatched = postNotification(
                 ctx = localizedCtx,
                 notificationId = ReminderNotificationContract.NOTIF_ID_COOLING,
                 title = localizedCtx.getString(R.string.reminders_cooling_notif_title),
@@ -181,15 +201,17 @@ class DompetReminderWorker(
                 targetTab = "investigate",
                 investigateSubTab = 3
             )
-            ReminderNotificationContract.markCoolingIdsNotified(
-                ctx,
-                evaluation.expiredCoolingItems.map { it.id }
-            )
+            if (ReminderNotificationContract.shouldRecordReminderDelivered(coolingDispatched)) {
+                ReminderNotificationContract.markCoolingIdsNotified(
+                    ctx,
+                    evaluation.expiredCoolingItems.map { it.id }
+                )
+            }
         }
 
         if (evaluation.shouldSendDebtReminder) {
             val totalDue = evaluation.overdueDebtsCount + evaluation.approachingDebtsCount
-            postNotification(
+            val debtDispatched = postNotification(
                 ctx = localizedCtx,
                 notificationId = ReminderNotificationContract.NOTIF_ID_DEBT,
                 title = localizedCtx.getString(R.string.reminders_debt_notif_title),
@@ -197,11 +219,13 @@ class DompetReminderWorker(
                 targetTab = "wallet",
                 investigateSubTab = -1
             )
-            ReminderNotificationContract.markDebtNotifiedToday(ctx, todayIso)
+            if (ReminderNotificationContract.shouldRecordReminderDelivered(debtDispatched)) {
+                ReminderNotificationContract.markDebtNotifiedToday(ctx, todayIso)
+            }
         }
 
         if (evaluation.shouldSendDailyReminder) {
-            postNotification(
+            val dailyDispatched = postNotification(
                 ctx = localizedCtx,
                 notificationId = ReminderNotificationContract.NOTIF_ID_DAILY,
                 title = localizedCtx.getString(R.string.reminders_daily_notif_title),
@@ -209,12 +233,23 @@ class DompetReminderWorker(
                 targetTab = "home",
                 investigateSubTab = -1
             )
-            ReminderNotificationContract.markDailyNotifiedToday(ctx, todayIso)
+            if (ReminderNotificationContract.shouldRecordReminderDelivered(dailyDispatched)) {
+                ReminderNotificationContract.markDailyNotifiedToday(ctx, todayIso)
+            }
         }
 
         return Result.success()
     }
 
+    /**
+     * Runtime permission guard verified immediately prior to NotificationManagerCompat.notify():
+     * - API 33+ (TIRAMISU): ContextCompat.checkSelfPermission(POST_NOTIFICATIONS) == PERMISSION_GRANTED
+     * - All API levels: NotificationManagerCompat.areNotificationsEnabled() == true
+     * - Wraps notify() in try/catch(SecurityException) and returns false on denial/error so
+     *   reminder delivery state is never marked sent when notification was blocked.
+     * Scope-limited @SuppressLint prevents Lint MissingPermission false-positives across SDK_INT checks.
+     */
+    @SuppressLint("MissingPermission")
     private fun postNotification(
         ctx: Context,
         notificationId: Int,
@@ -222,8 +257,20 @@ class DompetReminderWorker(
         body: String,
         targetTab: String,
         investigateSubTab: Int
-    ) {
-        if (!UpdateNotificationManager.hasNotificationPermission(ctx)) return
+    ): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                ctx,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return false
+        }
+        val notificationsEnabled = runCatching {
+            NotificationManagerCompat.from(ctx).areNotificationsEnabled()
+        }.getOrDefault(false)
+        if (!notificationsEnabled) return false
+
         val tapIntent = Intent(ctx, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra(ReminderNotificationContract.EXTRA_OPEN_TAB, targetTab)
@@ -246,8 +293,13 @@ class DompetReminderWorker(
             .setContentIntent(pendingIntent)
             .build()
 
-        runCatching {
+        return try {
             NotificationManagerCompat.from(ctx).notify(notificationId, notification)
+            true
+        } catch (_: SecurityException) {
+            false
+        } catch (_: RuntimeException) {
+            false
         }
     }
 }
