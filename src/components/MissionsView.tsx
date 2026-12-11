@@ -172,6 +172,14 @@ export function MissionsView({
             <p className="text-xs text-emerald-300">
               {tr(t.missions.streakGentle, { days: state.gamification.streakDays })}
             </p>
+            <p
+              className="text-[11px] text-sky-300 font-semibold mt-0.5"
+              title={t.extended.phase36.streakFreezeHint}
+            >
+              {tr(t.extended.phase36.streakFreezeBadge, {
+                count: state.gamification.streakFreezeCount ?? 0,
+              })}
+            </p>
           </div>
         </div>
 
@@ -362,6 +370,16 @@ export function MissionsView({
                 </button>
               );
             })}
+          </div>
+
+          {/* Educational Disclaimer */}
+          <div
+            role="note"
+            data-testid="academy-educational-disclaimer"
+            className="rounded-2xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 px-4 py-3 text-xs text-sky-900 dark:text-sky-200 flex items-start gap-2.5"
+          >
+            <BookOpen className="w-4 h-4 shrink-0 mt-0.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+            <span>{t.extended.phase36.eduDisclaimer}</span>
           </div>
 
           {academyMode === 'needswants' && (
