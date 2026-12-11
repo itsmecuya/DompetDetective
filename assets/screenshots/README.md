@@ -1,37 +1,61 @@
-# Dompet Detective — Application Screenshot Gallery & Capture Guide
+# Dompet Detective — Responsive Screenshot Gallery & Capture Checklist
 
-> **Transparency Status:** No genuine application screenshots are committed in this folder yet because the AI Studio execution environment lacks a headless browser binary (`chromium`, `google-chrome`, `firefox`, `playwright`, `puppeteer`) and lacks an Android Emulator/device (`./gradlew`). No synthetic mockups or fabricated UI screenshots have been added.
-
-Once running locally (`npm run dev` or the Android Studio Emulator / physical Redmi Note 8 Pro QA device), capture real screenshots using the exact filenames below so [`README.md`](../../README.md) automatically displays the visual gallery cleanly.
+> **Honest Blocker Status (`BLOCKED IN CONTAINER`):** Genuine live screenshots across Mobile, Tablet, and Desktop viewports have **not** been captured yet inside this container because:
+> 1. No headless browser binary (`chromium`, `google-chrome`, `firefox`, `playwright`, `puppeteer`) is installed in the AI Studio container.
+> 2. No JDK 17, Gradle daemon, or Android Emulator/device (`ANDROID_HOME`) is installed in this Web container.
+>
+> Per screenshot integrity rules, **zero synthetic mockups, illustrative placeholders, or fabricated screenshots have been committed** into `mobile/`, `tablet/`, or `desktop/`.
 
 ---
 
-## Required 16 Screenshots
+## Directory Structure
 
-| # | Filename | View / Feature to Capture | Recommended Viewport |
+- [`mobile/`](./mobile/) — Smartphone portrait captures (`390×844` / Redmi Note 8 Pro)
+- [`tablet/`](./tablet/) — Adaptive tablet layout captures (`768×1024` / `1024×768`)
+- [`desktop/`](./desktop/) — Desktop Web PWA layout captures (`1440×900`)
+
+---
+
+## Mandatory Capture Checklist (Synthetic Demo Data Only — Zero Real Financial PII)
+
+### A. Mobile (`assets/screenshots/mobile/`)
+| # | Filename | Screen / Feature to Capture | Viewport |
 |---|---|---|---|
-| 01 | `01-dashboard-overview.png` | Home Dashboard with balances, rank badge & quick actions | `1440×900` / `390×844` |
-| 02 | `02-multi-wallet-summary.png` | Multi-Wallet drawer / accounts & wallet transfer modal | `1440×900` / `390×844` |
-| 03 | `03-transaction-management.png` | Ledger list + Split Transaction / Refund linking dialog | `1440×900` |
-| 04 | `04-budgets-payday-cycle.png` | Payday Cycle selector (`1–28`) + 80%/100% budget bars | `1440×900` |
-| 05 | `05-detective-case-report.png` | Detective Intelligence hub + A–D Case Report dossier | `1440×900` |
-| 06 | `06-anomaly-radar.png` | 5-Rule Anomaly Radar alerts & clue dismissal | `1440×900` |
-| 07 | `07-safe-to-spend-runway.png` | Daily Safe-to-Spend gauge + Emergency Runway months | `1440×900` |
-| 08 | `08-survival-mode.png` | Financial Survival Mode low-buffer banner & active state | `1440×900` |
-| 09 | `09-money-leak-map.png` | 7-Day × Time Slot Money Leak heatmap + drilldown | `1440×900` |
-| 10 | `10-what-if-simulator.png` | Unified What-If Simulator (leak cut + goal/debt split) | `1440×900` |
-| 11 | `11-financial-dna-radar.png` | 6-Axis Financial DNA SVG radar & detective archetype | `1440×900` |
-| 12 | `12-impulse-cooling-vault.png` | Impulse Cooling Vault 24h/48h/72h timer & goal conversion | `1440×900` |
-| 13 | `13-academy-coach.png` | Adaptive Academy Coach lessons, Streak Freeze & Calm Mode | `1440×900` |
-| 14 | `14-csv-importer.png` | Offline Bank/E-Wallet CSV Importer mapping preview | `1440×900` |
-| 15 | `15-backup-restore-drive.png` | DDENC2 AES-256-GCM Export/Import & Google Drive sync card | `1440×900` |
-| 16 | `16-about-developer-updates.png` | About Surya Alfarizky, Platform Logos, QRIS & Update Checker | `1440×900` |
+| M1 | `01-mobile-dashboard.png` | Main Dashboard (balances, Safe-to-Spend & quick actions) | `390×844` |
+| M2 | `02-mobile-wallet-transactions.png` | Multi-Wallet pockets, transfers & transaction list | `390×844` |
+| M3 | `03-mobile-budget-payday.png` | Payday Cycle (`1–28`) & 80%/100% budget bars | `390×844` |
+| M4 | `04-mobile-case-report.png` | Case Report Dossier (`A–D` verdict & printable summary) | `390×844` |
+| M5 | `05-mobile-detective-intelligence.png` | Anomaly Radar + Money Leak Map + Financial DNA | `390×844` |
+| M6 | `06-mobile-safe-to-spend.png` | Daily Safe-to-Spend gauge, Runway & Survival Mode | `390×844` |
+| M7 | `07-mobile-academy.png` | Adaptive Academy Coach, Missions & Streak Freeze | `390×844` |
+| M8 | `08-mobile-settings-developer.png` | Profile Settings + Surya Alfarizky Developer & Updates | `390×844` |
+
+### B. Tablet (`assets/screenshots/tablet/`)
+| # | Filename | Adaptive Layout to Capture | Viewport |
+|---|---|---|---|
+| T1 | `01-tablet-dashboard.png` | Adaptive split Dashboard cards | `768×1024` |
+| T2 | `02-tablet-wallet-transactions.png` | Multi-column Wallet, Budget & Debt layout | `768×1024` |
+| T3 | `03-tablet-detective-analytics.png` | Detective Leak Map & Financial DNA radar grid | `768×1024` |
+| T4 | `04-tablet-what-if-simulator.png` | Unified What-If Goal & Debt payoff simulator | `768×1024` |
+| T5 | `05-tablet-academy-settings.png` | Adaptive Academy Coach or Profile & Backup settings | `768×1024` |
+
+### C. Desktop / Web PWA (`assets/screenshots/desktop/`)
+| # | Filename | Screen / Feature to Capture | Viewport |
+|---|---|---|---|
+| D1 | `01-desktop-dashboard.png` | Wide Desktop Dashboard & top navigation bar | `1440×900` |
+| D2 | `02-desktop-analytics.png` | Wallet analytics, Payday budgets & Cashflow breakdown | `1440×900` |
+| D3 | `03-desktop-detective-a-h.png` | Detective Intelligence A–H workspace tabs | `1440×900` |
+| D4 | `04-desktop-what-if.png` | Unified What-If Time Machine simulator | `1440×900` |
+| D5 | `05-desktop-csv-importer.png` | Offline Bank & E-Wallet CSV Importer preview modal | `1440×900` |
+| D6 | `06-desktop-academy.png` | Adaptive Academy, Quiz Packs & Streak Freeze | `1440×900` |
+| D7 | `07-desktop-settings-backup.png` | Encrypted `DDENC2` Backup, Google Drive & PIN settings | `1440×900` |
+| D8 | `08-desktop-developer-updates.png` | Developer Profile, Custom Platform Logos & Update Checker | `1440×900` |
 
 ---
 
-## Local Capture Quick Steps
+## Local Capture Instructions
 
-1. Run `npm install && npm run dev` (or open Android app in Android Studio).
-2. Capture screenshots cleanly in **English or Indonesian**, ensuring no personal real-world sensitive banking data appears (use the built-in Demo Mode seed).
-3. Save PNG files directly under `assets/screenshots/<filename>` matching the table above.
-4. Update the Screenshots section in `README.md` to embed the captured PNG paths.
+1. Start the app locally (`npm install && npm run dev` on `http://localhost:3000`, or run the Android build on emulator/Redmi Note 8 Pro).
+2. Keep the built-in **Demo Seed** enabled (never photograph private bank balances or API credentials).
+3. Capture PNG screenshots in Chrome DevTools Device Mode (`390×844`, `768×1024`, `1440×900`) and Android ADB/Studio.
+4. Save screenshots inside `assets/screenshots/{mobile,tablet,desktop}/` matching the filenames above, then embed them in `README.md`.

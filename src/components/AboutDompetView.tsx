@@ -1,9 +1,8 @@
 import mascotHappy from '../assets/images/mascot_happy_1796005577040.jpg';
 import { FOUNDER_IDENTITY } from '../founder/founderConfig';
-import { FOUNDER_AUTH_POLICY } from '../founder/founderDashboardArchitecture';
 import { useI18n } from '../i18n';
 import { SocialBrandIconsRow } from './SocialBrandIcons';
-import { ArrowLeft, Heart, ShieldCheck, Layers } from 'lucide-react';
+import { ArrowLeft, Heart, Layers } from 'lucide-react';
 
 interface AboutDompetViewProps {
   onBack: () => void;
@@ -154,7 +153,7 @@ export function AboutDompetView({
         </div>
       </section>
 
-      {/* Founder Dashboard Architecture Foundation */}
+      {/* Founder Portal (Separate Web Service — Coming Soon) */}
       <section className="rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
@@ -163,7 +162,7 @@ export function AboutDompetView({
               {t.about.founderDashboardTitle}
             </h3>
           </div>
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-xs font-bold whitespace-nowrap">
             {t.about.founderDashboardStatus}
           </span>
         </div>
@@ -171,34 +170,6 @@ export function AboutDompetView({
         <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
           {t.about.founderDashboardDesc}
         </p>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-          <div className="rounded-2xl bg-slate-50 dark:bg-[#0B1528] p-4 space-y-2">
-            <p className="text-xs font-extrabold text-[#0F1E3D] dark:text-white">
-              {t.about.founderCapabilitiesTitle}
-            </p>
-            <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 list-disc ps-4">
-              {t.about.founderCapabilities.map((cap, i) => (
-                <li key={i}>{cap}</li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="rounded-2xl bg-slate-50 dark:bg-[#0B1528] p-4 space-y-2">
-            <p className="text-xs font-extrabold text-[#0F1E3D] dark:text-white inline-flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-              <span>{t.about.founderSecurityTitle}</span>
-            </p>
-            <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 list-disc ps-4">
-              {t.about.founderSecurityRules.map((rule, i) => (
-                <li key={i}>{rule}</li>
-              ))}
-            </ul>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 pt-1">
-              RBAC: {FOUNDER_AUTH_POLICY.rbacRoleRequired}
-            </p>
-          </div>
-        </div>
 
         <div className="pt-1">
           <button

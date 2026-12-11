@@ -621,10 +621,9 @@ export const ar: TranslationDictionary = {
     instagramAria: 'فتح إنستغرام @itsme.cuya',
     tiktokAria: 'فتح تيك توك @itsme.cuya',
     whatsappAria: 'التواصل عبر واتساب 08172300004',
-    founderDashboardTitle: 'أساس بنية لوحة تحكم المؤسس',
-    founderDashboardStatus: 'بنية جاهزة مستقبلاً · الوضع غير المتصل نشط',
-    founderDashboardDesc:
-      'تم تصميم البنية التحتية للوحة تحكم المؤسس المستقبلية بشكل منفصل دون تفعيل تتبع أو تضمين بيانات دخول في التطبيق.',
+    founderDashboardTitle: "بوابة المؤسس (Founder Portal)",
+    founderDashboardStatus: "الحالة: قريباً",
+    founderDashboardDesc: "بوابة ويب خاصة منفصلة لإدارة المنتج والإحصاءات المجمعة التي تحافظ على الخصوصية. هذه الخدمة غير متاحة بعد.",
     founderCapabilitiesTitle: 'القدرات الإحصائية المخططة',
     founderCapabilities: [
       'إجمالي المستخدمين والنشطين يومياً وشهرياً ومعدل النمو',
@@ -640,7 +639,7 @@ export const ar: TranslationDictionary = {
       'عدم عرض أي أرقام إحصائية وهمية قبل توفر الخادم الرسمي',
       'الأرصدة والمعاملات والديون والملاحظات المالية لا تغادر جهازك أبداً',
     ],
-    openFounderDashboardBtn: "فتح معاينة لوحة تحكم المؤسس",
+    openFounderDashboardBtn: "حول بوابة المؤسس",
   },
   founderAdmin: {
     pageTitle: "لوحة تحكم المؤسس",

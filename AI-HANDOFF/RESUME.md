@@ -1,12 +1,11 @@
 # RESUME — DOMPET DETECTIVE
 
-## 1. Completed Milestone (`DD-FINAL-PRODUCT-POLISH-002`)
-- **Branding Assets & Diagrams:** Added `assets/branding/{hero-banner.png,dompet-detective-mark.png,logo-mark.svg,logo-light.svg,logo-dark.svg}`, `assets/social-preview/dompet-detective-og.png`, `assets/illustrations/{architecture-data-flow.svg,detective-intelligence-hub.svg,privacy-security-layers.svg}`, `public/favicon-32x32.png`, `public/og-preview.png`, and Android adaptive launcher vector update (`ic_launcher_foreground.xml`, `ic_launcher_background.xml`).
-- **Developer Platform Icons & Update Checker Parity:** Replaced Web generic icons (`Saweria`, `Trakteer`, `Website`) and Android text pills (`GH`, `YT`, `WEB`, `SW`, `TR`) with custom brand graphics; hardened Web + Android GitHub Releases Update Checker with 12h auto-check, trusted GitHub `.apk` URL verification, and Android SHA-256 + signing cert check + `FileProvider` install handoff.
-- **Documentation Redesign:** Rebuilt `README.md`, revised `CHANGELOG.md`, added `CONTRIBUTING.md` and `docs/{FEATURES,SECURITY,PRIVACY,INSTALLATION,BACKUP_RESTORE,DRIVE_SYNC,PWA_DEPLOYMENT,ANDROID_VERIFICATION,DEPLOYMENT_REPORT}.md`, consolidated `DEPLOYMENT_VERCEL.md` cleanly, and documented the screenshot & deploy container blockers at `assets/screenshots/README.md`.
+## 1. Completed Milestone (`DD-FINAL-MASTER-ACCEPTANCE-004`)
+- **Square 1:1 Branding & Responsive Screenshot Readiness:** Standardized `assets/branding/app-icon.svg` (`512x512`), `assets/branding/app-icon-512.png` (`512x512`), and `assets/branding/logo-horizontal.svg`; created `assets/screenshots/{mobile,tablet,desktop}/` target directories and responsive capture instructions (`assets/screenshots/README.md`).
+- **Founder Portal Separation (`Coming Soon`):** Isolated end-user Web (`FounderPortalInfoView.tsx`, `AboutView.tsx`, `ProfileView.tsx`) and Android (`AboutDompetScreen.kt`, `values*/strings.xml`) to render strictly an informational **Founder Portal · Status: Coming Soon** privacy boundary card without exposing RBAC internals or fake `--` metrics.
+- **Documentation & Env Audit:** Rewrote `README.md` in strict Logo-First order (112x112 square icon first), cleaned `[Unreleased]` headings in `CHANGELOG.md`, audited `.env.example` (`DISABLE_HMR` dev-only; `firebase-applet-config.json` public client config), and reconciled `FOUNDER_DASHBOARD_ARCHITECTURE.md` + `docs/*`.
 
 ## 2. Next Actions for User (Local Terminal / Android Studio)
-1. Pull updated files from AI Studio into local branch `main` and review `git status` / `git diff`.
-2. Deploy Web PWA on Vercel (`npx vercel --prod` or import `itsmecuya/DompetDetective` in Vercel Dashboard) per [`docs/PWA_DEPLOYMENT.md`](../docs/PWA_DEPLOYMENT.md).
-3. Capture the 16 live screenshots listed in [`assets/screenshots/README.md`](../assets/screenshots/README.md) using your local Chrome & Redmi Note 8 Pro / Emulator.
-4. Run Android unit/lint QA locally (`cd android && ./gradlew testDebugUnitTest lintDebug`) per [`docs/ANDROID_VERIFICATION.md`](../docs/ANDROID_VERIFICATION.md).
+1. Pull updated files from AI Studio into local branch `main`, inspect `git status` / `git diff`, and push cleanly.
+2. Deploy Web PWA on Vercel (`npx vercel --prod` or import `itsmecuya/DompetDetective` in Vercel Dashboard) per [`docs/PWA_DEPLOYMENT.md`](../docs/PWA_DEPLOYMENT.md), and apply the square icon + verified release filter fix to your separate `itsmecuya.vercel.app` portfolio repository.
+3. Capture live screenshots for `assets/screenshots/{mobile,tablet,desktop}/` and run Android Gradle QA (`cd android && ./gradlew testDebugUnitTest lintDebug`) per [`docs/ANDROID_VERIFICATION.md`](../docs/ANDROID_VERIFICATION.md).

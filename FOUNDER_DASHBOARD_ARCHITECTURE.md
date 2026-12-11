@@ -1,29 +1,36 @@
-# DOMPET DETECTIVE — Founder Dashboard Architecture Foundation
+# DOMPET DETECTIVE — Separate Private Founder Portal Architecture
 
 **Founder & Creator:** SURYA ALFARIZKY (`ITSME.CUYA`)  
 **Product:** DOMPET DETECTIVE — *"Misi Kecil, Keuangan Lebih Pintar!"*  
-**Status:** Architecture & Contract Foundation Only (Offline-First Build Active; Backend Not Yet Provisioned)
+**Status:** `Coming Soon` — Planned Separate Private Web Application *(Excluded from End-User Android APK & Public PWA UI)*
 
 ---
 
-## 1. Security Principles (Mandatory)
-1. **Server-Side Authentication & Authorization (RBAC):**
-   - Access to the separate Founder Dashboard must use signed, server-verified sessions (e.g., OIDC / Firebase Auth / short-lived JWT with `founder_admin` custom claim verified by backend middleware / security rules).
-   - **Prohibited:** Client-side username checks (e.g., checking `"ITSME.CUYA"` or `"SURYA ALFARIZKY"`), hardcoded admin passwords, API master tokens, or private keys inside the Android APK or web bundle.
-2. **Zero Personal Financial Data Collection:**
-   - Wallet balances, transactions, savings goals, debt/receivable records, and transaction notes stay **100% on the user's device**.
-   - Opt-in telemetry sanitizers (`sanitizeOptInAggregatePayload` on Web and `FounderAnalyticsSanitizer` on Android) explicitly strip financial fields before any future network transport.
-3. **Consent & Transparency:**
-   - Aggregate metrics require explicit user opt-in and adhere to child privacy protections (`under_13` accounts never send regional/telemetry events).
-4. **Zero Fabricated Metrics:**
-   - Until a real backend service is deployed, client contracts expose explicit `not_configured_offline_first` / `null` values rather than mock numbers.
+## 1. Architectural Separation Principle
+
+The **Founder Portal** is strictly a **separate private administrative web service** (hosted independently from the user-facing Dompet Detective PWA and Android APK):
+
+- **Excluded from End-User Clients:** Neither the Android APK nor the user-facing Web PWA embeds founder authentication screens, administrative routes in production navigation, RBAC secret flags, or fake `--` telemetry cards. End-user **About / Profile** screens display only an informational **`Status: Coming Soon`** overview explaining our zero-financial-PII boundary.
+- **Zero Financial PII Boundary:** Personal wallet balances, transactions, categories, goals, debts, and transaction notes stay **100% on the user's device** (`IndexedDB` / `Room`) and are never transmitted to or stored by the Founder Portal.
 
 ---
 
-## 2. Planned Founder Dashboard Capabilities
-- **Total Users & Active Cohorts:** Aggregate anonymous install counts, DAU, MAU, and 30-day growth rate.
-- **Language & Region Distribution:** Aggregate counts across the 12 supported locales (`id`, `en`, `ms`, `ar`, `es`, `pt`, `fr`, `de`, `ja`, `ko`, `zh-CN`, `hi`) and coarse optional country/province tags (no GPS).
-- **Feature Popularity & App Versions:** Aggregate event counters (`money_mystery`, `savings_wishlist`, `time_machine`, `financial_academy`, `debt_ledger`) grouped by `versionName` and `versionCode`.
-- **Feedback & Bug Reports:** Structured opt-in user bug reports (`category`, `appVersion`, `language`, `mode`, `message`) queued for authenticated founder review.
-- **App Announcements Management:** Server-published read-only announcements fetched optionally by clients when online.
-- **Edition Adoption (Free & Pro):** Future aggregate breakdown between Free and Pro editions while keeping all core literacy & tracking tools free.
+## 2. Security & Access Control Requirements (Separate Web Service)
+
+1. **Dedicated Authentication + MFA + Server RBAC (`founder_admin`):**
+   - Access to the future separate Founder Portal requires authenticated OIDC/Firebase sessions with **multi-factor authentication (MFA)** and server-enforced `founder_admin` RBAC authorization + audit trail logging.
+   - **Prohibited:** Client-side username checks, hardcoded admin passwords, API master tokens, or private keys inside any client bundle or Android APK.
+2. **Opt-In Aggregate Telemetry Only:**
+   - Optional aggregate counters (`sanitizeOptInAggregatePayload` / `FounderAnalyticsSanitizer`) strip all financial fields and honor child safety rules (`under_13` accounts never send regional/telemetry events).
+3. **Zero Fabricated Metrics:**
+   - Client informational contracts remain strictly `Status: Coming Soon` with zero simulated DAU/MAU numbers until an authenticated backend service is launched.
+
+---
+
+## 3. Planned Founder Portal Capabilities (Separate Service)
+
+- **Aggregate User & Cohort Health:** Anonymous opt-in install totals, DAU, MAU, and 30-day cohort retention.
+- **Language & Coarse Region Distribution:** Aggregate breakdown across the 12 supported locales (`id`, `en`, `ms`, `ar`, `es`, `pt`, `fr`, `de`, `ja`, `ko`, `zh-CN`, `hi`) without GPS or device PII.
+- **Feature & App Version Adoption:** Aggregate event counts (`money_mystery`, `savings_wishlist`, `time_machine`, `financial_academy`, `debt_ledger`) by `versionName` and `versionCode`.
+- **Feedback, Bug Triage & Announcements:** Management console for signed-in non-financial bug reports (`firestore.rules` validated) and read-only public release announcements.
+- **Free vs. Pro Edition Breakdown:** Future aggregate edition metrics while keeping core personal finance & literacy tools **100% free**.

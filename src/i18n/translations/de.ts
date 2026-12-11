@@ -621,10 +621,9 @@ export const de: TranslationDictionary = {
     instagramAria: 'Instagram @itsme.cuya öffnen',
     tiktokAria: 'TikTok @itsme.cuya öffnen',
     whatsappAria: 'Über WhatsApp 08172300004 schreiben',
-    founderDashboardTitle: 'Architektur-Grundlage für das Gründer-Dashboard',
-    founderDashboardStatus: 'Architektur Vorbereitet · Offline-Modus Aktiv',
-    founderDashboardDesc:
-      'Architektur für ein separates zukünftiges Gründer-Dashboard ohne aktive Telemetrie oder eingebettete Admin-Zugangsdaten.',
+    founderDashboardTitle: "Founder Portal",
+    founderDashboardStatus: "Status: Demnächst verfügbar",
+    founderDashboardDesc: "Ein separates privates Webportal für Produktverwaltung und datenschutzfreundliche aggregierte Einblicke. Dieser Dienst ist noch nicht verfügbar.",
     founderCapabilitiesTitle: 'Geplante Aggregierte Funktionen',
     founderCapabilities: [
       'Gesamtnutzer, täglich/monatlich aktive Nutzer (DAU / MAU) & Wachstum',
@@ -640,7 +639,7 @@ export const de: TranslationDictionary = {
       'Keine erfundenen Statistikzahlen ohne angebundenes echtes Backend',
       'Kontostände, Transaktionen, Schulden und Notizen verlassen niemals Ihr Gerät',
     ],
-    openFounderDashboardBtn: "Gründer-Dashboard-Vorschau öffnen",
+    openFounderDashboardBtn: "Über das Founder Portal",
   },
   founderAdmin: {
     pageTitle: "Gründer-Dashboard",

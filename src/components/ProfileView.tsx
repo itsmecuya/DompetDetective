@@ -11,7 +11,7 @@ import {
 import { LanguagePreference, useI18n } from '../i18n';
 import { AboutView } from './AboutView';
 import { SupportDevelopmentView } from './SupportDevelopmentView';
-import { FounderDashboard } from '../founder/admin/FounderDashboard';
+import { FounderPortalInfoView } from './FounderPortalInfoView';
 import { DriveBackupPanel } from './DriveBackupPanel';
 import { LocalVaultBackupCard } from './LocalVaultBackupCard';
 import { FeedbackModal } from './FeedbackModal';
@@ -219,7 +219,7 @@ export function ProfileView({
   }
 
   if (subView === 'founderAdmin') {
-    return <FounderDashboard onBack={() => setSubView('about')} />;
+    return <FounderPortalInfoView onBack={() => setSubView('about')} />;
   }
 
   if (subView === 'support') {

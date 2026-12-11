@@ -650,4 +650,11 @@
     <string name="about_retry_download_btn">Coba Lagi</string>
     <string name="about_downloading_apk_pct">Mengunduh APK terverifikasi (%1$d%%)…</string>
     <string name="about_grant_install_permission">Izinkan pemasangan APK di Pengaturan terlebih dahulu</string>
+    <string name="about_founder_portal_title">Founder Portal</string>
+    <string name="about_founder_portal_status">Status: Segera Hadir (Coming Soon)</string>
+    <string name="about_founder_portal_desc">Dikembangkan sebagai layanan web privat terpisah di luar aplikasi pengguna — tanpa mengirim saldo, transaksi, atau catatan keuangan dari perangkat Anda.</string>
+    <string name="about_founder_portal_btn">Tentang Founder Portal</string>
+    <string name="about_founder_portal_dialog_title">Founder Portal · Segera Hadir</string>
+    <string name="about_founder_portal_dialog_body">Founder Portal sedang disiapkan terpisah sebagai aplikasi web privat dan tidak disertakan di dalam aplikasi Android maupun PWA pengguna.\n\nJaminan Privasi: Saldo, transaksi, utang, dompet, dan catatan Anda tetap 100% tersimpan lokal di perangkat Anda.</string>
+    <string name="about_founder_portal_close">Tutup</string>
 </resources>

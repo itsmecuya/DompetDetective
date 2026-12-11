@@ -620,10 +620,9 @@ export const ja: TranslationDictionary = {
     instagramAria: 'Instagram @itsme.cuya を開く',
     tiktokAria: 'TikTok @itsme.cuya を開く',
     whatsappAria: 'WhatsApp 08172300004 で連絡',
-    founderDashboardTitle: 'ファウンダーダッシュボード設計基盤',
-    founderDashboardStatus: '将来用アーキテクチャ準備済み・オフライン動作中',
-    founderDashboardDesc:
-      '将来の独立したファウンダーダッシュボード向け基盤。現在はテレメトリや管理者認証情報をアプリ内に保存していません。',
+    founderDashboardTitle: "Founder Portal",
+    founderDashboardStatus: "ステータス：近日公開 (Coming Soon)",
+    founderDashboardDesc: "製品管理とプライバシー保護された集計インサイト向けの独立した専用Webポータルです。このサービスはまだ利用できません。",
     founderCapabilitiesTitle: '予定されている集計機能',
     founderCapabilities: [
       '総ユーザー数、日間/月間アクティブ数（DAU / MAU）と成長率',
@@ -639,7 +638,7 @@ export const ja: TranslationDictionary = {
       'バックエンド未接続時に架空の統計数値は一切表示しません',
       '残高、取引、負債、メモなどの個人データは端末外へ送信されません',
     ],
-    openFounderDashboardBtn: "ファウンダー管理画面プレビューを開く",
+    openFounderDashboardBtn: "Founder Portal について",
   },
   founderAdmin: {
     pageTitle: "ファウンダーダッシュボード",

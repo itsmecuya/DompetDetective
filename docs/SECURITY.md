@@ -35,6 +35,8 @@ Dompet Detective is built around a strict **local-first, zero-custody security m
 
 ---
 
+- **Founder Portal Isolation:** Administrative analytics and moderation belong exclusively to a separate private web service (`Status: Coming Soon`, see [`FOUNDER_DASHBOARD_ARCHITECTURE.md`](../FOUNDER_DASHBOARD_ARCHITECTURE.md)); neither the Android APK nor user PWA embeds admin credentials or RBAC bypass controls.
+
 ## 4. Reporting Security Issues
 
-If you discover a security concern, please contact the developer privately via official channels listed in [`README.md`](../README.md#developer--official-channels) before public disclosure.
+If you discover a security concern, please contact the developer privately via official channels listed in [`README.md`](../README.md#developer-profile) before public disclosure.

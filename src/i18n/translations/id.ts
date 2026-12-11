@@ -621,10 +621,9 @@ export const id: TranslationDictionary = {
     instagramAria: 'Buka Instagram @itsme.cuya',
     tiktokAria: 'Buka TikTok @itsme.cuya',
     whatsappAria: 'Hubungi WhatsApp 08172300004',
-    founderDashboardTitle: 'Fondasi Arsitektur Founder Dashboard',
-    founderDashboardStatus: 'Arsitektur Disiapkan · Mode Offline Aktif',
-    founderDashboardDesc:
-      'Fondasi arsitektur untuk dashboard founder terpisah di tahap berikutnya tanpa mengaktifkan telemetri atau menyimpan kredensial admin di aplikasi.',
+    founderDashboardTitle: "Founder Portal",
+    founderDashboardStatus: "Status: Segera Hadir (Coming Soon)",
+    founderDashboardDesc: "Portal web privat terpisah untuk manajemen produk dan wawasan agregat tanpa data finansial pribadi. Layanan ini belum tersedia.",
     founderCapabilitiesTitle: 'Rencana Fasilitas Agregat',
     founderCapabilities: [
       'Statistik total pengguna, pengguna aktif harian/bulanan (DAU / MAU) & pertumbuhan',
@@ -640,7 +639,7 @@ export const id: TranslationDictionary = {
       'Tidak ada angka statistik palsu sebelum backend resmi tersedia',
       'Saldo, transaksi, utang, dan catatan keuangan pengguna tidak pernah dikirim ke analitik',
     ],
-    openFounderDashboardBtn: "Buka Pratinjau Founder Dashboard",
+    openFounderDashboardBtn: "Tentang Founder Portal",
   },
   founderAdmin: {
     pageTitle: "Founder Dashboard",

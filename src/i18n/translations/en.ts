@@ -621,10 +621,9 @@ export const en: TranslationDictionary = {
     instagramAria: 'Open Instagram @itsme.cuya',
     tiktokAria: 'Open TikTok @itsme.cuya',
     whatsappAria: 'Chat via WhatsApp 08172300004',
-    founderDashboardTitle: 'Founder Dashboard Architecture Foundation',
-    founderDashboardStatus: 'Planned Architecture · Offline Build Active',
-    founderDashboardDesc:
-      'Architecture prepared for a separate future Founder Dashboard without activating telemetry or storing admin credentials inside the app.',
+    founderDashboardTitle: "Founder Portal",
+    founderDashboardStatus: "Status: Coming Soon",
+    founderDashboardDesc: "A separate private web portal for product management and privacy-preserving aggregated insights. This service is not yet available.",
     founderCapabilitiesTitle: 'Planned Aggregate Capabilities',
     founderCapabilities: [
       'Total users, daily & monthly active cohorts (DAU / MAU) and growth',
@@ -640,7 +639,7 @@ export const en: TranslationDictionary = {
       'Zero fabricated analytics numbers until a real backend is provisioned',
       'Balances, transactions, debts, and personal notes never leave your device',
     ],
-    openFounderDashboardBtn: "Open Founder Dashboard Preview",
+    openFounderDashboardBtn: "About Founder Portal",
   },
   founderAdmin: {
     pageTitle: "Founder Dashboard",

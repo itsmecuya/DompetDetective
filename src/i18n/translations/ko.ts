@@ -620,10 +620,9 @@ export const ko: TranslationDictionary = {
     instagramAria: 'Instagram @itsme.cuya 열기',
     tiktokAria: 'TikTok @itsme.cuya 열기',
     whatsappAria: 'WhatsApp 08172300004 채팅',
-    founderDashboardTitle: '파운더 대시보드 아키텍처 기반',
-    founderDashboardStatus: '향후 확장용 아키텍처 · 오프라인 모드 활성',
-    founderDashboardDesc:
-      '향후 별도 파운더 대시보드를 위한 아키텍처 기반입니다. 현재 앱 내 원격 수집이나 관리자 자격 증명은 포함되어 있지 않습니다.',
+    founderDashboardTitle: "Founder Portal",
+    founderDashboardStatus: "상태: 출시 예정 (Coming Soon)",
+    founderDashboardDesc: "제품 관리 및 개인정보를 보호하는 집계 인사이트를 위한 별도의 비공개 웹 포털입니다. 이 서비스는 아직 제공되지 않습니다.",
     founderCapabilitiesTitle: '예정된 집계 기능',
     founderCapabilities: [
       '전체 사용자, 일간/월간 활성 사용자(DAU / MAU) 및 성장 추이',
@@ -639,7 +638,7 @@ export const ko: TranslationDictionary = {
       '실제 백엔드 연결 전 가짜 통계 수치 생성 금지',
       '잔액, 거래, 부채 및 개인 메모는 기기 밖으로 절대 전송되지 않음',
     ],
-    openFounderDashboardBtn: "파운더 대시보드 미리보기 열기",
+    openFounderDashboardBtn: "Founder Portal 안내",
   },
   founderAdmin: {
     pageTitle: "파운더 대시보드",

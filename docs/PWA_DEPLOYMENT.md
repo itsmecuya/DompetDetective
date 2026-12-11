@@ -26,8 +26,10 @@ Dompet Detective ships pre-configured for **zero-cost static edge hosting on Ver
    - **Framework Preset:** `Vite`
    - **Build Command:** `npm run build`
    - **Output Directory:** `dist`
-4. *(Optional)* Only if enabling Firebase announcements/feedback or Google Auth client IDs, configure public `VITE_*` variables in Vercel Project Settings (never store secrets).
+4. **Environment Variables:** Zero required Vercel secrets or runtime environment variables — `DISABLE_HMR` in `vite.config.ts` is AI Studio dev-only, while public client Firebase identifiers load from [`firebase-applet-config.json`](../firebase-applet-config.json) (`FIREBASE_API_KEY` is not required).
 5. Click **Deploy**.
+
+> **Portfolio Release Feed Note (`itsmecuya.vercel.app`):** Surya Alfarizky's personal portfolio website is hosted from a separate repository outside `DompetDetective`. To avoid stretched logos or broken release-feed entries there, reference `./assets/branding/app-icon-512.png` (or square `app-icon.svg`) inside a fixed `aspect-square` container and render verified official releases only.
 
 ### Option B — Vercel CLI
 ```bash

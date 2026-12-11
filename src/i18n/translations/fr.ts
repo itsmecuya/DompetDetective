@@ -621,10 +621,9 @@ export const fr: TranslationDictionary = {
     instagramAria: 'Ouvrir Instagram @itsme.cuya',
     tiktokAria: 'Ouvrir TikTok @itsme.cuya',
     whatsappAria: 'Contacter sur WhatsApp 08172300004',
-    founderDashboardTitle: 'Base d’Architecture du Tableau Fondateur',
-    founderDashboardStatus: 'Architecture Préparée · Mode Hors Ligne Actif',
-    founderDashboardDesc:
-      'Architecture prévue pour un tableau de bord fondateur séparé à l’avenir, sans télémétrie active ni identifiants intégrés dans l’application.',
+    founderDashboardTitle: "Founder Portal",
+    founderDashboardStatus: "Statut : Bientôt disponible",
+    founderDashboardDesc: "Un portail web privé distinct dédié à la gestion du produit et aux indicateurs agrégés respectueux de la vie privée. Ce service n’est pas encore disponible.",
     founderCapabilitiesTitle: 'Capacités Agrégées Prévues',
     founderCapabilities: [
       'Nombre total d’utilisateurs, actifs quotidiens/mensuels (DAU / MAU) et croissance',
@@ -640,7 +639,7 @@ export const fr: TranslationDictionary = {
       'Aucune statistique fictive tant qu’aucun serveur réel n’est connecté',
       'Soldes, transactions, dettes et notes privées restent sur votre appareil',
     ],
-    openFounderDashboardBtn: "Ouvrir l’aperçu du Tableau Fondateur",
+    openFounderDashboardBtn: "À propos du Founder Portal",
   },
   founderAdmin: {
     pageTitle: "Tableau de bord Fondateur",

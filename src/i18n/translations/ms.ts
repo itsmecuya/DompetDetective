@@ -621,10 +621,9 @@ export const ms: TranslationDictionary = {
     instagramAria: 'Buka Instagram @itsme.cuya',
     tiktokAria: 'Buka TikTok @itsme.cuya',
     whatsappAria: 'Hubungi WhatsApp 08172300004',
-    founderDashboardTitle: 'Asas Seni Bina Papan Pemuka Pengasas',
-    founderDashboardStatus: 'Seni Bina Disediakan · Mod Luar Talian Aktif',
-    founderDashboardDesc:
-      'Asas seni bina untuk Papan Pemuka Pengasas berasingan pada masa hadapan tanpa mengaktifkan telemetri atau menyimpan kelayakan pentadbir dalam aplikasi.',
+    founderDashboardTitle: "Founder Portal",
+    founderDashboardStatus: "Status: Akan Datang",
+    founderDashboardDesc: "Portal web peribadi berasingan untuk pengurusan produk dan cerapan agregat yang menjaga privasi. Perkhidmatan ini belum tersedia.",
     founderCapabilitiesTitle: 'Keupayaan Agregat Terancang',
     founderCapabilities: [
       'Jumlah pengguna, pengguna aktif harian & bulanan (DAU / MAU) serta pertumbuhan',
@@ -640,7 +639,7 @@ export const ms: TranslationDictionary = {
       'Tiada nombor statistik palsu sebelum pelayan sebenar tersedia',
       'Baki, transaksi, hutang dan nota peribadi tidak pernah meninggalkan peranti anda',
     ],
-    openFounderDashboardBtn: "Buka Pratonton Papan Pemuka Founder",
+    openFounderDashboardBtn: "Tentang Founder Portal",
   },
   founderAdmin: {
     pageTitle: "Papan Pemuka Founder",

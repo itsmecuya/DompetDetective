@@ -1,6 +1,6 @@
 # Deployment Verification Report — Dompet Detective
 
-**Prepared at:** Final Acceptance & Release Readiness (`DD-FINAL-PRODUCT-POLISH-002`)  
+**Prepared at:** Final Master Acceptance (`DD-FINAL-MASTER-ACCEPTANCE-004`)  
 **Target Repository:** `https://github.com/itsmecuya/DompetDetective`
 
 ---
@@ -10,8 +10,9 @@
 | Check | Command | Status | Verified Output |
 |---|---|---|---|
 | TypeScript Strict Check | `npm run lint` (`tsc --noEmit`) | **PASS** | `0` errors |
-| Web Automated Test Suite | `npx tsx --test src/**/*.test.ts` | **PASS** | Automated domain, crypto, sync, i18n, update checker tests pass |
+| Web Automated Test Suite | `npx tsx --test src/**/*.test.ts` | **PASS** | Automated domain, crypto, sync, i18n, update checker, and Founder config tests pass |
 | Firestore Security Rules | `npx eslint firestore.rules` | **PASS** | `0` issues |
+| Environment Variable Audit | `grep` across `src/` & `vite.config.ts` | **PASS** | Zero Vercel secrets required (`DISABLE_HMR` dev-only; `firebase-applet-config.json` public client identifiers) |
 | Production PWA Build | `npm run build` / `compile_applet` | **PASS** | Emits `dist/index.html`, `dist/manifest.webmanifest`, `dist/sw.js`, `dist/og-preview.png`, `dist/favicon-32x32.png`, `dist/pwa-*.png` |
 
 ---
@@ -22,7 +23,7 @@
 |---|---|---|
 | **Vercel CLI Availability** | **BLOCKED IN CONTAINER** | `vercel` and `gh` CLIs are not installed in the AI Studio execution container, and no Vercel authentication token is configured. |
 | **Live Production URL** | **NOT DEPLOYED AUTOMATICALLY** | No synthetic or guessed `*.vercel.app` domain is reported. Complete deployment by importing `itsmecuya/DompetDetective` in the Vercel Dashboard or running `npx vercel --prod` locally (see [`docs/PWA_DEPLOYMENT.md`](./PWA_DEPLOYMENT.md)). |
-| **Official Live Preview Status** | **READY FOR VERCEL DEPLOY** | `vercel.json`, PWA Workbox `sw.js`, manifest, favicon, and OG image tags are verified inside production `dist/`. |
+| **External Portfolio Release Feed (`itsmecuya.vercel.app`)** | **EXTERNAL REPO (NOT IN WORKSPACE)** | `itsmecuya.vercel.app` resides in a separate repository; square `1:1` icon assets (`assets/branding/app-icon-512.png`, `app-icon.svg`) are published in `DompetDetective` for clean integration. |
 
 ---
 

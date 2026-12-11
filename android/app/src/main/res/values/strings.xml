@@ -650,4 +650,11 @@
     <string name="about_retry_download_btn" tools:ignore="MissingTranslation">Retry Download</string>
     <string name="about_downloading_apk_pct" tools:ignore="MissingTranslation">Downloading verified APK (%1$d%%)…</string>
     <string name="about_grant_install_permission" tools:ignore="MissingTranslation">Allow APK install permission in Settings first</string>
+    <string name="about_founder_portal_title" tools:ignore="MissingTranslation">Founder Portal</string>
+    <string name="about_founder_portal_status" tools:ignore="MissingTranslation">Status: Coming Soon</string>
+    <string name="about_founder_portal_desc" tools:ignore="MissingTranslation">Built as a separate private web service outside this user app — zero financial records, balances, or transaction notes ever leave your device.</string>
+    <string name="about_founder_portal_btn" tools:ignore="MissingTranslation">About Founder Portal</string>
+    <string name="about_founder_portal_dialog_title" tools:ignore="MissingTranslation">Founder Portal · Coming Soon</string>
+    <string name="about_founder_portal_dialog_body" tools:ignore="MissingTranslation">Founder Portal is developed separately as a private administrative web application and is not embedded inside the Android app or user PWA.\n\nPrivacy Guarantee: Your balances, transactions, debts, wallets, and notes remain 100% locally on your device.</string>
+    <string name="about_founder_portal_close" tools:ignore="MissingTranslation">Close</string>
 </resources>

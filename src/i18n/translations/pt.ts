@@ -621,10 +621,9 @@ export const pt: TranslationDictionary = {
     instagramAria: 'Abrir Instagram @itsme.cuya',
     tiktokAria: 'Abrir TikTok @itsme.cuya',
     whatsappAria: 'Conversar no WhatsApp 08172300004',
-    founderDashboardTitle: 'Fundação de Arquitetura do Painel do Fundador',
-    founderDashboardStatus: 'Arquitetura Planejada · Modo Offline Ativo',
-    founderDashboardDesc:
-      'Base arquitetural preparada para um painel separado do fundador no futuro, sem ativar telemetria ou guardar credenciais administrativas no app.',
+    founderDashboardTitle: "Founder Portal",
+    founderDashboardStatus: "Status: Em Breve",
+    founderDashboardDesc: "Um portal web privado separado para gestão de produto e métricas agregadas que preservam a privacidade. Este serviço ainda não está disponível.",
     founderCapabilitiesTitle: 'Recursos Agregados Planejados',
     founderCapabilities: [
       'Total de usuários, ativos diários e mensais (DAU / MAU) e crescimento',
@@ -640,7 +639,7 @@ export const pt: TranslationDictionary = {
       'Nenhum número estatístico falso antes de haver um backend real',
       'Saldos, transações, dívidas e notas pessoais nunca saem do seu dispositivo',
     ],
-    openFounderDashboardBtn: "Abrir prévia do Painel do Fundador",
+    openFounderDashboardBtn: "Sobre o Founder Portal",
   },
   founderAdmin: {
     pageTitle: "Painel do Fundador",

@@ -620,10 +620,9 @@ export const zhCN: TranslationDictionary = {
     instagramAria: '打开 Instagram @itsme.cuya',
     tiktokAria: '打开 TikTok @itsme.cuya',
     whatsappAria: '通过 WhatsApp 08172300004 联系',
-    founderDashboardTitle: '创始人仪表盘架构基础',
-    founderDashboardStatus: '架构已就绪 · 离线模式运行中',
-    founderDashboardDesc:
-      '为未来独立的创始人后台预留的架构设计，当前离线版不会启用遥测或在客户端内保存管理员凭据。',
+    founderDashboardTitle: "Founder Portal",
+    founderDashboardStatus: "状态：即将推出 (Coming Soon)",
+    founderDashboardDesc: "用于产品管理与隐私保护聚合洞察的独立私有 Web 门户。该服务尚未上线。",
     founderCapabilitiesTitle: '规划中的聚合能力',
     founderCapabilities: [
       '总用户数、日活/月活（DAU / MAU）与增长趋势',
@@ -639,7 +638,7 @@ export const zhCN: TranslationDictionary = {
       '在未接入真实后端前绝不伪造统计数字',
       '余额、交易、债务与个人笔记永远不会离开您的设备',
     ],
-    openFounderDashboardBtn: "打开创始人面板预览",
+    openFounderDashboardBtn: "关于 Founder Portal",
   },
   founderAdmin: {
     pageTitle: "创始人管理面板",

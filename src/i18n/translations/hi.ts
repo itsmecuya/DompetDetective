@@ -620,10 +620,9 @@ export const hi: TranslationDictionary = {
     instagramAria: 'Instagram @itsme.cuya खोलें',
     tiktokAria: 'TikTok @itsme.cuya खोलें',
     whatsappAria: 'WhatsApp 08172300004 पर चैट करें',
-    founderDashboardTitle: 'फ़ाउंडर डैशबोर्ड आर्किटेक्चर आधार',
-    founderDashboardStatus: 'योजनाबद्ध आर्किटेक्चर · ऑफ़लाइन मोड सक्रिय',
-    founderDashboardDesc:
-      'भविष्य के अलग फ़ाउंडर डैशबोर्ड के लिए तैयार आर्किटेक्चर; इस ऑफ़लाइन ऐप में कोई टेलीमेट्री या एडमिन क्रेडेंशियल सक्रिय नहीं हैं।',
+    founderDashboardTitle: "Founder Portal",
+    founderDashboardStatus: "स्थिति: जल्द आ रहा है (Coming Soon)",
+    founderDashboardDesc: "उत्पाद प्रबंधन और गोपनीयता-सुरक्षित समग्र जानकारी के लिए एक अलग निजी वेब पोर्टल। यह सेवा अभी उपलब्ध नहीं है।",
     founderCapabilitiesTitle: 'योजनाबद्ध समग्र सुविधाएँ',
     founderCapabilities: [
       'कुल उपयोगकर्ता, दैनिक और मासिक सक्रिय उपयोगकर्ता (DAU / MAU) और वृद्धि',
@@ -639,7 +638,7 @@ export const hi: TranslationDictionary = {
       'वास्तविक बैकएंड उपलब्ध होने से पहले कोई नकली आँकड़े नहीं',
       'बैलेंस, लेन-देन, उधार और निजी नोट्स आपके डिवाइस से बाहर कभी नहीं जाते',
     ],
-    openFounderDashboardBtn: "फाउंडर डैशबोर्ड पूर्वावलोकन खोलें",
+    openFounderDashboardBtn: "Founder Portal के बारे में",
   },
   founderAdmin: {
     pageTitle: "फाउंडर डैशबोर्ड",
