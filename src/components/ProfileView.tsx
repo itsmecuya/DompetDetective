@@ -16,6 +16,7 @@ import { DriveBackupPanel } from './DriveBackupPanel';
 import { LocalVaultBackupCard } from './LocalVaultBackupCard';
 import { FeedbackModal } from './FeedbackModal';
 import { PWAInstallButton } from './PWAInstallButton';
+import type { UpdateCheckResult } from '../services/updateChecker';
 import {
   Bot,
   Calendar,
@@ -42,6 +43,8 @@ interface ProfileViewProps {
   onOpenQrisModal: () => void;
   onRestoreBackupState?: (restored: AppState) => void;
   onMutateVaultState?: (updater: (prev: AppState) => AppState) => void;
+  sharedUpdateResult?: UpdateCheckResult | null;
+  onUpdateChecked?: (result: UpdateCheckResult, isManual: boolean) => void;
 }
 
 export function ProfileView({
@@ -52,6 +55,8 @@ export function ProfileView({
   onOpenQrisModal,
   onRestoreBackupState,
   onMutateVaultState,
+  sharedUpdateResult,
+  onUpdateChecked,
 }: ProfileViewProps) {
   const {
     t,
@@ -214,6 +219,8 @@ export function ProfileView({
         onOpenSupportPage={() => setSubView('support')}
         onOpenQrisModal={onOpenQrisModal}
         onOpenFounderDashboard={() => setSubView('founderAdmin')}
+        sharedUpdateResult={sharedUpdateResult}
+        onUpdateChecked={onUpdateChecked}
       />
     );
   }

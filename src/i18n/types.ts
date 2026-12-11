@@ -731,6 +731,12 @@ export interface TranslationDictionary {
     updateErrorStatus: string;
     openReleaseBtn: string;
     downloadApkBtn: string;
+    updateBannerHeadline: string;
+    updateViewDetailsBtn: string;
+    updateLaterBtn: string;
+    updateModalTitle: string;
+    updateVersionCompare: string;
+    updatePublishedLabel: string;
     changelogTitle: string;
     privacyAuditTitle: string;
     liveNoticesTitle: string;

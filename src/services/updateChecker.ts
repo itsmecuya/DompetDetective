@@ -37,8 +37,25 @@ export interface UpdateCheckResult {
 }
 
 const CACHE_KEY = 'dompet_detective_update_check_v2';
+const SNOOZE_KEY = 'dompet_detective_update_dismiss_v1';
 export const UPDATE_CHECK_THROTTLE_MS = 12 * 60 * 60 * 1000; // 12 hours
+export const UPDATE_SNOOZE_MS = 24 * 60 * 60 * 1000; // 24 hours
 const DEFAULT_MIN_ANDROID_SDK = 26;
+
+export interface SnoozedUpdateRecord {
+  version: string;
+  snoozedUntilMs: number;
+}
+
+export function isValidSemverTag(tag: string | null | undefined): boolean {
+  if (!tag || typeof tag !== 'string') return false;
+  return /^v?\d+(?:\.\d+){1,2}(?:-[0-9A-Za-z.-]+)?$/.test(tag.trim());
+}
+
+export function isPrereleaseTag(tag: string | null | undefined): boolean {
+  if (!tag || typeof tag !== 'string') return false;
+  return /^v?\d+(?:\.\d+){1,2}-[0-9A-Za-z.-]+$/.test(tag.trim());
+}
 
 export function compareSemver(a: string, b: string): number {
   const parse = (v: string) =>
@@ -114,8 +131,51 @@ export function parseGitHubReleasePayload(
   nowIso: string = new Date().toISOString()
 ): UpdateCheckResult {
   const fallbackReleaseUrl = `${FOUNDER_IDENTITY.githubRepoUrl}/releases`;
-  const tag = (data.tag_name ?? currentVersion).trim();
-  const latestVersion = tag.replace(/^v/i, '');
+  if (!data || typeof data !== 'object') {
+    return {
+      status: 'error',
+      currentVersion,
+      latestVersion: null,
+      releaseUrl: fallbackReleaseUrl,
+      checkedAtIso: nowIso,
+      fromCache: false,
+      errorMessage: 'Malformed GitHub release payload',
+    };
+  }
+
+  const rawTag = typeof data.tag_name === 'string' ? data.tag_name.trim() : '';
+  if (!isValidSemverTag(rawTag)) {
+    return {
+      status: 'error',
+      currentVersion,
+      latestVersion: null,
+      releaseUrl: data.html_url || fallbackReleaseUrl,
+      checkedAtIso: nowIso,
+      fromCache: false,
+      errorMessage: 'Invalid or missing release version tag',
+    };
+  }
+
+  if (data.draft === true || data.prerelease === true || isPrereleaseTag(rawTag)) {
+    return {
+      status: 'no_releases',
+      currentVersion,
+      latestVersion: currentVersion,
+      releaseName: data.name || rawTag,
+      releaseUrl: data.html_url || fallbackReleaseUrl,
+      publishedAtIso: data.published_at,
+      releaseNotes: '',
+      apkAssetUrl: null,
+      apkAssetName: null,
+      apkAssetSizeBytes: null,
+      apkSha256: null,
+      minAndroidSdk: DEFAULT_MIN_ANDROID_SDK,
+      checkedAtIso: nowIso,
+      fromCache: false,
+    };
+  }
+
+  const latestVersion = rawTag.replace(/^v/i, '');
   const assets = Array.isArray(data.assets) ? data.assets : [];
 
   const apkAsset =
@@ -132,7 +192,7 @@ export function parseGitHubReleasePayload(
     status: cmp > 0 ? 'update_available' : 'up_to_date',
     currentVersion,
     latestVersion,
-    releaseName: data.name || tag,
+    releaseName: data.name || rawTag,
     releaseUrl: data.html_url || fallbackReleaseUrl,
     publishedAtIso: data.published_at,
     releaseNotes: bodyNotes.slice(0, 1200),
@@ -146,13 +206,96 @@ export function parseGitHubReleasePayload(
   };
 }
 
-function readCachedResult(nowMs: number = Date.now()): UpdateCheckResult | null {
-  if (typeof window === 'undefined') return null;
+function getStorage(storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>): Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null {
+  if (storage) return storage;
+  if (typeof window !== 'undefined' && window.localStorage) return window.localStorage;
+  return null;
+}
+
+export function readDismissedUpdate(
+  nowMs: number = Date.now(),
+  storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+): SnoozedUpdateRecord | null {
+  const store = getStorage(storage);
+  if (!store) return null;
   try {
-    const raw = window.localStorage.getItem(CACHE_KEY);
+    const raw = store.getItem(SNOOZE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as SnoozedUpdateRecord;
+    if (!parsed || typeof parsed.version !== 'string' || typeof parsed.snoozedUntilMs !== 'number') {
+      return null;
+    }
+    if (nowMs >= parsed.snoozedUntilMs) {
+      store.removeItem(SNOOZE_KEY);
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function dismissUpdateLater(
+  version: string,
+  nowMs: number = Date.now(),
+  storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+): SnoozedUpdateRecord | null {
+  if (!version.trim()) return null;
+  const record: SnoozedUpdateRecord = {
+    version: version.trim().replace(/^v/i, ''),
+    snoozedUntilMs: nowMs + UPDATE_SNOOZE_MS,
+  };
+  const store = getStorage(storage);
+  if (store) {
+    try {
+      store.setItem(SNOOZE_KEY, JSON.stringify(record));
+    } catch {
+      // Ignore storage quota issues cleanly
+    }
+  }
+  return record;
+}
+
+export function clearUpdateDismissal(
+  storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+): void {
+  const store = getStorage(storage);
+  if (!store) return;
+  try {
+    store.removeItem(SNOOZE_KEY);
+  } catch {
+    // Ignore storage removal errors
+  }
+}
+
+export function shouldShowUpdateNotification(
+  result: UpdateCheckResult | null | undefined,
+  nowMs: number = Date.now(),
+  storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+): boolean {
+  if (!result || result.status !== 'update_available' || !result.latestVersion) {
+    return false;
+  }
+  if (compareSemver(result.latestVersion, result.currentVersion) <= 0) {
+    return false;
+  }
+  const dismissed = readDismissedUpdate(nowMs, storage);
+  if (!dismissed) return true;
+  // Re-notify immediately if a newer version than the snoozed version is released
+  return compareSemver(result.latestVersion, dismissed.version) > 0;
+}
+
+export function readCachedUpdateResult(
+  nowMs: number = Date.now(),
+  storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+): UpdateCheckResult | null {
+  const store = getStorage(storage);
+  if (!store) return null;
+  try {
+    const raw = store.getItem(CACHE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as UpdateCheckResult;
-    if (!parsed || !parsed.checkedAtIso) return null;
+    if (!parsed || !parsed.checkedAtIso || parsed.status === 'error') return null;
     const ageMs = nowMs - Date.parse(parsed.checkedAtIso);
     if (ageMs >= 0 && ageMs < UPDATE_CHECK_THROTTLE_MS) {
       return { ...parsed, fromCache: true };
@@ -163,10 +306,15 @@ function readCachedResult(nowMs: number = Date.now()): UpdateCheckResult | null 
   }
 }
 
-function writeCachedResult(result: UpdateCheckResult): void {
-  if (typeof window === 'undefined') return;
+function writeCachedResult(
+  result: UpdateCheckResult,
+  storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+): void {
+  if (result.status === 'error') return;
+  const store = getStorage(storage);
+  if (!store) return;
   try {
-    window.localStorage.setItem(CACHE_KEY, JSON.stringify(result));
+    store.setItem(CACHE_KEY, JSON.stringify(result));
   } catch {
     // Ignore storage quota issues cleanly
   }
@@ -177,20 +325,26 @@ export function getLatestReleasesApiUrl(): string {
 }
 
 export async function checkForAppUpdate(
-  options: { force?: boolean; fetchImpl?: typeof fetch } = {}
+  options: {
+    force?: boolean;
+    fetchImpl?: typeof fetch;
+    nowMs?: number;
+    storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+  } = {}
 ): Promise<UpdateCheckResult> {
   const currentVersion = FOUNDER_IDENTITY.appVersion;
   const fallbackReleaseUrl = `${FOUNDER_IDENTITY.githubRepoUrl}/releases`;
   const fetchFn = options.fetchImpl ?? fetch;
+  const nowMs = options.nowMs ?? Date.now();
 
   if (!options.force) {
-    const cached = readCachedResult();
+    const cached = readCachedUpdateResult(nowMs, options.storage);
     if (cached && cached.currentVersion === currentVersion) {
       return cached;
     }
   }
 
-  const nowIso = new Date().toISOString();
+  const nowIso = new Date(nowMs).toISOString();
 
   try {
     const response = await fetchFn(getLatestReleasesApiUrl(), {
@@ -206,7 +360,7 @@ export async function checkForAppUpdate(
         checkedAtIso: nowIso,
         fromCache: false,
       };
-      writeCachedResult(noRel);
+      writeCachedResult(noRel, options.storage);
       return noRel;
     }
 
@@ -224,7 +378,9 @@ export async function checkForAppUpdate(
 
     const data = (await response.json()) as GitHubReleaseApiPayload;
     const result = parseGitHubReleasePayload(data, currentVersion, nowIso);
-    writeCachedResult(result);
+    if (result.status !== 'error') {
+      writeCachedResult(result, options.storage);
+    }
     return result;
   } catch (err) {
     return {

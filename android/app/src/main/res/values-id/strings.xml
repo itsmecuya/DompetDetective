@@ -657,4 +657,15 @@
     <string name="about_founder_portal_dialog_title">Founder Portal · Segera Hadir</string>
     <string name="about_founder_portal_dialog_body">Founder Portal sedang disiapkan terpisah sebagai aplikasi web privat dan tidak disertakan di dalam aplikasi Android maupun PWA pengguna.\n\nJaminan Privasi: Saldo, transaksi, utang, dompet, dan catatan Anda tetap 100% tersimpan lokal di perangkat Anda.</string>
     <string name="about_founder_portal_close">Tutup</string>
+    <string name="update_channel_name">Pembaruan Aplikasi</string>
+    <string name="update_channel_desc">Memberi tahu saat rilis resmi baru Dompet Detective tersedia di GitHub.</string>
+    <string name="update_notif_title">Dompet Detective v%1$s Tersedia</string>
+    <string name="update_notif_body">Versi terpasang v%1$s -> Terbaru v%2$s. Ketuk untuk melihat detail rilis atau perbarui.</string>
+    <string name="update_banner_title">Pembaruan v%1$s Tersedia (Saat ini: v%2$s)</string>
+    <string name="update_view_details_btn">Lihat Detail</string>
+    <string name="update_later_btn">Nanti</string>
+    <string name="update_detail_dialog_title">Pembaruan Tersedia · v%1$s</string>
+    <string name="update_detail_version_compare">Terpasang: v%1$s -> Terbaru: v%2$s</string>
+    <string name="update_detail_published">Dirilis pada: %1$s</string>
+    <string name="update_detail_download_btn">Download Update</string>
 </resources>

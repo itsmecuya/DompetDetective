@@ -77,8 +77,36 @@ object AndroidUpdateChecker {
     private const val PREFS_NAME = "dompet_detective_update_prefs"
     private const val KEY_LAST_CHECK_MS = "last_check_ms"
     private const val KEY_CACHED_JSON = "cached_release_json"
-    private const val THROTTLE_WINDOW_MS = 12L * 60L * 60L * 1000L
+    private const val KEY_SNOOZED_VERSION = "snoozed_version"
+    private const val KEY_SNOOZED_UNTIL_MS = "snoozed_until_ms"
+    internal const val THROTTLE_WINDOW_MS = 12L * 60L * 60L * 1000L
+    internal const val SNOOZE_WINDOW_MS = 24L * 60L * 60L * 1000L
     private const val DEFAULT_MIN_SDK = 26
+
+    fun getInstalledVersionName(context: Context): String {
+        return runCatching {
+            val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                context.packageManager.getPackageInfo(
+                    context.packageName,
+                    PackageManager.PackageInfoFlags.of(0)
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                context.packageManager.getPackageInfo(context.packageName, 0)
+            }
+            info.versionName?.takeIf { isValidSemverTag(it) } ?: FounderIdentity.APP_VERSION
+        }.getOrDefault(FounderIdentity.APP_VERSION)
+    }
+
+    fun isValidSemverTag(tag: String?): Boolean {
+        if (tag.isNullOrBlank()) return false
+        return Regex("""^v?\d+(?:\.\d+){1,2}(?:-[0-9A-Za-z.-]+)?$""").matches(tag.trim())
+    }
+
+    fun isPrereleaseTag(tag: String?): Boolean {
+        if (tag.isNullOrBlank()) return false
+        return Regex("""^v?\d+(?:\.\d+){1,2}-[0-9A-Za-z.-]+$""").matches(tag.trim())
+    }
 
     fun compareSemver(a: String, b: String): Int {
         val parse: (String) -> List<Int> = { raw ->
@@ -148,11 +176,71 @@ object AndroidUpdateChecker {
         fromCache: Boolean = false
     ): ReleaseMetadata {
         val contract = ReleaseCheckContract(currentVersion = currentVersion)
-        val json = JSONObject(rawJson)
-        val tagName = json.optString("tag_name", currentVersion).trim()
+        val json = runCatching { JSONObject(rawJson) }.getOrElse { err ->
+            return ReleaseMetadata(
+                status = UpdateCheckStatus.ERROR,
+                currentVersion = currentVersion,
+                latestVersion = null,
+                releaseName = "",
+                releaseUrl = contract.releasesPageUrl,
+                publishedAtIso = null,
+                releaseNotes = "",
+                apkAssetUrl = null,
+                apkAssetName = null,
+                apkSizeBytes = null,
+                expectedSha256 = null,
+                minSdk = DEFAULT_MIN_SDK,
+                checkedAtMillis = checkedAtMillis,
+                fromCache = fromCache,
+                errorMessage = err.message ?: "Invalid JSON"
+            )
+        }
+
+        val tagName = json.optString("tag_name", "").trim()
+        val releaseUrl = json.optString("html_url", contract.releasesPageUrl).ifBlank { contract.releasesPageUrl }
+        if (!isValidSemverTag(tagName)) {
+            return ReleaseMetadata(
+                status = UpdateCheckStatus.ERROR,
+                currentVersion = currentVersion,
+                latestVersion = null,
+                releaseName = "",
+                releaseUrl = releaseUrl,
+                publishedAtIso = null,
+                releaseNotes = "",
+                apkAssetUrl = null,
+                apkAssetName = null,
+                apkSizeBytes = null,
+                expectedSha256 = null,
+                minSdk = DEFAULT_MIN_SDK,
+                checkedAtMillis = checkedAtMillis,
+                fromCache = fromCache,
+                errorMessage = "Invalid or missing release version tag"
+            )
+        }
+
+        val isDraft = json.optBoolean("draft", false)
+        val isPrerelease = json.optBoolean("prerelease", false) || isPrereleaseTag(tagName)
+        if (isDraft || isPrerelease) {
+            return ReleaseMetadata(
+                status = UpdateCheckStatus.NO_RELEASES,
+                currentVersion = currentVersion,
+                latestVersion = currentVersion,
+                releaseName = json.optString("name", tagName).ifBlank { tagName },
+                releaseUrl = releaseUrl,
+                publishedAtIso = json.optString("published_at", "").ifBlank { null },
+                releaseNotes = "",
+                apkAssetUrl = null,
+                apkAssetName = null,
+                apkSizeBytes = null,
+                expectedSha256 = null,
+                minSdk = DEFAULT_MIN_SDK,
+                checkedAtMillis = checkedAtMillis,
+                fromCache = fromCache
+            )
+        }
+
         val latestVersion = tagName.removePrefix("v").removePrefix("V")
         val releaseName = json.optString("name", tagName).ifBlank { tagName }
-        val releaseUrl = json.optString("html_url", contract.releasesPageUrl).ifBlank { contract.releasesPageUrl }
         val publishedAt = json.optString("published_at", "").ifBlank { null }
         val body = json.optString("body", "").trim()
 
@@ -202,23 +290,74 @@ object AndroidUpdateChecker {
         )
     }
 
+    fun shouldShowBannerForRelease(
+        metadata: ReleaseMetadata?,
+        snoozedVersion: String?,
+        snoozedUntilMs: Long,
+        nowMs: Long = System.currentTimeMillis()
+    ): Boolean {
+        if (metadata == null || metadata.status != UpdateCheckStatus.UPDATE_AVAILABLE) return false
+        val latest = metadata.latestVersion ?: return false
+        if (compareSemver(latest, metadata.currentVersion) <= 0) return false
+        if (!snoozedVersion.isNullOrBlank() && nowMs < snoozedUntilMs) {
+            return compareSemver(latest, snoozedVersion) > 0
+        }
+        return true
+    }
+
+    fun snoozeUpdateLater(context: Context, version: String, nowMs: Long = System.currentTimeMillis()) {
+        val normalized = version.trim().removePrefix("v").removePrefix("V")
+        if (normalized.isBlank()) return
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_SNOOZED_VERSION, normalized)
+            .putLong(KEY_SNOOZED_UNTIL_MS, nowMs + SNOOZE_WINDOW_MS)
+            .apply()
+    }
+
+    fun clearUpdateSnooze(context: Context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .remove(KEY_SNOOZED_VERSION)
+            .remove(KEY_SNOOZED_UNTIL_MS)
+            .apply()
+    }
+
+    fun shouldShowInAppBanner(
+        context: Context,
+        metadata: ReleaseMetadata?,
+        nowMs: Long = System.currentTimeMillis()
+    ): Boolean {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val snoozedVersion = prefs.getString(KEY_SNOOZED_VERSION, null)
+        val snoozedUntil = prefs.getLong(KEY_SNOOZED_UNTIL_MS, 0L)
+        if (!snoozedVersion.isNullOrBlank() && nowMs >= snoozedUntil) {
+            clearUpdateSnooze(context)
+            return shouldShowBannerForRelease(metadata, null, 0L, nowMs)
+        }
+        return shouldShowBannerForRelease(metadata, snoozedVersion, snoozedUntil, nowMs)
+    }
+
     suspend fun checkLatestRelease(
         context: Context,
         force: Boolean = false
     ): ReleaseMetadata = withContext(Dispatchers.IO) {
-        val contract = ReleaseCheckContract()
+        val installedVersion = getInstalledVersionName(context)
+        val contract = ReleaseCheckContract(currentVersion = installedVersion)
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
         if (!force) {
             val lastCheck = prefs.getLong(KEY_LAST_CHECK_MS, 0L)
             val cachedJson = prefs.getString(KEY_CACHED_JSON, null)
             if (cachedJson != null && (now - lastCheck) in 0L until THROTTLE_WINDOW_MS) {
-                runCatching {
-                    return@withContext parseReleaseJson(
-                        rawJson = cachedJson,
-                        checkedAtMillis = lastCheck,
-                        fromCache = true
-                    )
+                val cachedParsed = parseReleaseJson(
+                    rawJson = cachedJson,
+                    currentVersion = installedVersion,
+                    checkedAtMillis = lastCheck,
+                    fromCache = true
+                )
+                if (cachedParsed.status != UpdateCheckStatus.ERROR) {
+                    return@withContext cachedParsed
                 }
             }
         }
@@ -230,7 +369,7 @@ object AndroidUpdateChecker {
                 connectTimeout = 10_000
                 readTimeout = 12_000
                 setRequestProperty("Accept", "application/vnd.github+json")
-                setRequestProperty("User-Agent", "DompetDetective-Android/${FounderIdentity.APP_VERSION}")
+                setRequestProperty("User-Agent", "DompetDetective-Android/$installedVersion")
             }
             val code = conn.responseCode
             if (code == HttpURLConnection.HTTP_NOT_FOUND) {
@@ -272,12 +411,20 @@ object AndroidUpdateChecker {
             }
 
             val rawJson = conn.inputStream.bufferedReader().use { it.readText() }
-            prefs.edit()
-                .putLong(KEY_LAST_CHECK_MS, now)
-                .putString(KEY_CACHED_JSON, rawJson)
-                .apply()
+            val parsed = parseReleaseJson(
+                rawJson = rawJson,
+                currentVersion = installedVersion,
+                checkedAtMillis = now,
+                fromCache = false
+            )
+            if (parsed.status != UpdateCheckStatus.ERROR) {
+                prefs.edit()
+                    .putLong(KEY_LAST_CHECK_MS, now)
+                    .putString(KEY_CACHED_JSON, rawJson)
+                    .apply()
+            }
 
-            parseReleaseJson(rawJson = rawJson, checkedAtMillis = now, fromCache = false)
+            parsed
         } catch (t: Throwable) {
             ReleaseMetadata(
                 status = UpdateCheckStatus.ERROR,

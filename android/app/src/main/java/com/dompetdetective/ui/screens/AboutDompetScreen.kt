@@ -77,13 +77,15 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
 fun AboutDompetScreen(
     onBack: () -> Unit,
     onOpenSupportScreen: () -> Unit,
-    onOpenQrisDialog: () -> Unit
+    onOpenQrisDialog: () -> Unit,
+    sharedReleaseState: ReleaseMetadata? = null,
+    onReleaseChecked: ((ReleaseMetadata, Boolean) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val downloadController = remember { ApkDownloadController() }
 
-    var releaseState by remember { mutableStateOf<ReleaseMetadata?>(null) }
+    var releaseState by remember { mutableStateOf(sharedReleaseState) }
     var checkingUpdates by remember { mutableStateOf(false) }
     var downloadProgress by remember { mutableStateOf<ApkDownloadProgress?>(null) }
     var downloadError by remember { mutableStateOf<String?>(null) }
@@ -93,6 +95,7 @@ fun AboutDompetScreen(
         val autoRes = AndroidUpdateChecker.checkLatestRelease(context, force = false)
         if (autoRes.status != UpdateCheckStatus.ERROR) {
             releaseState = autoRes
+            onReleaseChecked?.invoke(autoRes, false)
         }
     }
 
@@ -324,7 +327,9 @@ fun AboutDompetScreen(
                                     checkingUpdates = true
                                     downloadError = null
                                     try {
-                                        releaseState = AndroidUpdateChecker.checkLatestRelease(context, force = true)
+                                        val res = AndroidUpdateChecker.checkLatestRelease(context, force = true)
+                                        releaseState = res
+                                        onReleaseChecked?.invoke(res, true)
                                     } finally {
                                         checkingUpdates = false
                                     }

@@ -62,6 +62,15 @@ import { TransactionModal } from './components/TransactionModal';
 import { QrisViewerModal } from './components/QrisViewerModal';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { UpdateNotificationBanner } from './components/UpdateNotification';
+import {
+  UpdateCheckResult,
+  checkForAppUpdate,
+  clearUpdateDismissal,
+  dismissUpdateLater,
+  readCachedUpdateResult,
+  shouldShowUpdateNotification,
+} from './services/updateChecker';
 import { applySupportPermanentDismiss, applySupportSnooze } from './founder/founderConfig';
 import {
   Award,
@@ -87,6 +96,12 @@ export default function App() {
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
   const [justCelebrated, setJustCelebrated] = useState(false);
   const [qrisModalOpen, setQrisModalOpen] = useState(false);
+  const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(() =>
+    readCachedUpdateResult()
+  );
+  const [updateBannerVisible, setUpdateBannerVisible] = useState<boolean>(() =>
+    shouldShowUpdateNotification(readCachedUpdateResult())
+  );
 
   // Hydrate offline-first state
   useEffect(() => {
@@ -106,6 +121,27 @@ export default function App() {
       mounted = false;
     };
   }, []);
+
+  // Throttled (12h) background GitHub Releases check when online
+  useEffect(() => {
+    if (!state?.profile.onboarded) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    let cancelled = false;
+    checkForAppUpdate({ force: false })
+      .then((res) => {
+        if (cancelled) return;
+        if (res.status !== 'error') {
+          setUpdateResult(res);
+          setUpdateBannerVisible(shouldShowUpdateNotification(res));
+        }
+      })
+      .catch(() => {
+        // Offline / rate-limit errors fail silently for background check
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [state?.profile.onboarded]);
 
   const languagePreference: LanguagePreference = state?.profile.languagePreference ?? 'auto';
   const [systemLocaleTick, setSystemLocaleTick] = useState(0);
@@ -949,6 +985,18 @@ export default function App() {
 
         {/* Main Content */}
         <main className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7">
+          {updateResult && (
+            <UpdateNotificationBanner
+              updateResult={updateResult}
+              visible={updateBannerVisible}
+              onDismissLater={() => {
+                if (updateResult.latestVersion) {
+                  dismissUpdateLater(updateResult.latestVersion);
+                }
+                setUpdateBannerVisible(false);
+              }}
+            />
+          )}
           {activeTab === 'home' && (
             <HomeDashboard
               state={activeState}
@@ -1040,6 +1088,16 @@ export default function App() {
               onOpenQrisModal={() => setQrisModalOpen(true)}
               onRestoreBackupState={(restored) => setState(restored)}
               onMutateVaultState={(updater) => setState((prev) => (prev ? updater(prev) : prev))}
+              sharedUpdateResult={updateResult}
+              onUpdateChecked={(nextRes, isManual) => {
+                if (nextRes.status !== 'error') {
+                  setUpdateResult(nextRes);
+                  if (isManual) {
+                    clearUpdateDismissal();
+                  }
+                  setUpdateBannerVisible(shouldShowUpdateNotification(nextRes));
+                }
+              }}
             />
           )}
         </main>

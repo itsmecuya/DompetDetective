@@ -33,6 +33,8 @@ export interface AboutViewProps {
   onOpenSupportPage?: () => void;
   onOpenQrisModal?: () => void;
   onOpenFounderDashboard?: () => void;
+  sharedUpdateResult?: UpdateCheckResult | null;
+  onUpdateChecked?: (result: UpdateCheckResult, isManual: boolean) => void;
 }
 
 export function AboutView({
@@ -40,12 +42,16 @@ export function AboutView({
   onOpenSupportPage,
   onOpenQrisModal,
   onOpenFounderDashboard,
+  sharedUpdateResult,
+  onUpdateChecked,
 }: AboutViewProps) {
   const { t, tr } = useI18n();
   const { authReady, user } = useFirebase();
   const [internalQrisOpen, setInternalQrisOpen] = useState(false);
 
-  const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
+  const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(
+    sharedUpdateResult ?? null
+  );
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [liveAnnouncements, setLiveAnnouncements] = useState<AppAnnouncement[]>([]);
 
@@ -62,6 +68,7 @@ export function AboutView({
       .then((res) => {
         if (!cancelled && res.status !== 'error') {
           setUpdateResult(res);
+          onUpdateChecked?.(res, false);
         }
       })
       .catch(() => {
@@ -70,7 +77,7 @@ export function AboutView({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [onUpdateChecked]);
 
   useEffect(() => {
     if (!authReady || !user) {
@@ -99,6 +106,7 @@ export function AboutView({
     try {
       const res = await checkForAppUpdate({ force });
       setUpdateResult(res);
+      onUpdateChecked?.(res, true);
     } finally {
       setCheckingUpdate(false);
     }

@@ -98,6 +98,12 @@ import com.dompetdetective.ui.theme.DompetTheme
 import com.dompetdetective.ui.theme.NeonGreen
 import com.dompetdetective.ui.viewmodel.DompetUiState
 import com.dompetdetective.ui.viewmodel.DompetViewModel
+import com.dompetdetective.update.AndroidUpdateChecker
+import com.dompetdetective.update.InAppUpdateBanner
+import com.dompetdetective.update.ReleaseDetailDialog
+import com.dompetdetective.update.ReleaseMetadata
+import com.dompetdetective.update.UpdateCheckStatus
+import com.dompetdetective.update.UpdateNotificationManager
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -141,13 +147,20 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
+            val openUpdateFromNotification =
+                intent?.getBooleanExtra(UpdateNotificationManager.EXTRA_OPEN_UPDATE_DIALOG, false) == true
+
             CompositionLocalProvider(
                 LocalLayoutDirection provides layoutDir,
                 LocalConfiguration provides effectiveConfig,
                 LocalContext provides effectiveContext
             ) {
                 DompetTheme(darkTheme = uiState.prefs.darkTheme) {
-                    DompetDetectiveRoot(uiState = uiState, viewModel = viewModel)
+                    DompetDetectiveRoot(
+                        uiState = uiState,
+                        viewModel = viewModel,
+                        openUpdateOnLaunch = openUpdateFromNotification
+                    )
                 }
             }
         }
@@ -168,7 +181,8 @@ class MainActivity : AppCompatActivity() {
 @Composable
 private fun DompetDetectiveRoot(
     uiState: DompetUiState,
-    viewModel: DompetViewModel
+    viewModel: DompetViewModel,
+    openUpdateOnLaunch: Boolean = false
 ) {
     if (!uiState.ready) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -316,6 +330,26 @@ private fun DompetDetectiveRoot(
     var exportEncryptEnabled by remember { mutableStateOf(true) }
     var exportPassphraseInput by remember { mutableStateOf("") }
     var activeExportPassphrase by remember { mutableStateOf<String?>(null) }
+    var releaseMetadata by remember { mutableStateOf<ReleaseMetadata?>(null) }
+    var updateBannerVisible by rememberSaveable { mutableStateOf(false) }
+    var updateDetailDialogOpen by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(uiState.ready, uiState.prefs.onboarded) {
+        if (uiState.ready && uiState.prefs.onboarded) {
+            val res = AndroidUpdateChecker.checkLatestRelease(context, force = false)
+            if (res.status != UpdateCheckStatus.ERROR) {
+                releaseMetadata = res
+                val shouldShow = AndroidUpdateChecker.shouldShowInAppBanner(context, res)
+                updateBannerVisible = shouldShow
+                if (res.status == UpdateCheckStatus.UPDATE_AVAILABLE) {
+                    UpdateNotificationManager.maybePostUpdateNotification(context, res)
+                    if (openUpdateOnLaunch) {
+                        updateDetailDialogOpen = true
+                    }
+                }
+            }
+        }
+    }
 
     LaunchedEffect(uiState.statusNotice) {
         val msg = uiState.statusNotice
@@ -462,9 +496,26 @@ private fun DompetDetectiveRoot(
             }
         }
     ) { innerPadding ->
-        Box(modifier = Modifier.padding(innerPadding)) {
-            when (currentTab) {
-                "home" -> HomeDashboardScreen(
+        Column(modifier = Modifier.padding(innerPadding)) {
+            val activeRelease = releaseMetadata
+            if (activeRelease != null &&
+                updateBannerVisible &&
+                activeRelease.status == UpdateCheckStatus.UPDATE_AVAILABLE
+            ) {
+                InAppUpdateBanner(
+                    release = activeRelease,
+                    onViewDetails = { updateDetailDialogOpen = true },
+                    onDismissLater = {
+                        activeRelease.latestVersion?.let { ver ->
+                            AndroidUpdateChecker.snoozeUpdateLater(context, ver)
+                        }
+                        updateBannerVisible = false
+                    }
+                )
+            }
+            Box(modifier = Modifier.weight(1f)) {
+                when (currentTab) {
+                    "home" -> HomeDashboardScreen(
                     uiState = uiState,
                     onAddTransaction = { type ->
                         editingTx = null
@@ -517,7 +568,18 @@ private fun DompetDetectiveRoot(
                     "about" -> AboutDompetScreen(
                         onBack = { profileSubScreen = "main" },
                         onOpenSupportScreen = { profileSubScreen = "support" },
-                        onOpenQrisDialog = { qrisDialogOpen = true }
+                        onOpenQrisDialog = { qrisDialogOpen = true },
+                        sharedReleaseState = releaseMetadata,
+                        onReleaseChecked = { nextRelease, isManual ->
+                            if (nextRelease.status != UpdateCheckStatus.ERROR) {
+                                releaseMetadata = nextRelease
+                                if (isManual) {
+                                    AndroidUpdateChecker.clearUpdateSnooze(context)
+                                }
+                                updateBannerVisible =
+                                    AndroidUpdateChecker.shouldShowInAppBanner(context, nextRelease)
+                            }
+                        }
                     )
                     "support" -> SupportDevelopmentScreen(
                         onBack = { profileSubScreen = "main" },
@@ -551,6 +613,7 @@ private fun DompetDetectiveRoot(
                     )
                 }
             }
+        }
         }
     }
 
@@ -778,6 +841,22 @@ private fun DompetDetectiveRoot(
                 }
             }
         )
+    }
+
+    if (updateDetailDialogOpen) {
+        releaseMetadata?.let { activeRel ->
+            ReleaseDetailDialog(
+                release = activeRel,
+                onDismiss = { updateDetailDialogOpen = false },
+                onSnoozeLater = {
+                    activeRel.latestVersion?.let { ver ->
+                        AndroidUpdateChecker.snoozeUpdateLater(context, ver)
+                    }
+                    updateBannerVisible = false
+                    updateDetailDialogOpen = false
+                }
+            )
+        }
     }
 
     if (qrisDialogOpen) {

@@ -657,4 +657,15 @@
     <string name="about_founder_portal_dialog_title" tools:ignore="MissingTranslation">Founder Portal · Coming Soon</string>
     <string name="about_founder_portal_dialog_body" tools:ignore="MissingTranslation">Founder Portal is developed separately as a private administrative web application and is not embedded inside the Android app or user PWA.\n\nPrivacy Guarantee: Your balances, transactions, debts, wallets, and notes remain 100% locally on your device.</string>
     <string name="about_founder_portal_close" tools:ignore="MissingTranslation">Close</string>
+    <string name="update_channel_name" tools:ignore="MissingTranslation">App Updates</string>
+    <string name="update_channel_desc" tools:ignore="MissingTranslation">Notifies when a new verified Dompet Detective release is published on GitHub.</string>
+    <string name="update_notif_title" tools:ignore="MissingTranslation">Dompet Detective v%1$s Available</string>
+    <string name="update_notif_body" tools:ignore="MissingTranslation">Current version v%1$s -> Latest v%2$s. Tap to view changelog or update.</string>
+    <string name="update_banner_title" tools:ignore="MissingTranslation">Update v%1$s Available (Current: v%2$s)</string>
+    <string name="update_view_details_btn" tools:ignore="MissingTranslation">View Details</string>
+    <string name="update_later_btn" tools:ignore="MissingTranslation">Later</string>
+    <string name="update_detail_dialog_title" tools:ignore="MissingTranslation">Update Available · v%1$s</string>
+    <string name="update_detail_version_compare" tools:ignore="MissingTranslation">Installed: v%1$s -> Latest: v%2$s</string>
+    <string name="update_detail_published" tools:ignore="MissingTranslation">Published: %1$s</string>
+    <string name="update_detail_download_btn" tools:ignore="MissingTranslation">Download Update</string>
 </resources>
