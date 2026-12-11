@@ -4,11 +4,12 @@
 
 ---
 
-## 1. GitHub Actions CI Status (`DD-ANDROID-CI-FIX-004` -> `DD-ANDROID-DEVICE-TEST-PREP-001`)
+## 1. GitHub Actions CI & Release Status (`DD-ANDROID-CI-FIX-004` -> `DD-OFFICIAL-ANDROID-RELEASE-001`)
 
 - **Android CI API 36 Baseline:** **PASS** (`testDebugUnitTest`: **PASS**, `lintDebug`: **PASS**).
 - **Web/PWA Regression Suite:** **PASS** (`91/91` unit tests, `tsc --noEmit`, `vite build`).
-- **Real-Device Manual QA Status:** **PENDING** — Checklist lengkap tersedia di [`ANDROID_DEVICE_TEST_CHECKLIST.md`](./ANDROID_DEVICE_TEST_CHECKLIST.md) (`DEV-01` s.d. `DEV-43` + pemeriksaan `adb logcat` + prosedur bukti kegagalan `DD-FAIL-<ID>`). Belum ada pengujian perangkat fisik yang dijalankan dari AI Studio.
+- **Official Release Pipeline (`.github/workflows/android-release.yml`):** **READY (NOT TRIGGERED)** — Configured with fail-closed `DD_RELEASE_*` signing in `android/app/build.gradle.kts`, `apksigner` + `aapt2` + `SHA256SUMS.txt` verification, and mandatory two-stage gate (`device_qa_passed` + `publish_github_release` default `false`). Full runbook: [`ANDROID_RELEASE_WORKFLOW.md`](./ANDROID_RELEASE_WORKFLOW.md) · Release notes template: [`RELEASE_NOTES_v2.0.0.md`](./RELEASE_NOTES_v2.0.0.md).
+- **Real-Device Manual QA Status:** **PENDING** — Checklist lengkap tersedia di [`ANDROID_DEVICE_TEST_CHECKLIST.md`](./ANDROID_DEVICE_TEST_CHECKLIST.md) (`DEV-01` s.d. `DEV-43` + pemeriksaan `adb logcat` + prosedur bukti kegagalan `DD-FAIL-<ID>`). Belum ada pengujian perangkat fisik atau release build yang dijalankan dari AI Studio.
 
 ---
 
@@ -16,7 +17,7 @@
 
 - **JDK 17** + **Android Studio** (or Android SDK Command-Line Tools with `compileSdk 36`, AGP `8.9.1`, Gradle `8.11.1`)
 - Physical Android test device (e.g., Redmi Note 8 Pro) with **USB Debugging** enabled, or Android API 26–37 Emulator
-- Full checklists: [`ANDROID_DEVICE_TEST_CHECKLIST.md`](./ANDROID_DEVICE_TEST_CHECKLIST.md), [`ANDROID_PLAY_PROTECT_READINESS_AUDIT.md`](./ANDROID_PLAY_PROTECT_READINESS_AUDIT.md), and [`ANDROID_RELEASE_SAFETY_CHECKLIST.md`](./ANDROID_RELEASE_SAFETY_CHECKLIST.md)
+- Full checklists & runbook: [`ANDROID_RELEASE_WORKFLOW.md`](./ANDROID_RELEASE_WORKFLOW.md), [`ANDROID_DEVICE_TEST_CHECKLIST.md`](./ANDROID_DEVICE_TEST_CHECKLIST.md), [`ANDROID_PLAY_PROTECT_READINESS_AUDIT.md`](./ANDROID_PLAY_PROTECT_READINESS_AUDIT.md), and [`ANDROID_RELEASE_SAFETY_CHECKLIST.md`](./ANDROID_RELEASE_SAFETY_CHECKLIST.md)
 
 ---
 

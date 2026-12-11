@@ -5,6 +5,17 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
+val releaseKeystorePath = System.getenv("DD_RELEASE_KEYSTORE_PATH")?.trim().orEmpty()
+val releaseKeyAlias = System.getenv("DD_RELEASE_KEY_ALIAS")?.trim().orEmpty()
+val releaseKeyPassword = System.getenv("DD_RELEASE_KEY_PASSWORD") ?: ""
+val releaseStorePassword = System.getenv("DD_RELEASE_STORE_PASSWORD") ?: ""
+val hasOfficialReleaseSigning =
+    releaseKeystorePath.isNotEmpty() &&
+    releaseKeyAlias.isNotEmpty() &&
+    releaseKeyPassword.isNotEmpty() &&
+    releaseStorePassword.isNotEmpty() &&
+    file(releaseKeystorePath).isFile
+
 android {
     namespace = "com.dompetdetective"
     compileSdk = 36
@@ -18,9 +29,29 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("release") {
+            if (hasOfficialReleaseSigning) {
+                storeFile = file(releaseKeystorePath)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
+            // Fail-closed: never fall back to debug signing on Release builds
+            signingConfig = if (hasOfficialReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                null
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -86,4 +117,26 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
+}
+
+gradle.taskGraph.whenReady {
+    val releaseTaskNames = setOf(
+        "assembleRelease",
+        "bundleRelease",
+        "packageRelease",
+        "packageReleaseBundle",
+        "signReleaseBundle",
+        "validateSigningRelease",
+        "lintVitalRelease"
+    )
+    val runningReleaseTask = allTasks.any { task ->
+        task.project == project && task.name in releaseTaskNames
+    }
+    if (runningReleaseTask && !hasOfficialReleaseSigning) {
+        throw org.gradle.api.GradleException(
+            "Official release signing credentials are missing or invalid. " +
+            "Set DD_RELEASE_KEYSTORE_PATH (existing keystore file), DD_RELEASE_KEY_ALIAS, " +
+            "DD_RELEASE_KEY_PASSWORD, and DD_RELEASE_STORE_PASSWORD before building a Release artifact."
+        )
+    }
 }
