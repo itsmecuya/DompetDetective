@@ -8,10 +8,9 @@ on:
         required: true
         type: string
       staging_artifact_id:
-        description: 'Optional Staging Artifact ID from the Staging summary for strict artifact-ID pinning'
-        required: false
+        description: 'Exact Staging Artifact ID from the Staging run summary (required for strict artifact-ID pinning)'
+        required: true
         type: string
-        default: ''
       qa_tested_apk_sha256:
         description: 'Exact 64-hex SHA-256 checksum of the staged APK tested on a physical Android device'
         required: true
@@ -104,8 +103,8 @@ jobs:
             echo "::error::Invalid staging_run_id '${STAGING_RUN_ID}'. Expected numeric GitHub Actions run ID."
             exit 1
           fi
-          if [[ -n "${STAGING_ARTIFACT_ID}" && ! "${STAGING_ARTIFACT_ID}" =~ ^[0-9]+$ ]]; then
-            echo "::error::Invalid staging_artifact_id '${STAGING_ARTIFACT_ID}'. Expected numeric artifact ID or blank."
+          if [[ ! "${STAGING_ARTIFACT_ID}" =~ ^[0-9]+$ ]]; then
+            echo "::error::Invalid or missing staging_artifact_id '${STAGING_ARTIFACT_ID}'. Expected numeric GitHub Actions artifact ID."
             exit 1
           fi
 
@@ -209,14 +208,18 @@ jobs:
                   f"::error::Expected exactly 1 non-expired staging artifact ending in '{expected_suffix}' for run {run_id}, found {len(candidates)}."
               )
 
-          artifact = candidates[0]
+          if not pinned_artifact_id or not pinned_artifact_id.isdigit():
+              raise SystemExit("::error::staging_artifact_id is required and must be numeric.")
+
+          exact_matches = [a for a in candidates if str(a.get("id")) == pinned_artifact_id]
+          if len(exact_matches) != 1:
+              raise SystemExit(
+                  f"::error::staging_artifact_id pinning failed: artifact {pinned_artifact_id} was not found among valid non-expired staging artifacts for run {run_id} (found {len(exact_matches)})."
+              )
+
+          artifact = exact_matches[0]
           artifact_id = str(artifact["id"])
           artifact_name = str(artifact["name"])
-
-          if pinned_artifact_id and artifact_id != pinned_artifact_id:
-              raise SystemExit(
-                  f"::error::staging_artifact_id mismatch: provided {pinned_artifact_id}, actual staging artifact ID is {artifact_id}."
-              )
 
           out_path = os.environ["GITHUB_OUTPUT"]
           with open(out_path, "a", encoding="utf-8") as fh:
@@ -225,14 +228,15 @@ jobs:
               fh.write(f"staging_run_attempt={run_attempt}\n")
           PY
 
-      - name: Download Exact Verified Staging Artifact (No Rebuild)
+      - name: Download Exact Verified Staging Artifact (By Artifact ID, No Rebuild)
         uses: actions/download-artifact@v4
         with:
           repository: ${{ github.repository }}
           run-id: ${{ inputs.staging_run_id }}
-          name: ${{ steps.staging_api.outputs.artifact_name }}
+          artifact-ids: ${{ steps.staging_api.outputs.artifact_id }}
           github-token: ${{ github.token }}
           path: release-dist
+          merge-multiple: true
 
       - name: Set up JDK 17 (For apksigner Verification)
         uses: actions/setup-java@v4
@@ -466,14 +470,15 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Download Exact Verified Staging Artifact (No Rebuild)
+      - name: Download Exact Verified Staging Artifact (By Artifact ID, No Rebuild)
         uses: actions/download-artifact@v4
         with:
           repository: ${{ github.repository }}
           run-id: ${{ inputs.staging_run_id }}
-          name: ${{ needs.verify-staging-and-qa.outputs.artifact_name }}
+          artifact-ids: ${{ needs.verify-staging-and-qa.outputs.artifact_id }}
           github-token: ${{ github.token }}
           path: release-dist
+          merge-multiple: true
 
       - name: Re-Verify Checksum, Anti-Replay & Publish Public GitHub Release
         env:

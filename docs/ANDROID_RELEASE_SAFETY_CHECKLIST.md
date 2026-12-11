@@ -54,7 +54,7 @@
 
 ## 9. Android Developer Verification & Distribution Requirements
 - [ ] **[MANUAL]** Register developer identity and signing certificate keys in **Android Developer Console** / **Google Play Console** (mandatory enforcement active in **Indonesia, Brazil, Singapore, and Thailand** since **September 30, 2026** for Android 8+ devices installing non-ADB APKs).
-- [ ] **[MANUAL]** Confirm `.github/workflows/android-release-publish.yml` publishes to `https://github.com/itsmecuya/DompetDetective/releases` **only after** physical device QA passes and `staging_run_id`, `qa_tested_apk_sha256`, `qa_evidence_summary`, `device_qa_passed=true`, and `publish_github_release=true` are supplied for the exact tested staging artifact (zero rebuild, zero re-signing).
+- [ ] **[MANUAL]** Confirm `.github/workflows/android-release-publish.yml` publishes to `https://github.com/itsmecuya/DompetDetective/releases` **only after** physical device QA passes and **all** required inputs (`staging_run_id`, `staging_artifact_id`, `qa_tested_apk_sha256`, `qa_evidence_summary`, `device_qa_passed=true`, and `publish_github_release=true`) are supplied for the exact tested staging artifact (downloaded strictly by `artifact-ids` in both jobs; zero rebuild, zero re-signing).
 
 ## 10. Release Rollback & Backup Safety
 - [ ] **[MANUAL]** Verify upgrading an existing v2.0.0 user install retains all Room SQLite data (`dompet_detective_vault.db`, schema `version = 1`), DataStore settings, and App Lock PIN.
