@@ -92,7 +92,6 @@ jobs:
       - name: Setup Gradle & Cache Wrapper/Dependencies
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-root-directory: android
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
       - name: Grant Execute Permission to Gradle Wrapper
@@ -138,8 +137,6 @@ jobs:
 
       - name: Setup Gradle Cache
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-root-directory: android
 
       - name: Grant Execute Permission to Gradle Wrapper
         working-directory: android

@@ -4,11 +4,16 @@
 
 ---
 
-## 1. GitHub Actions CI Status (`DD-ANDROID-CI-FIX-001`)
+## 1. GitHub Actions CI Status (`DD-ANDROID-CI-FIX-002`)
 
-- **Previous Failure (Run #2, `48845641944`):** Failed on `Initialize Android SDK Environment` with `Warning: Failed to find package 'tools'` because `android-actions/setup-android@v3` defaults to `packages: tools platform-tools`, and the legacy `tools` SDK package has been removed from the Android SDK repository.
-- **Workflow Fix Applied:** Configured `android-actions/setup-android@v3` explicitly with `packages: platform-tools` in `.github/workflows/android-verify.yml` while keeping command-line tools setup (`cmdline-tools`) and subsequent installation of `platforms;android-36`, `build-tools;36.0.0`, and `platform-tools`, JDK 17, Gradle Wrapper `8.11.1` checksum validation, `./gradlew testDebugUnitTest`, and `./gradlew lintDebug`.
-- **Current CI Status:** **PENDING** — Static YAML/config checks pass; live GitHub Actions execution awaits user pull & push to `main`.
+- **Run #2 (`48845641944`) — Fixed:** Explicit `packages: platform-tools` on `android-actions/setup-android@v3` resolved missing legacy `tools` package. In Run #3, SDK initialization, manifest/security checks, and API 36 installation all **PASSED**.
+- **Run #3 (`c62372ee283e26b80deeb18605d348f0aeddb510`) Failure:**
+  - `testDebugUnitTest` failed compilation with 3 `Unresolved reference 'Locale'` errors in `android/app/src/test/java/com/dompetdetective/domain/FinanceMathTest.kt` (lines 155–157); `lintDebug` was skipped due to upstream failure.
+  - Workflow audit also identified unsupported `gradle-root-directory` input on `gradle/actions/setup-gradle@v4` in `.github/workflows/android-verify.yml`.
+- **Fixes Applied (`DD-ANDROID-CI-FIX-002`):**
+  - Added `import java.util.Locale` to `FinanceMathTest.kt` without altering any test logic or assertions.
+  - Removed unsupported `gradle-root-directory: android` input from both `gradle/actions/setup-gradle@v4` steps in `.github/workflows/android-verify.yml`, keeping `working-directory: android` on Gradle steps (`chmod +x gradlew`, `testDebugUnitTest`, `lintDebug`, and optional `workflow_dispatch` API 37 script) plus API 36 SDK, JDK 17, Gradle Wrapper `8.11.1` checksum, cache, concurrency, and no-APK/AAB/release policy intact.
+- **Current CI Status:** **PENDING** — Static YAML & Kotlin import checks pass (no JDK/Gradle in container); live `testDebugUnitTest` and `lintDebug` execution awaits user Pull Changes + Sync/Push to GitHub `main`.
 
 ---
 
