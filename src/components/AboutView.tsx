@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import mascotHappy from '../assets/images/mascot_happy_1796005577040.jpg';
 import { APP_CHANGELOG, APP_PRIVACY_AUDIT } from '../data/changelog';
 import { FOUNDER_IDENTITY, QRIS_CONFIG } from '../founder/founderConfig';
@@ -59,6 +59,9 @@ export function AboutView({
     window.scrollTo(0, 0);
   }, []);
 
+  const onUpdateCheckedRef = useRef(onUpdateChecked);
+  onUpdateCheckedRef.current = onUpdateChecked;
+
   useEffect(() => {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       return;
@@ -68,7 +71,7 @@ export function AboutView({
       .then((res) => {
         if (!cancelled && res.status !== 'error') {
           setUpdateResult(res);
-          onUpdateChecked?.(res, false);
+          onUpdateCheckedRef.current?.(res, false);
         }
       })
       .catch(() => {
@@ -77,7 +80,7 @@ export function AboutView({
     return () => {
       cancelled = true;
     };
-  }, [onUpdateChecked]);
+  }, []);
 
   useEffect(() => {
     if (!authReady || !user) {

@@ -1,6 +1,6 @@
 # Deployment Verification Report — Dompet Detective
 
-**Prepared at:** Final Master Acceptance (`DD-FINAL-MASTER-ACCEPTANCE-004`)  
+**Prepared at:** Release Candidate Verification (`DD-FINAL-RELEASE-CANDIDATE-005`)  
 **Target Repository:** `https://github.com/itsmecuya/DompetDetective`
 
 ---
@@ -10,10 +10,11 @@
 | Check | Command | Status | Verified Output |
 |---|---|---|---|
 | TypeScript Strict Check | `npm run lint` (`tsc --noEmit`) | **PASS** | `0` errors |
-| Web Automated Test Suite | `npx tsx --test src/**/*.test.ts` | **PASS** | Automated domain, crypto, sync, i18n, update checker, and Founder config tests pass |
+| Web Automated Test Suite | `npx tsx --test src/**/*.test.ts` | **PASS** | **91 / 91** domain, crypto, sync, i18n, update checker (12/12), and Founder config tests pass |
 | Firestore Security Rules | `npx eslint firestore.rules` | **PASS** | `0` issues |
-| Environment Variable Audit | `grep` across `src/` & `vite.config.ts` | **PASS** | Zero Vercel secrets required (`DISABLE_HMR` dev-only; `firebase-applet-config.json` public client identifiers) |
-| Production PWA Build | `npm run build` / `compile_applet` | **PASS** | Emits `dist/index.html`, `dist/manifest.webmanifest`, `dist/sw.js`, `dist/og-preview.png`, `dist/favicon-32x32.png`, `dist/pwa-*.png` |
+| Environment Variable Audit | `grep` across `src/` & `vite.config.ts` | **PASS** | Zero Vercel secrets required (`DISABLE_HMR` dev-only; optional `FIREBASE_API_KEY=` placeholder unused by `firebase.ts`; `firebase-applet-config.json` public client identifiers) |
+| Responsive Preview Screenshots | Chromium headless shell (`desktop/`, `tablet/`, `mobile/`) | **PASS** | **21 / 21** verified PNG screenshots captured using synthetic demo data |
+| Production PWA Build | `npm run build` / `compile_applet` | **PASS** | Emits `dist/index.html`, `dist/manifest.webmanifest`, `dist/sw.js`, `dist/workbox-7e5eb42b.js`, `dist/og-preview.png`, `dist/favicon-32x32.png`, `dist/pwa-*.png` |
 
 ---
 

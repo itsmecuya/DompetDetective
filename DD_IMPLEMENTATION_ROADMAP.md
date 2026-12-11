@@ -166,3 +166,11 @@
 - **Acceptance Criteria:** Lighthouse PWA offline pass; nol PII dikirim dalam payload jaringan apa pun.
 - **Complexity:** Sedang (`M`).
 - **DoD:** Audit privasi & keamanan end-to-end lulus; biaya infrastruktur developer tetap Rp0/bulan.
+
+---
+
+## Release Candidate Checkpoint (`DD-FINAL-RELEASE-CANDIDATE-005`)
+
+- **Web Companion & Offline PWA:** **RELEASE CANDIDATE READY** — **91 / 91** `node:test` PASS (termasuk **12 / 12** `updateChecker.test.ts`), `tsc --noEmit` PASS, `eslint firestore.rules` PASS, `vite build` + Workbox PWA PASS, **21 / 21** screenshot responsif nyata (`mobile/` 8, `tablet/` 5, `desktop/` 8) terintegrasi di `README.md`, dan bug stabilitas callback `AboutView.tsx` / `App.tsx` diperbaiki.
+- **Android Native Companion:** Audit statis source Kotlin & XML **PASS** (`UpdateChecker.kt`, `UpdateNotificationManager.kt`, `UpdateBannerComponents.kt`, `MainActivity.kt`, `AboutDompetScreen.kt`, `AndroidManifest.xml`, `file_paths.xml`, paritas `values*/strings.xml`), namun eksekusi `./gradlew testDebugUnitTest lintDebug` serta screenshot emulator/perangkat fisik tetap **BLOCKED IN CONTAINER** (JDK/Gradle/Android SDK tidak tersedia).
+

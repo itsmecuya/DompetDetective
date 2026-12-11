@@ -19,7 +19,7 @@
 
 </div>
 
-> **Real Application Preview Notice:** Live browser and Android device screenshots are currently **not yet captured** in this repository because the build container lacks headless Chromium/Playwright and lacks an Android SDK/emulator. Zero fabricated or synthetic UI screenshots are committed. Capture workflows and responsive target folders (`mobile/`, `tablet/`, `desktop/`) are ready in [`assets/screenshots/README.md`](./assets/screenshots/README.md).
+> **Real Application Preview:** All **21 live Web PWA screenshots** across **Mobile (`390×844`)**, **Tablet (`768×1024`)**, and **Desktop (`1440×900`)** below were captured directly from the running application using **non-PII synthetic demo data** (`?autostart=1`). Native Android hardware/emulator screenshots remain pending local Android SDK verification (see [`docs/ANDROID_VERIFICATION.md`](./docs/ANDROID_VERIFICATION.md)).
 
 **Dompet Detective** is a privacy-first, offline-first personal finance ledger, behavioral **Financial Detective Intelligence Suite (`A–H`)**, adaptive financial literacy academy, and encrypted `DDENC2` backup companion — available as an installable **Web PWA (`React 19 + IndexedDB + Workbox`)** alongside **Android Native (`Kotlin + Jetpack Compose + Room`)**, engineered for **Rp0 developer backend cost** and **zero financial PII** on developer servers.
 
@@ -152,15 +152,40 @@ See [`docs/SECURITY.md`](./docs/SECURITY.md) and [`docs/PRIVACY.md`](./docs/PRIV
 
 ## Responsive Screenshot Gallery
 
-Live screenshots are pending local browser and Android hardware capture (container lacks Chromium/Playwright and Android SDK). Dedicated target directories are prepared under [`assets/screenshots/`](./assets/screenshots/README.md):
+All screenshots below are real captures from the running Web PWA using built-in **non-PII synthetic demo data** (`assets/screenshots/README.md` tracks the full 21-screen inventory).
 
-| Form Factor | Target Directory | Viewport / Device Target | Status |
+### Desktop (`1440×900`)
+| Dashboard & Safe-to-Spend | Payday Budgets & Recurring Rules | Money Mystery & Anomaly Radar |
+|---|---|---|
+| ![Desktop Dashboard](./assets/screenshots/desktop/01-desktop-dashboard.png) | ![Desktop Budgets & Analytics](./assets/screenshots/desktop/02-desktop-analytics.png) | ![Desktop Detective A-H](./assets/screenshots/desktop/03-desktop-detective-a-h.png) |
+
+| Unified What-If & Time Machine | Offline CSV Statement Importer | Adaptive Academy & Missions |
+|---|---|---|
+| ![Desktop What-If Simulator](./assets/screenshots/desktop/04-desktop-what-if.png) | ![Desktop CSV Importer](./assets/screenshots/desktop/05-desktop-csv-importer.png) | ![Desktop Academy](./assets/screenshots/desktop/06-desktop-academy.png) |
+
+| Encrypted `DDENC2` Vault & Drive | Developer Identity & Update Checker |
+|---|---|
+| ![Desktop Settings & Backup](./assets/screenshots/desktop/07-desktop-settings-backup.png) | ![Desktop Developer & Updates](./assets/screenshots/desktop/08-desktop-developer-updates.png) |
+
+### Tablet (`768×1024`)
+| Adaptive Dashboard | Multi-Wallet & Ledger | Money Leak Heatmap (`12x`) |
+|---|---|---|
+| ![Tablet Dashboard](./assets/screenshots/tablet/01-tablet-dashboard.png) | ![Tablet Wallet](./assets/screenshots/tablet/02-tablet-wallet-transactions.png) | ![Tablet Leak Map](./assets/screenshots/tablet/03-tablet-detective-analytics.png) |
+
+| Time Machine & What-If | Profile & Language Settings |
+|---|---|
+| ![Tablet What-If Simulator](./assets/screenshots/tablet/04-tablet-what-if-simulator.png) | ![Tablet Settings](./assets/screenshots/tablet/05-tablet-academy-settings.png) |
+
+### Mobile (`390×844`)
+| Dashboard | Safe-to-Spend Gauge | Multi-Wallet | Payday Budgets |
 |---|---|---|---|
-| **Mobile** | [`assets/screenshots/mobile/`](./assets/screenshots/mobile/) | `390 x 844` (Mobile PWA & Android Phone) | **Ready for local capture** (blocked in container) |
-| **Tablet** | [`assets/screenshots/tablet/`](./assets/screenshots/tablet/) | `768 x 1024` (Responsive Tablet Breakpoint) | **Ready for local capture** (blocked in container) |
-| **Desktop** | [`assets/screenshots/desktop/`](./assets/screenshots/desktop/) | `1440 x 900` (Full Desktop PWA Workspace) | **Ready for local capture** (blocked in container) |
+| ![Mobile Dashboard](./assets/screenshots/mobile/01-mobile-dashboard.png) | ![Mobile Safe-to-Spend](./assets/screenshots/mobile/06-mobile-safe-to-spend.png) | ![Mobile Wallet](./assets/screenshots/mobile/02-mobile-wallet-transactions.png) | ![Mobile Budget Payday](./assets/screenshots/mobile/03-mobile-budget-payday.png) |
 
-Read [`assets/screenshots/README.md`](./assets/screenshots/README.md) for the full 16-screen capture list (`01-dashboard-overview.png` .. `16-about-developer-updates.png`) using non-PII demo data.
+| Case Report Dossier | 6-Axis Financial DNA | Adaptive Academy | Developer & Updates |
+|---|---|---|---|
+| ![Mobile Case Report](./assets/screenshots/mobile/04-mobile-case-report.png) | ![Mobile Financial DNA](./assets/screenshots/mobile/05-mobile-detective-intelligence.png) | ![Mobile Academy](./assets/screenshots/mobile/07-mobile-academy.png) | ![Mobile Developer & Updates](./assets/screenshots/mobile/08-mobile-settings-developer.png) |
+
+Full index & Android local hardware capture steps: [`assets/screenshots/README.md`](./assets/screenshots/README.md).
 
 ---
 
@@ -225,7 +250,7 @@ For Desktop / Android Chrome / iOS Safari install steps and Android APK setup, s
 | Variable | Usage | Required in Vercel Production? | Notes |
 |---|---|---|---|
 | `DISABLE_HMR` | Checked in `vite.config.ts` (`process.env.DISABLE_HMR === 'true'`) to turn off Vite HMR inside hosted dev previews | **No (Dev-only)** | Unused in static `vite build` / Vercel production deployments |
-| `FIREBASE_API_KEY` | **Not referenced anywhere in `src/` or `vite.config.ts`** | **No** | Client Firebase identifiers load directly from [`firebase-applet-config.json`](./firebase-applet-config.json) (public client identifiers protected by `firestore.rules`) |
+| `FIREBASE_API_KEY` | Optional `.env.example` placeholder; **not referenced anywhere in `src/` or `vite.config.ts`** | **No** | Client Firebase identifiers load directly from [`firebase-applet-config.json`](./firebase-applet-config.json) (public client identifiers protected by `firestore.rules`) |
 
 See [`.env.example`](./.env.example).
 
@@ -271,7 +296,7 @@ See [`docs/BACKUP_RESTORE.md`](./docs/BACKUP_RESTORE.md) and [`docs/DRIVE_SYNC.m
 | **Automated Web Suite** | `npx tsx --test src/**/*.test.ts` | **PASS** | Ledger, Multi-Wallet, Detective `A–H`, CSV Importer, `DDENC2`, Drive Sync, Streak Freeze, Update Checker, Founder config, and 12-locale parity |
 | **Firestore Security Rules** | `npx eslint firestore.rules` | **PASS** | `@firebase/eslint-plugin-security-rules` clean |
 | **Production PWA Build** | `npm run build` + `compile_applet` | **PASS** | Emits `dist/manifest.webmanifest`, `dist/sw.js`, PNG & SVG icons, `og-preview.png` |
-| **Browser UI Screenshots** | Mobile / Tablet / Desktop capture | **BLOCKED IN CONTAINER** | Lacks headless Chromium / Playwright / Firefox; run locally per [`assets/screenshots/README.md`](./assets/screenshots/README.md) |
+| **Browser UI Screenshots** | Mobile / Tablet / Desktop capture | **PASS (21/21 Web PWA)** | Real headless Chromium captures (`390×844`, `768×1024`, `1440×900`) committed under [`assets/screenshots/`](./assets/screenshots/README.md) |
 | **Vercel Live Deploy** | `vercel` CLI / token | **BLOCKED IN CONTAINER** | Lacks `vercel` CLI & auth token; `vercel.json` & `dist/` verified ready ([`docs/DEPLOYMENT_REPORT.md`](./docs/DEPLOYMENT_REPORT.md)) |
 | **Android Gradle & Device QA** | `./gradlew testDebugUnitTest lintDebug` & Redmi Note 8 Pro | **PENDING LOCAL VERIFICATION** | Lacks JDK/Android SDK in container; Kotlin sources ready ([`docs/ANDROID_VERIFICATION.md`](./docs/ANDROID_VERIFICATION.md)) |
 

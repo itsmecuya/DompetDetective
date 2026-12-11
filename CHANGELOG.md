@@ -15,8 +15,8 @@ All notable changes across **Dompet Detective (Web PWA & Android Native)** are d
   - Standardized `assets/branding/app-icon.svg` (`512x512`), `assets/branding/app-icon-512.png` (`512x512`), `assets/branding/dompet-detective-mark.png`, `assets/branding/logo-mark.svg`, `assets/branding/logo-light.svg`, `assets/branding/logo-dark.svg`, `assets/branding/logo-horizontal.svg`, and `assets/branding/hero-banner.png`.
   - Wired `public/icon.svg`, `public/favicon-32x32.png`, `public/apple-touch-icon.png`, `public/pwa-192x192.png`, `public/pwa-512x512.png`, `public/pwa-maskable-512x512.png`, and Open Graph artwork (`assets/social-preview/dompet-detective-og.png`, `public/og-preview.png`) in `index.html` and `vite.config.ts`.
   - Added architectural SVG diagrams (`architecture-data-flow.svg`, `detective-intelligence-hub.svg`, `privacy-security-layers.svg`).
-- **Responsive Screenshot Directory Structure (`assets/screenshots/`):**
-  - Created `assets/screenshots/mobile/`, `assets/screenshots/tablet/`, and `assets/screenshots/desktop/` with a 16-screen capture specification in [`assets/screenshots/README.md`](./assets/screenshots/README.md) documenting the container headless-browser blocker honestly.
+- **Responsive Screenshot Gallery (`assets/screenshots/`):**
+  - Captured and verified **21 live Web PWA screenshots** across `assets/screenshots/mobile/` (`390×844`, 8 screens), `assets/screenshots/tablet/` (`768×1024`, 5 screens), and `assets/screenshots/desktop/` (`1440×900`, 8 screens) using non-PII synthetic demo data (`?autostart=1`), and embedded the full responsive gallery in `README.md` and [`assets/screenshots/README.md`](./assets/screenshots/README.md).
 - **Informational Founder Portal Entry (`FounderPortalInfoView.tsx`, Android `AboutDompetScreen.kt`):**
   - Added clean `Founder Portal · Status: Coming Soon` informational views across Web and Android explaining the separate private web portal architecture and strict zero-PII boundary.
 - **Documentation Suite & Environment Reference (`.env.example`, `CONTRIBUTING.md`, `docs/`):**
@@ -38,8 +38,9 @@ All notable changes across **Dompet Detective (Web PWA & Android Native)** are d
   - Merged standalone Vercel deployment instructions cleanly into [`docs/PWA_DEPLOYMENT.md`](./docs/PWA_DEPLOYMENT.md).
 
 ### Fixed & Security
-- **Hardened GitHub Releases Update Checker (`src/services/updateChecker.ts`, `UpdateChecker.kt`, `AndroidManifest.xml`, `file_paths.xml`):**
+- **Hardened GitHub Releases Update Checker (`src/services/updateChecker.ts`, `src/components/AboutView.tsx`, `src/App.tsx`, `UpdateChecker.kt`, `AndroidManifest.xml`, `file_paths.xml`):**
   - Enforced 12-hour throttled checks + manual trigger and restricted download URLs strictly to verified GitHub Release HTTPS origins.
+  - Stabilized `handleUpdateChecked` in `App.tsx` (`useCallback`) and decoupled the mount effect dependency in `AboutView.tsx` (`useRef`) so opening **About** executes the cached background update check strictly once without re-triggering parent updates.
   - Android *(Pending Local Verification)*: Added streaming APK download with `AtomicBoolean` cancellation, retry, SHA-256 checksum verification, signing certificate fingerprint comparison against the installed build, Android 8+ `canRequestPackageInstalls()` check, and scoped `FileProvider` install handoff.
 
 ---

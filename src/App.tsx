@@ -198,6 +198,16 @@ export default function App() {
     saveAppState(state);
   }, [state]);
 
+  const handleUpdateChecked = useCallback((nextRes: UpdateCheckResult, isManual: boolean) => {
+    if (nextRes.status !== 'error') {
+      setUpdateResult(nextRes);
+      if (isManual) {
+        clearUpdateDismissal();
+      }
+      setUpdateBannerVisible(shouldShowUpdateNotification(nextRes));
+    }
+  }, []);
+
   const balance = useMemo(
     () => (state ? calculateGlobalBalance(state) : 0),
     [state]
@@ -1089,15 +1099,7 @@ export default function App() {
               onRestoreBackupState={(restored) => setState(restored)}
               onMutateVaultState={(updater) => setState((prev) => (prev ? updater(prev) : prev))}
               sharedUpdateResult={updateResult}
-              onUpdateChecked={(nextRes, isManual) => {
-                if (nextRes.status !== 'error') {
-                  setUpdateResult(nextRes);
-                  if (isManual) {
-                    clearUpdateDismissal();
-                  }
-                  setUpdateBannerVisible(shouldShowUpdateNotification(nextRes));
-                }
-              }}
+              onUpdateChecked={handleUpdateChecked}
             />
           )}
         </main>

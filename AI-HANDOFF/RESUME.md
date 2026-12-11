@@ -1,11 +1,11 @@
 # RESUME — DOMPET DETECTIVE
 
-## 1. Completed Milestone (`DD-FINAL-MASTER-ACCEPTANCE-004`)
-- **Square 1:1 Branding & Responsive Screenshot Readiness:** Standardized `assets/branding/app-icon.svg` (`512x512`), `assets/branding/app-icon-512.png` (`512x512`), and `assets/branding/logo-horizontal.svg`; created `assets/screenshots/{mobile,tablet,desktop}/` target directories and responsive capture instructions (`assets/screenshots/README.md`).
-- **Founder Portal Separation (`Coming Soon`):** Isolated end-user Web (`FounderPortalInfoView.tsx`, `AboutView.tsx`, `ProfileView.tsx`) and Android (`AboutDompetScreen.kt`, `values*/strings.xml`) to render strictly an informational **Founder Portal · Status: Coming Soon** privacy boundary card without exposing RBAC internals or fake `--` metrics.
-- **Documentation & Env Audit:** Rewrote `README.md` in strict Logo-First order (112x112 square icon first), cleaned `[Unreleased]` headings in `CHANGELOG.md`, audited `.env.example` (`DISABLE_HMR` dev-only; `firebase-applet-config.json` public client config), and reconciled `FOUNDER_DASHBOARD_ARCHITECTURE.md` + `docs/*`.
+## 1. Completed Milestone (`DD-FINAL-RELEASE-CANDIDATE-005`)
+- **Update Checker & Notification Audit + Fix:** Audited Web (`updateChecker.ts`, `UpdateNotification.tsx`, `AboutView.tsx`, `App.tsx`) and Android (`UpdateChecker.kt`, `UpdateNotificationManager.kt`, `UpdateBannerComponents.kt`, `AndroidManifest.xml`, `file_paths.xml`). Fixed unstable `onUpdateChecked` callback prop in `src/App.tsx` (`useCallback`) and `src/components/AboutView.tsx` (`useRef` guard) so opening About does not re-trigger update checks across re-renders.
+- **Responsive Preview Screenshots (21/21 Web PWA):** Located container Chromium headless shell + Playwright and captured 21 genuine PNGs using synthetic demo data (`desktop/` 8 at `1440x900`, `tablet/` 5 at `768x1024`, `mobile/` 8 at `390x844`).
+- **Documentation & Final Verification:** Embedded the 21-screenshot responsive gallery into `README.md`, updated `CHANGELOG.md` `[Unreleased]`, `assets/screenshots/README.md`, `AI-HANDOFF/*`, and `DD_*` checkpoints; verified **91/91** `node:test`, `tsc --noEmit`, `eslint firestore.rules`, `vite build`, 85/85 Markdown links, and Android static parity.
 
 ## 2. Next Actions for User (Local Terminal / Android Studio)
-1. Pull updated files from AI Studio into local branch `main`, inspect `git status` / `git diff`, and push cleanly.
-2. Deploy Web PWA on Vercel (`npx vercel --prod` or import `itsmecuya/DompetDetective` in Vercel Dashboard) per [`docs/PWA_DEPLOYMENT.md`](../docs/PWA_DEPLOYMENT.md), and apply the square icon + verified release filter fix to your separate `itsmecuya.vercel.app` portfolio repository.
-3. Capture live screenshots for `assets/screenshots/{mobile,tablet,desktop}/` and run Android Gradle QA (`cd android && ./gradlew testDebugUnitTest lintDebug`) per [`docs/ANDROID_VERIFICATION.md`](../docs/ANDROID_VERIFICATION.md).
+1. Pull updated files from AI Studio into local branch `main`, inspect `git status` / `git diff`, and commit/push manually when ready.
+2. Run Android Gradle QA on JDK 17 + Android SDK (`cd android && ./gradlew testDebugUnitTest lintDebug`) and verify on Redmi Note 8 Pro / emulator per [`docs/ANDROID_VERIFICATION.md`](../docs/ANDROID_VERIFICATION.md).
+3. Deploy Web PWA on Vercel (`npx vercel --prod` or import `itsmecuya/DompetDetective` in Vercel Dashboard) per [`docs/PWA_DEPLOYMENT.md`](../docs/PWA_DEPLOYMENT.md), and sync any external `itsmecuya.vercel.app` updates separately.
