@@ -4,15 +4,9 @@ on:
   push:
     branches:
       - main
-    paths:
-      - 'android/**'
-      - '.github/workflows/android-verify.yml'
   pull_request:
     branches:
       - main
-    paths:
-      - 'android/**'
-      - '.github/workflows/android-verify.yml'
   workflow_dispatch:
     inputs:
       run_api37_emulator:
@@ -117,6 +111,38 @@ jobs:
             android/app/build/reports/lint-results-debug.xml
           retention-days: 5
           if-no-files-found: ignore
+
+  verify-web-pwa:
+    name: Verify Web & PWA (Lint, Tests & Build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Web Dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: TypeScript Lint (tsc --noEmit)
+        run: npm run lint
+
+      - name: Firestore Security Rules Lint
+        run: npx eslint firestore.rules
+
+      - name: Run Web Unit Tests
+        run: find src -name '*.test.ts' | sort | xargs npx tsx --test
+
+      - name: Build Production Web & PWA Bundle
+        run: |
+          npm run build
+          test -f dist/manifest.webmanifest
+          test -f dist/sw.js
 
   verify-android-17-emulator:
     name: Android 17 (API 37) Runtime Compatibility Emulator
