@@ -5,7 +5,12 @@ import { FOUNDER_IDENTITY, QRIS_CONFIG } from '../founder/founderConfig';
 import { AppAnnouncement, FOUNDER_AUTH_POLICY } from '../founder/founderDashboardArchitecture';
 import { useFirebase } from '../contexts/FirebaseContext';
 import { subscribeAnnouncements } from '../services/firestoreService';
-import { UpdateCheckResult, checkForAppUpdate } from '../services/updateChecker';
+import {
+  UpdateCheckResult,
+  checkForAppUpdate,
+  formatBytesLabel,
+  isTrustedGitHubReleaseAssetUrl,
+} from '../services/updateChecker';
 import { useI18n } from '../i18n';
 import { QrisViewerModal } from './QrisViewerModal';
 import { SocialBrandIconsRow } from './SocialBrandIcons';
@@ -46,6 +51,25 @@ export function AboutView({
 
   useEffect(() => {
     window.scrollTo(0, 0);
+  }, []);
+
+  useEffect(() => {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return;
+    }
+    let cancelled = false;
+    checkForAppUpdate({ force: false })
+      .then((res) => {
+        if (!cancelled && res.status !== 'error') {
+          setUpdateResult(res);
+        }
+      })
+      .catch(() => {
+        // Silent ignore for automatic background mount check
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -246,18 +270,39 @@ export function AboutView({
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
             </div>
-            {updateResult.apkAssetUrl && (
-              <a
-                href={updateResult.apkAssetUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold inline-flex items-center gap-1.5"
-              >
-                <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>
-                  {t.ext.downloadApkBtn} ({updateResult.apkAssetName})
-                </span>
-              </a>
+            {isTrustedGitHubReleaseAssetUrl(updateResult.apkAssetUrl) && (
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                <a
+                  href={updateResult.apkAssetUrl!}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold inline-flex items-center gap-1.5"
+                >
+                  <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>
+                    {t.ext.downloadApkBtn} ({updateResult.apkAssetName}
+                    {updateResult.apkAssetSizeBytes
+                      ? ` · ${formatBytesLabel(updateResult.apkAssetSizeBytes)}`
+                      : ''}
+                    )
+                  </span>
+                </a>
+                {updateResult.minAndroidSdk ? (
+                  <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                    Android API {updateResult.minAndroidSdk}+
+                  </span>
+                ) : null}
+              </div>
+            )}
+            {(updateResult.publishedAtIso || updateResult.apkSha256) && (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                {updateResult.publishedAtIso && (
+                  <span>{updateResult.publishedAtIso.slice(0, 10)}</span>
+                )}
+                {updateResult.apkSha256 && (
+                  <span>SHA-256: {updateResult.apkSha256.slice(0, 16)}…</span>
+                )}
+              </div>
             )}
             {updateResult.releaseNotes && (
               <p className="text-slate-600 dark:text-slate-300 whitespace-pre-line pt-1">

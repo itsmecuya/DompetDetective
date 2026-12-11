@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-label="Financial Detective Intelligence Suite A to H">
+  <rect width="960" height="420" rx="20" fill="#0B1528" />
+  <text x="40" y="46" font-family="Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="22" font-weight="800" fill="#FFFFFF">Financial Detective Intelligence Suite (Modules A–H)</text>
+  <text x="40" y="72" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="14" fill="#94A3B8">8 specialized behavioral finance detectors transforming raw ledger entries into clear daily action plans.</text>
+
+  <!-- Row 1: A B C D -->
+  <rect x="40" y="102" width="210" height="132" rx="14" fill="#132242" stroke="#FBBF24" stroke-width="1.5" />
+  <text x="58" y="132" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#FBBF24">MODULE A</text>
+  <text x="58" y="156" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF">Case Report</text>
+  <text x="58" y="180" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">A-D verdict dossier, top leaks,</text>
+  <text x="58" y="198" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">note redaction &amp; printable PDF.</text>
+
+  <rect x="264" y="102" width="210" height="132" rx="14" fill="#132242" stroke="#F43F5E" stroke-width="1.5" />
+  <text x="282" y="132" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#FB7185">MODULE B</text>
+  <text x="282" y="156" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF">Anomaly Radar</text>
+  <text x="282" y="180" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">5 detectors: duplicates, MAD</text>
+  <text x="282" y="198" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">spikes, night wants, hikes.</text>
+
+  <rect x="488" y="102" width="210" height="132" rx="14" fill="#132242" stroke="#34D399" stroke-width="1.5" />
+  <text x="506" y="132" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#34D399">MODULE C</text>
+  <text x="506" y="156" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF">Safe-to-Spend</text>
+  <text x="506" y="180" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">Daily ration minus committed</text>
+  <text x="506" y="198" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">bills + Emergency Runway.</text>
+
+  <rect x="712" y="102" width="208" height="132" rx="14" fill="#132242" stroke="#F59E0B" stroke-width="1.5" />
+  <text x="730" y="132" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#FCD34D">MODULE D</text>
+  <text x="730" y="156" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF">Survival Mode</text>
+  <text x="730" y="180" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">Low-buffer Wants guardrails</text>
+  <text x="730" y="198" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">without locking ledger entry.</text>
+
+  <!-- Row 2: E F G H -->
+  <rect x="40" y="254" width="210" height="132" rx="14" fill="#132242" stroke="#38BDF8" stroke-width="1.5" />
+  <text x="58" y="284" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#38BDF8">MODULE E</text>
+  <text x="58" y="308" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF">Money Leak Map</text>
+  <text x="58" y="332" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">7-day x slot heatmap, 12x</text>
+  <text x="58" y="350" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">annualized cost &amp; drilldown.</text>
+
+  <rect x="264" y="254" width="210" height="132" rx="14" fill="#132242" stroke="#A78BFA" stroke-width="1.5" />
+  <text x="282" y="284" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#C4B5FD">MODULE F</text>
+  <text x="282" y="308" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF">Unified What-If</text>
+  <text x="282" y="332" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">Simulates Goal days saved &amp;</text>
+  <text x="282" y="350" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">Snowball/Avalanche payoff.</text>
+
+  <rect x="488" y="254" width="210" height="132" rx="14" fill="#132242" stroke="#2DD4BF" stroke-width="1.5" />
+  <text x="506" y="284" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#5EEAD4">MODULE G</text>
+  <text x="506" y="308" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF">Financial DNA</text>
+  <text x="506" y="332" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">6-axis SVG radar score &amp;</text>
+  <text x="506" y="350" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">dynamic detective archetype.</text>
+
+  <rect x="712" y="254" width="208" height="132" rx="14" fill="#132242" stroke="#60A5FA" stroke-width="1.5" />
+  <text x="730" y="284" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#93C5FD">MODULE H</text>
+  <text x="730" y="308" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF">Cooling Vault</text>
+  <text x="730" y="332" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">24/48/72h impulse freeze that</text>
+  <text x="730" y="350" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">converts wins into Savings + XP.</text>
+</svg>

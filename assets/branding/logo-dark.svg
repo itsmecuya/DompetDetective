@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160" role="img" aria-label="Dompet Detective Logo Dark Theme">
+  <defs>
+    <linearGradient id="ddGoldD" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FDE68A" />
+      <stop offset="50%" stop-color="#FBBF24" />
+      <stop offset="100%" stop-color="#D97706" />
+    </linearGradient>
+    <linearGradient id="ddShieldD" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E3A5F" />
+      <stop offset="100%" stop-color="#0B1528" />
+    </linearGradient>
+  </defs>
+  <rect width="640" height="160" rx="24" fill="#0B1528" />
+  <rect x="16" y="16" width="128" height="128" rx="28" fill="#132242" stroke="#1E3A5F" stroke-width="2" />
+  <path d="M80 34 L116 48 V78 C116 102 100 120 80 128 C60 120 44 102 44 78 V48 Z" fill="url(#ddShieldD)" stroke="url(#ddGoldD)" stroke-width="4" stroke-linejoin="round" />
+  <rect x="58" y="64" width="40" height="28" rx="5" fill="#0B1528" stroke="url(#ddGoldD)" stroke-width="3" />
+  <circle cx="74" cy="79" r="12" fill="#0F1E3D" stroke="url(#ddGoldD)" stroke-width="3.5" />
+  <circle cx="74" cy="79" r="6" fill="#38BDF8" fill-opacity="0.3" stroke="#38BDF8" stroke-width="1.8" />
+  <line x1="83" y1="88" x2="97" y2="102" stroke="url(#ddGoldD)" stroke-width="5" stroke-linecap="round" />
+
+  <text x="166" y="74" font-family="Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="38" font-weight="800" fill="#FFFFFF">Dompet <tspan fill="#34D399">Detective</tspan></text>
+  <text x="166" y="106" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="18" font-weight="600" fill="#CBD5E1">Misi Kecil, Keuangan Lebih Pintar!</text>
+  <text x="166" y="130" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="700" fill="#FBBF24">OFFLINE-FIRST PWA · ANDROID KOTLIN · ZERO FINANCIAL PII</text>
+</svg>

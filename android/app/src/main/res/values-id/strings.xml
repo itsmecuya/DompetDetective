@@ -635,4 +635,19 @@
     <string name="profile_set_pin_btn">Pasang PIN Kunci</string>
     <string name="profile_disable_pin_btn">Nonaktifkan Kunci</string>
     <string name="profile_pin_placeholder">4–6 digit</string>
+    <string name="about_updates_title">Pembaruan Aplikasi (GitHub Releases)</string>
+    <string name="about_updates_sub">Memeriksa GitHub Releases resmi untuk APK terbaru dengan verifikasi SHA-256 &amp; sertifikat.</string>
+    <string name="about_check_updates_btn">Periksa Pembaruan</string>
+    <string name="about_checking_updates">Memeriksa…</string>
+    <string name="about_up_to_date_status">Versi Anda sudah paling baru (v%1$s).</string>
+    <string name="about_update_available_status">Pembaruan v%1$s tersedia.</string>
+    <string name="about_no_release_status">Belum ada rilis GitHub publik. Versi saat ini v%1$s.</string>
+    <string name="about_incompatible_sdk_status">Rilis v%1$s memerlukan Android API minimal %2$d.</string>
+    <string name="about_update_error_status">Tidak dapat memeriksa rilis saat ini. Periksa koneksi internet.</string>
+    <string name="about_open_release_btn">Buka Rilis</string>
+    <string name="about_download_install_apk_btn">Unduh &amp; Pasang APK</string>
+    <string name="about_cancel_download_btn">Batal</string>
+    <string name="about_retry_download_btn">Coba Lagi</string>
+    <string name="about_downloading_apk_pct">Mengunduh APK terverifikasi (%1$d%%)…</string>
+    <string name="about_grant_install_permission">Izinkan pemasangan APK di Pengaturan terlebih dahulu</string>
 </resources>

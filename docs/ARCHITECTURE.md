@@ -33,6 +33,6 @@
 
 ## 4. Verification Summary (Current Build)
 
-- **Automated Tests:** `npx tsx --test src/**/*.test.ts` — **79 / 79 passing** across math, multi-wallet accounting, Detective Intelligence A–H, CSV import, DDENC2 encryption, Drive sync conflict matrix, Streak Freeze, and 12-language dictionary key parity.
+- **Automated Tests:** `npx tsx --test src/**/*.test.ts` — **85 / 85 passing** across math, multi-wallet accounting, Detective Intelligence A–H, CSV import, DDENC2 encryption, Drive sync conflict matrix, Streak Freeze, GitHub Update Checker, and 12-language dictionary key parity.
 - **TypeScript & Static Checks:** `npm run lint` (`tsc --noEmit`), `npx eslint firestore.rules`, and `npm run build` all pass with 0 errors.
-- **Android Native Modules:** Updated Kotlin parity contracts (`FounderDashboardContract.kt`, `SocialBrandIconsRow.kt`, `AboutDompetScreen.kt`, `UpdateChecker.kt`) on disk; Gradle/device verification remains pending on a local JDK 17 + Android SDK environment.
+- **Android Native Modules:** Updated Kotlin parity modules (`FounderDashboardContract.kt`, `SocialBrandIconsRow.kt`, `AboutDompetScreen.kt`, `UpdateChecker.kt`) and adaptive launcher icons on disk; Gradle/device verification remains pending on a local JDK 17 + Android SDK environment.

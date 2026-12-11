@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-label="Dompet Detective Privacy and Security Defense Layers">
+  <rect width="960" height="360" rx="20" fill="#0B1528" />
+  <text x="40" y="46" font-family="Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="22" font-weight="800" fill="#FFFFFF">4-Layer Privacy &amp; Cryptographic Defense Model</text>
+  <text x="40" y="72" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="14" fill="#94A3B8">Engineered so even developer-hosted infrastructure never inspects a single rupiah or transaction note.</text>
+
+  <rect x="40" y="102" width="208" height="220" rx="14" fill="#132242" stroke="#34D399" stroke-width="1.8" />
+  <text x="58" y="134" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#34D399">LAYER 01</text>
+  <text x="58" y="160" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF">Offline Isolation</text>
+  <text x="58" y="190" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">IndexedDB &amp; Room DB store</text>
+  <text x="58" y="208" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">every record locally. Works</text>
+  <text x="58" y="226" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">100% offline with zero</text>
+  <text x="58" y="244" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">mandatory login.</text>
+  <text x="58" y="294" font-family="JetBrains Mono, monospace" font-size="11" fill="#6EE7B7">STATUS: ACTIVE DEFAULT</text>
+
+  <rect x="264" y="102" width="208" height="220" rx="14" fill="#132242" stroke="#FBBF24" stroke-width="1.8" />
+  <text x="282" y="134" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#FBBF24">LAYER 02</text>
+  <text x="282" y="160" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF">DDENC2 Encryption</text>
+  <text x="282" y="190" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">PBKDF2-HMAC-SHA256 key</text>
+  <text x="282" y="208" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">derivation + AES-256-GCM</text>
+  <text x="282" y="226" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">with pre-restore rollback</text>
+  <text x="282" y="244" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">snapshots before import.</text>
+  <text x="282" y="294" font-family="JetBrains Mono, monospace" font-size="11" fill="#FDE68A">WEB &lt;-&gt; ANDROID PARITY</text>
+
+  <rect x="488" y="102" width="208" height="220" rx="14" fill="#132242" stroke="#38BDF8" stroke-width="1.8" />
+  <text x="506" y="134" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#38BDF8">LAYER 03</text>
+  <text x="506" y="160" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF">Minimal Scopes</text>
+  <text x="506" y="190" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">Google Drive requests only</text>
+  <text x="506" y="208" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">drive.appdata &amp; drive.file.</text>
+  <text x="506" y="226" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">BYOK AI Coach transmits</text>
+  <text x="506" y="244" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">only ratio percentages.</text>
+  <text x="506" y="294" font-family="JetBrains Mono, monospace" font-size="11" fill="#7DD3FC">LEAST-PRIVILEGE OAUTH</text>
+
+  <rect x="712" y="102" width="208" height="220" rx="14" fill="#132242" stroke="#A78BFA" stroke-width="1.8" />
+  <text x="730" y="134" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#C4B5FD">LAYER 04</text>
+  <text x="730" y="160" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF">Device &amp; APK Trust</text>
+  <text x="730" y="190" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">Android PIN lock on stop,</text>
+  <text x="730" y="208" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">Instant Eye balance mask,</text>
+  <text x="730" y="226" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">APK SHA-256 + signing cert</text>
+  <text x="730" y="244" font-family="DM Sans, sans-serif" font-size="12" fill="#CBD5E1">match before update install.</text>
+  <text x="730" y="294" font-family="JetBrains Mono, monospace" font-size="11" fill="#DDD6FE">ALLOWBACKUP = FALSE</text>
+</svg>

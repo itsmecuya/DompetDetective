@@ -4,17 +4,42 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Detective wallet shield + magnifying glass motif -->
+    <!-- Cohesive Gold Shield + Navy Wallet + Cyan Magnifier Lens (safe zone 24..84) -->
     <path
-        android:fillColor="#22C55E"
-        android:pathData="M30,34c0,-3.3 2.7,-6 6,-6h36c3.3,0 6,2.7 6,6v34c0,3.3 -2.7,6 -6,6H36c-3.3,0 -6,-2.7 -6,-6V34z" />
+        android:fillColor="#1E3A5F"
+        android:strokeColor="#FBBF24"
+        android:strokeWidth="3.2"
+        android:strokeLineJoin="round"
+        android:pathData="M54,21 L79,31 V52 C79,69 68,81 54,87 C40,81 29,69 29,52 V31 Z" />
     <path
-        android:fillColor="#0F172A"
-        android:pathData="M50,40a11,11 0,1 0,0 22a11,11 0,1 0,0 -22z" />
+        android:fillColor="#0B1528"
+        android:strokeColor="#FBBF24"
+        android:strokeWidth="2.2"
+        android:strokeLineJoin="round"
+        android:pathData="M40,42 H64 C66,42 68,44 68,46 V60 C68,62 66,64 64,64 H40 C38,64 36,62 36,60 V46 C36,44 38,42 40,42 Z" />
     <path
-        android:fillColor="#F59E0B"
-        android:pathData="M50,44a7,7 0,1 0,0 14a7,7 0,1 0,0 -14z" />
+        android:fillColor="#1E3A5F"
+        android:strokeColor="#FBBF24"
+        android:strokeWidth="1.8"
+        android:pathData="M60,49 H70 V57 H60 C57.8,57 56,55.2 56,53 C56,50.8 57.8,49 60,49 Z" />
     <path
-        android:fillColor="#0F172A"
-        android:pathData="M58.5,56.5l10.5,10.5l-3.5,3.5l-10.5,-10.5z" />
+        android:fillColor="#FBBF24"
+        android:pathData="M61,51.4a1.6,1.6 0,1 0,0 3.2a1.6,1.6 0,1 0,0 -3.2z" />
+    <path
+        android:fillColor="#0F1E3D"
+        android:fillAlpha="0.92"
+        android:strokeColor="#FBBF24"
+        android:strokeWidth="2.6"
+        android:pathData="M48,43a10,10 0,1 0,0 20a10,10 0,1 0,0 -20z" />
+    <path
+        android:fillColor="#38BDF8"
+        android:fillAlpha="0.28"
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="1.4"
+        android:pathData="M48,47.5a5.5,5.5 0,1 0,0 11a5.5,5.5 0,1 0,0 -11z" />
+    <path
+        android:strokeColor="#FBBF24"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round"
+        android:pathData="M55.5,60.5 L66,71" />
 </vector>

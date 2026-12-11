@@ -6,7 +6,7 @@ import {
   FOUNDER_WEBSITE_CHANNEL,
   SocialChannel,
 } from '../founder/founderConfig';
-import { ExternalLink, Globe, HeartHandshake } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 
 interface SocialBrandIconsRowProps {
   instagramAria: string;
@@ -69,11 +69,42 @@ function BrandGlyph({ id }: { id: SocialChannel['id'] }) {
         </svg>
       );
     case 'website':
-      return <Globe className="w-5 h-5 text-emerald-500" aria-hidden="true" />;
+      return (
+        <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.2" fill="#059669" fillOpacity="0.18" stroke="#34D399" strokeWidth="1.9" />
+          <ellipse cx="12" cy="12" rx="4.2" ry="9.2" fill="none" stroke="#34D399" strokeWidth="1.6" />
+          <line x1="3" y1="12" x2="21" y2="12" stroke="#6EE7B7" strokeWidth="1.6" />
+          <path d="M5 7.5h14M5 16.5h14" stroke="#34D399" strokeWidth="1.3" strokeOpacity="0.85" />
+        </svg>
+      );
     case 'saweria':
-      return <HeartHandshake className="w-5 h-5 text-amber-500" aria-hidden="true" />;
+      return (
+        <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
+          {/* Saweria signature golden gift-coin crest */}
+          <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="#F59E0B" stroke="#FDE68A" strokeWidth="1.4" />
+          <circle cx="12" cy="12" r="5.8" fill="#FFFBEB" fillOpacity="0.22" stroke="#0F1E3D" strokeWidth="1.5" />
+          <path
+            fill="#0F1E3D"
+            d="M12.2 8.2c-1.5 0-2.5.75-2.5 1.85 0 1.2.95 1.72 2.38 2.02 1.1.24 1.48.46 1.48.94 0 .48-.53.8-1.37.8-.86 0-1.52-.28-2.06-.78l-.92 1.22c.68.62 1.56.98 2.68 1.04V16.4h1.18v-1.15c1.55-.18 2.48-1.02 2.48-2.08 0-1.2-.84-1.76-2.42-2.08-1.02-.22-1.42-.44-1.42-.88 0-.44.45-.73 1.18-.73.7 0 1.28.22 1.74.58l.86-1.16c-.55-.45-1.24-.74-2.03-.82V7.1h-1.18v1.1Z"
+          />
+        </svg>
+      );
     case 'trakteer':
-      return <HeartHandshake className="w-5 h-5 text-rose-500" aria-hidden="true" />;
+      return (
+        <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
+          {/* Trakteer signature crimson treat-cup badge */}
+          <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="#BE123C" stroke="#FDA4AF" strokeWidth="1.4" />
+          <path
+            fill="#FFF1F2"
+            d="M7.2 10.6c0-2.3 2.15-4.1 4.8-4.1s4.8 1.8 4.8 4.1c0 .58-.42 1.05-1 1.05H8.2c-.58 0-1-.47-1-1.05Z"
+          />
+          <circle cx="14.2" cy="6.6" r="1.4" fill="#FDE047" />
+          <path
+            fill="#FFE4E6"
+            d="M8.1 12.4h7.8l-1.05 5.3a1.3 1.3 0 0 1-1.28 1.05h-3.14a1.3 1.3 0 0 1-1.28-1.05L8.1 12.4Z"
+          />
+        </svg>
+      );
     case 'whatsapp':
       return (
         <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">

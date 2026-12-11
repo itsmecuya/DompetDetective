@@ -635,4 +635,19 @@
     <string name="profile_set_pin_btn" tools:ignore="MissingTranslation">Set App Lock PIN</string>
     <string name="profile_disable_pin_btn" tools:ignore="MissingTranslation">Disable App Lock</string>
     <string name="profile_pin_placeholder" tools:ignore="MissingTranslation">4–6 digits</string>
+    <string name="about_updates_title" tools:ignore="MissingTranslation">App Updates (GitHub Releases)</string>
+    <string name="about_updates_sub" tools:ignore="MissingTranslation">Checks official GitHub Releases for new APK builds with SHA-256 &amp; certificate verification.</string>
+    <string name="about_check_updates_btn" tools:ignore="MissingTranslation">Check for Updates</string>
+    <string name="about_checking_updates" tools:ignore="MissingTranslation">Checking…</string>
+    <string name="about_up_to_date_status" tools:ignore="MissingTranslation">You are on the latest version (v%1$s).</string>
+    <string name="about_update_available_status" tools:ignore="MissingTranslation">Update v%1$s is available.</string>
+    <string name="about_no_release_status" tools:ignore="MissingTranslation">No public GitHub release published yet. Current build is v%1$s.</string>
+    <string name="about_incompatible_sdk_status" tools:ignore="MissingTranslation">Release v%1$s requires newer Android API %2$d.</string>
+    <string name="about_update_error_status" tools:ignore="MissingTranslation">Could not check releases right now. Verify internet connection.</string>
+    <string name="about_open_release_btn" tools:ignore="MissingTranslation">Open Release</string>
+    <string name="about_download_install_apk_btn" tools:ignore="MissingTranslation">Download &amp; Install APK</string>
+    <string name="about_cancel_download_btn" tools:ignore="MissingTranslation">Cancel</string>
+    <string name="about_retry_download_btn" tools:ignore="MissingTranslation">Retry Download</string>
+    <string name="about_downloading_apk_pct" tools:ignore="MissingTranslation">Downloading verified APK (%1$d%%)…</string>
+    <string name="about_grant_install_permission" tools:ignore="MissingTranslation">Allow APK install permission in Settings first</string>
 </resources>

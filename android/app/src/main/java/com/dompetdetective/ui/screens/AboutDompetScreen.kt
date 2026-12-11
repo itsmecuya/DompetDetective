@@ -27,12 +27,19 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +60,12 @@ import com.dompetdetective.ui.components.FounderSocialChannelsSection
 import com.dompetdetective.ui.theme.AmberClue
 import com.dompetdetective.ui.theme.NavyDeep
 import com.dompetdetective.ui.theme.NeonGreen
+import com.dompetdetective.update.AndroidUpdateChecker
+import com.dompetdetective.update.ApkDownloadController
+import com.dompetdetective.update.ApkDownloadProgress
+import com.dompetdetective.update.ReleaseMetadata
+import com.dompetdetective.update.UpdateCheckStatus
+import kotlinx.coroutines.launch
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
@@ -68,8 +81,22 @@ fun AboutDompetScreen(
     onOpenQrisDialog: () -> Unit
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val capabilities = stringArrayResource(R.array.about_founder_capabilities)
     val securityRules = stringArrayResource(R.array.about_founder_security_rules)
+    val downloadController = remember { ApkDownloadController() }
+
+    var releaseState by remember { mutableStateOf<ReleaseMetadata?>(null) }
+    var checkingUpdates by remember { mutableStateOf(false) }
+    var downloadProgress by remember { mutableStateOf<ApkDownloadProgress?>(null) }
+    var downloadError by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) {
+        val autoRes = AndroidUpdateChecker.checkLatestRelease(context, force = false)
+        if (autoRes.status != UpdateCheckStatus.ERROR) {
+            releaseState = autoRes
+        }
+    }
 
     fun openExternalUrl(url: String) {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
@@ -264,6 +291,160 @@ fun AboutDompetScreen(
                         fontWeight = FontWeight.Bold
                     )
                     FounderSocialChannelsSection(onOpenUrl = ::openExternalUrl)
+                }
+            }
+        }
+
+        // App Updates (GitHub Releases + Verified APK Installer)
+        item {
+            Card(shape = RoundedCornerShape(20.dp)) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.about_updates_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = stringResource(R.string.about_updates_sub),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            enabled = !checkingUpdates && downloadProgress == null,
+                            onClick = {
+                                scope.launch {
+                                    checkingUpdates = true
+                                    downloadError = null
+                                    try {
+                                        releaseState = AndroidUpdateChecker.checkLatestRelease(context, force = true)
+                                    } finally {
+                                        checkingUpdates = false
+                                    }
+                                }
+                            }
+                        ) {
+                            Text(
+                                if (checkingUpdates) stringResource(R.string.about_checking_updates)
+                                else stringResource(R.string.about_check_updates_btn)
+                            )
+                        }
+
+                        releaseState?.let { rel ->
+                            OutlinedButton(onClick = { openExternalUrl(rel.releaseUrl) }) {
+                                Text(stringResource(R.string.about_open_release_btn))
+                            }
+                        }
+                    }
+
+                    releaseState?.let { rel ->
+                        val statusText = when (rel.status) {
+                            UpdateCheckStatus.UPDATE_AVAILABLE -> stringResource(
+                                R.string.about_update_available_status,
+                                rel.latestVersion.orEmpty()
+                            )
+                            UpdateCheckStatus.UP_TO_DATE -> stringResource(
+                                R.string.about_up_to_date_status,
+                                rel.currentVersion
+                            )
+                            UpdateCheckStatus.NO_RELEASES -> stringResource(
+                                R.string.about_no_release_status,
+                                rel.currentVersion
+                            )
+                            UpdateCheckStatus.INCOMPATIBLE_SDK -> stringResource(
+                                R.string.about_incompatible_sdk_status,
+                                rel.latestVersion.orEmpty(),
+                                rel.minSdk
+                            )
+                            UpdateCheckStatus.ERROR -> stringResource(R.string.about_update_error_status)
+                        }
+                        Text(
+                            text = statusText,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = when (rel.status) {
+                                UpdateCheckStatus.UPDATE_AVAILABLE -> AmberClue
+                                UpdateCheckStatus.ERROR -> MaterialTheme.colorScheme.error
+                                else -> NeonGreen
+                            }
+                        )
+
+                        if (rel.status == UpdateCheckStatus.UPDATE_AVAILABLE && !rel.apkAssetUrl.isNullOrBlank()) {
+                            downloadProgress?.let { prog ->
+                                Text(
+                                    text = stringResource(R.string.about_downloading_apk_pct, prog.percent),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                LinearProgressIndicator(
+                                    progress = { (prog.percent / 100f).coerceIn(0f, 1f) },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                OutlinedButton(onClick = { downloadController.cancel() }) {
+                                    Text(stringResource(R.string.about_cancel_download_btn))
+                                }
+                            } ?: run {
+                                Button(
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = NeonGreen,
+                                        contentColor = Color.White
+                                    ),
+                                    onClick = {
+                                        if (!AndroidUpdateChecker.canRequestPackageInstalls(context)) {
+                                            downloadError = context.getString(R.string.about_grant_install_permission)
+                                            AndroidUpdateChecker.openInstallPermissionSettings(context)
+                                            return@Button
+                                        }
+                                        scope.launch {
+                                            downloadError = null
+                                            downloadProgress = ApkDownloadProgress(0L, rel.apkSizeBytes ?: -1L, 0)
+                                            val result = downloadController.downloadVerifiedApk(
+                                                context = context,
+                                                apkUrl = rel.apkAssetUrl,
+                                                expectedSha256 = rel.expectedSha256,
+                                                onProgress = { progress -> downloadProgress = progress }
+                                            )
+                                            downloadProgress = null
+                                            result.onSuccess { verifiedFile ->
+                                                AndroidUpdateChecker.launchSystemApkInstaller(context, verifiedFile)
+                                            }.onFailure { err ->
+                                                downloadError = err.message
+                                            }
+                                        }
+                                    }
+                                ) {
+                                    Text(
+                                        if (downloadError != null) stringResource(R.string.about_retry_download_btn)
+                                        else stringResource(R.string.about_download_install_apk_btn)
+                                    )
+                                }
+                            }
+                        }
+
+                        if (!downloadError.isNullOrBlank()) {
+                            Text(
+                                text = downloadError.orEmpty(),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+
+                        if (rel.releaseNotes.isNotBlank()) {
+                            Text(
+                                text = rel.releaseNotes,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                 }
             }
         }

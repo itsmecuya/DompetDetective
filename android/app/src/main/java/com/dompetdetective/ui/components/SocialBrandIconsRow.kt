@@ -150,6 +150,140 @@ fun WhatsAppBrandIcon(modifier: Modifier = Modifier) {
     }
 }
 
+@Composable
+fun GitHubBrandIcon(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        // Octocat silhouette crest
+        drawCircle(color = Color.White, radius = w * 0.42f)
+        val earLeft = Path().apply {
+            moveTo(w * 0.24f, h * 0.28f)
+            lineTo(w * 0.20f, h * 0.10f)
+            lineTo(w * 0.38f, h * 0.19f)
+            close()
+        }
+        val earRight = Path().apply {
+            moveTo(w * 0.76f, h * 0.28f)
+            lineTo(w * 0.80f, h * 0.10f)
+            lineTo(w * 0.62f, h * 0.19f)
+            close()
+        }
+        drawPath(earLeft, color = Color.White)
+        drawPath(earRight, color = Color.White)
+        drawCircle(color = Color(0xFF0F1E3D), radius = w * 0.22f, center = Offset(w * 0.50f, h * 0.56f))
+        drawRect(
+            color = Color(0xFF0F1E3D),
+            topLeft = Offset(w * 0.36f, h * 0.68f),
+            size = Size(w * 0.28f, h * 0.24f)
+        )
+    }
+}
+
+@Composable
+fun YouTubeBrandIcon(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        drawRoundRect(
+            color = Color(0xFFFF0000),
+            topLeft = Offset(w * 0.06f, h * 0.18f),
+            size = Size(w * 0.88f, h * 0.64f),
+            cornerRadius = CornerRadius(w * 0.20f, h * 0.20f)
+        )
+        val play = Path().apply {
+            moveTo(w * 0.41f, h * 0.33f)
+            lineTo(w * 0.67f, h * 0.50f)
+            lineTo(w * 0.41f, h * 0.67f)
+            close()
+        }
+        drawPath(play, color = Color.White)
+    }
+}
+
+@Composable
+fun WebsiteBrandIcon(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val stroke = w * 0.085f
+        drawCircle(
+            color = Color(0xFF34D399),
+            radius = w * 0.40f,
+            style = Stroke(width = stroke)
+        )
+        drawOval(
+            color = Color(0xFF34D399),
+            topLeft = Offset(w * 0.31f, h * 0.10f),
+            size = Size(w * 0.38f, h * 0.80f),
+            style = Stroke(width = stroke * 0.85f)
+        )
+        drawLine(
+            color = Color(0xFF6EE7B7),
+            start = Offset(w * 0.12f, h * 0.50f),
+            end = Offset(w * 0.88f, h * 0.50f),
+            strokeWidth = stroke * 0.85f
+        )
+    }
+}
+
+@Composable
+fun SaweriaBrandIcon(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        drawRoundRect(
+            color = Color(0xFFF59E0B),
+            topLeft = Offset(w * 0.08f, h * 0.08f),
+            size = Size(w * 0.84f, h * 0.84f),
+            cornerRadius = CornerRadius(w * 0.24f, h * 0.24f)
+        )
+        drawCircle(
+            color = Color(0xFF0F1E3D),
+            radius = w * 0.26f,
+            style = Stroke(width = w * 0.08f)
+        )
+        // Crown coin sparkle accent
+        drawCircle(color = Color(0xFF0F1E3D), radius = w * 0.09f)
+    }
+}
+
+@Composable
+fun TrakteerBrandIcon(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        drawRoundRect(
+            color = Color(0xFFBE123C),
+            topLeft = Offset(w * 0.08f, h * 0.08f),
+            size = Size(w * 0.84f, h * 0.84f),
+            cornerRadius = CornerRadius(w * 0.24f, h * 0.24f)
+        )
+        // Ice-cream dome + treat cup emblem
+        drawArc(
+            color = Color(0xFFFFF1F2),
+            startAngle = 180f,
+            sweepAngle = 180f,
+            useCenter = true,
+            topLeft = Offset(w * 0.26f, h * 0.24f),
+            size = Size(w * 0.48f, h * 0.44f)
+        )
+        val cup = Path().apply {
+            moveTo(w * 0.30f, h * 0.50f)
+            lineTo(w * 0.70f, h * 0.50f)
+            lineTo(w * 0.62f, h * 0.80f)
+            lineTo(w * 0.38f, h * 0.80f)
+            close()
+        }
+        drawPath(cup, color = Color(0xFFFFE4E6))
+        drawCircle(
+            color = Color(0xFFFDE047),
+            radius = w * 0.075f,
+            center = Offset(w * 0.63f, h * 0.26f)
+        )
+    }
+}
+
 private data class FounderChannelSpec(
     val categoryLabel: String,
     val platformName: String,
@@ -182,14 +316,7 @@ fun FounderSocialChannelsSection(
             url = FounderIdentity.GITHUB_URL,
             contentDescriptionText = "GitHub ${FounderIdentity.GITHUB_HANDLE}",
             badgeColor = Color.White.copy(alpha = 0.14f),
-            icon = {
-                Text(
-                    text = "GH",
-                    color = Color.White,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.ExtraBold
-                )
-            }
+            icon = { GitHubBrandIcon(modifier = Modifier.size(24.dp)) }
         ),
         FounderChannelSpec(
             categoryLabel = "Social",
@@ -215,15 +342,8 @@ fun FounderSocialChannelsSection(
             handleText = FounderIdentity.YOUTUBE_HANDLE,
             url = FounderIdentity.YOUTUBE_URL,
             contentDescriptionText = "YouTube ${FounderIdentity.YOUTUBE_HANDLE}",
-            badgeColor = Color(0xFFFF0000).copy(alpha = 0.22f),
-            icon = {
-                Text(
-                    text = "YT",
-                    color = Color.White,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.ExtraBold
-                )
-            }
+            badgeColor = Color(0xFFFF0000).copy(alpha = 0.18f),
+            icon = { YouTubeBrandIcon(modifier = Modifier.size(24.dp)) }
         ),
         FounderChannelSpec(
             categoryLabel = "Website",
@@ -231,15 +351,8 @@ fun FounderSocialChannelsSection(
             handleText = FounderIdentity.WEBSITE_DISPLAY,
             url = FounderIdentity.WEBSITE_URL,
             contentDescriptionText = "Website ${FounderIdentity.WEBSITE_DISPLAY}",
-            badgeColor = Color(0xFF10B981).copy(alpha = 0.20f),
-            icon = {
-                Text(
-                    text = "WEB",
-                    color = Color(0xFF6EE7B7),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.ExtraBold
-                )
-            }
+            badgeColor = Color(0xFF10B981).copy(alpha = 0.18f),
+            icon = { WebsiteBrandIcon(modifier = Modifier.size(24.dp)) }
         ),
         FounderChannelSpec(
             categoryLabel = "Support / Donations",
@@ -247,15 +360,8 @@ fun FounderSocialChannelsSection(
             handleText = FounderIdentity.SAWERIA_HANDLE,
             url = FounderIdentity.SAWERIA_URL,
             contentDescriptionText = "Saweria ${FounderIdentity.SAWERIA_HANDLE}",
-            badgeColor = Color(0xFFF59E0B).copy(alpha = 0.20f),
-            icon = {
-                Text(
-                    text = "SW",
-                    color = Color(0xFFFCD34D),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.ExtraBold
-                )
-            }
+            badgeColor = Color(0xFFF59E0B).copy(alpha = 0.18f),
+            icon = { SaweriaBrandIcon(modifier = Modifier.size(24.dp)) }
         ),
         FounderChannelSpec(
             categoryLabel = "Support / Donations",
@@ -263,15 +369,8 @@ fun FounderSocialChannelsSection(
             handleText = FounderIdentity.TRAKTEER_HANDLE,
             url = FounderIdentity.TRAKTEER_URL,
             contentDescriptionText = "Trakteer ${FounderIdentity.TRAKTEER_HANDLE}",
-            badgeColor = Color(0xFFFB7185).copy(alpha = 0.20f),
-            icon = {
-                Text(
-                    text = "TR",
-                    color = Color(0xFFFDA4AF),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.ExtraBold
-                )
-            }
+            badgeColor = Color(0xFFFB7185).copy(alpha = 0.18f),
+            icon = { TrakteerBrandIcon(modifier = Modifier.size(24.dp)) }
         ),
         FounderChannelSpec(
             categoryLabel = "Contact",
