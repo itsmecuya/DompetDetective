@@ -71,6 +71,8 @@ jobs:
 
       - name: Initialize Android SDK Environment
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Cache Minimal Android SDK Platforms (API 36)
         id: sdk-cache

@@ -1,10 +1,18 @@
-# Android Native Verification Guide (Local Machine QA)
+# Android Native Verification Guide (Local Machine QA & GitHub Actions)
 
-> **Environment Transparency:** The AI Studio Web container does not include JDK 17, Gradle daemon, Android SDK, or an Android emulator/device. Therefore, Kotlin parity sources (`AboutDompetScreen.kt`, `SocialBrandIconsRow.kt`, `UpdateChecker.kt`, `AndroidManifest.xml`, adaptive icons, and `strings.xml`) are updated cleanly on disk and require local Gradle + physical device QA after `git pull`.
+> **Environment Transparency:** The AI Studio Web container does not include JDK 17, Gradle daemon, Android SDK, or an Android emulator/device. Therefore, Android changes and GitHub Actions workflow updates exist cleanly on disk and remain **Pending Verification** until pushed to GitHub (`.github/workflows/android-verify.yml`) or run locally.
 
 ---
 
-## 1. Local Prerequisites
+## 1. GitHub Actions CI Status (`DD-ANDROID-CI-FIX-001`)
+
+- **Previous Failure (Run #2, `48845641944`):** Failed on `Initialize Android SDK Environment` with `Warning: Failed to find package 'tools'` because `android-actions/setup-android@v3` defaults to `packages: tools platform-tools`, and the legacy `tools` SDK package has been removed from the Android SDK repository.
+- **Workflow Fix Applied:** Configured `android-actions/setup-android@v3` explicitly with `packages: platform-tools` in `.github/workflows/android-verify.yml` while keeping command-line tools setup (`cmdline-tools`) and subsequent installation of `platforms;android-36`, `build-tools;36.0.0`, and `platform-tools`, JDK 17, Gradle Wrapper `8.11.1` checksum validation, `./gradlew testDebugUnitTest`, and `./gradlew lintDebug`.
+- **Current CI Status:** **PENDING** — Static YAML/config checks pass; live GitHub Actions execution awaits user pull & push to `main`.
+
+---
+
+## 2. Local Prerequisites
 
 - **JDK 17** + **Android Studio** (or Android SDK Command-Line Tools with `compileSdk 36`, AGP `8.9.1`, Gradle `8.11.1`)
 - Physical Android test device (e.g., Redmi Note 8 Pro) with **USB Debugging** enabled, or Android API 26–37 Emulator
@@ -12,7 +20,7 @@
 
 ---
 
-## 2. Unit Tests & Lint Checklist
+## 3. Unit Tests & Lint Checklist
 
 Run from `/android` inside your local repository checkout:
 
