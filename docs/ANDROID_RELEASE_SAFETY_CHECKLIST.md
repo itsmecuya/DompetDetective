@@ -33,28 +33,28 @@
 - [x] **[AUTO — GitHub Actions]** `./gradlew lintDebug --no-daemon` with `0` errors (`verify-android-api36` — **PASS**; also enforced before every release build in `.github/workflows/android-release.yml`).
 
 ## 6. Release Signing Certificate Verification
-- [x] **[AUTO — Config & CI Pipeline]** Configured fail-closed release signing in `android/app/build.gradle.kts` (env vars `DD_RELEASE_*`, zero debug fallback, `GradleException` guard) and automated `apksigner verify --verbose --print-certs` + keystore certificate parity check in `.github/workflows/android-release.yml` (see [`ANDROID_RELEASE_WORKFLOW.md`](./ANDROID_RELEASE_WORKFLOW.md)).
-- [ ] **[MANUAL — Staging Run]** Trigger `.github/workflows/android-release.yml` (`device_qa_passed=false`, `publish_github_release=false`) on GitHub `main`, download the verified artifact, and confirm locally:
+- [x] **[AUTO — Config & CI Pipeline]** Configured fail-closed release signing in `android/app/build.gradle.kts` (env vars `DD_RELEASE_*`, zero debug fallback, `GradleException` guard) and automated `apksigner verify --verbose --print-certs` + keystore certificate parity check in both `.github/workflows/android-release.yml` (staging) and `.github/workflows/android-release-publish.yml` (publication; see [`ANDROID_RELEASE_WORKFLOW.md`](./ANDROID_RELEASE_WORKFLOW.md)).
+- [ ] **[MANUAL — Staging Run]** Trigger `.github/workflows/android-release.yml` on GitHub `main` (staging only; never creates tags or releases), download the verified artifact, record `staging_run_id`, `staging_artifact_id`, and `apkSha256`, and confirm locally:
   ```bash
   apksigner verify --verbose --print-certs DompetDetective-v2.0.0-release.apk
   ```
 - [ ] **[MANUAL]** Confirm the signing certificate SHA-256 matches any previously installed Dompet Detective release certificate so `AndroidUpdateChecker.verifyApkIntegrityAndSignature()` succeeds cleanly during updates.
 
 ## 7. APK Integrity & SHA-256 Verification
-- [x] **[AUTO — Pipeline Template]** `.github/workflows/android-release.yml` generates `SHA256SUMS.txt`, `release-metadata.json`, and `RELEASE_NOTES_GENERATED.md` from [`RELEASE_NOTES_v2.0.0.md`](./RELEASE_NOTES_v2.0.0.md) containing `minSdk: 26` and `sha256: <64-hex>` for both Web and Android update checkers.
-- [ ] **[MANUAL]** Verify the downloaded release APK against `SHA256SUMS.txt` before physical device QA:
+- [x] **[AUTO — Pipeline Template]** `.github/workflows/android-release.yml` generates `SHA256SUMS.txt`, `release-metadata.json` (with `runId`, `runAttempt`, `commitSha`, `apkSha256`, `signingCertSha256`), and `RELEASE_NOTES_GENERATED.md` from [`RELEASE_NOTES_v2.0.0.md`](./RELEASE_NOTES_v2.0.0.md) containing `minSdk: 26` and `sha256: <64-hex>` for both Web and Android update checkers.
+- [ ] **[MANUAL]** Verify the downloaded release APK against `SHA256SUMS.txt` before physical device QA, and save the exact 64-hex SHA-256 for `qa_tested_apk_sha256`:
   ```bash
   sha256sum -c SHA256SUMS.txt
   ```
-  *(Windows PowerShell: `Get-FileHash .\DompetDetective-v2.0.0-release.apk -Algorithm SHA256`)*
+  *(Windows PowerShell: `(Get-FileHash .\DompetDetective-v2.0.0-release.apk -Algorithm SHA256).Hash.ToLower()`)*
 
 ## 8. Google Play Protect Real-Device Installation Test
-- [ ] **[MANUAL]** Install the **signed release APK** onto a physical Google-certified device (e.g., Redmi Note 8 Pro / Android 13–16 device) **via normal APK sideload (not only `adb`)** with Google Play Protect active.
+- [ ] **[MANUAL]** Install the **signed release APK** from the staging artifact onto a physical Google-certified device (e.g., Redmi Note 8 Pro / Android 13–16 device) **via normal APK sideload (not only `adb`)** with Google Play Protect active.
 - [ ] **[MANUAL]** Verify Play Protect scan result, launch every screen, verify QRIS `qris_papsky.jpg` displays `PapSky` / `SURYA ALFARIZKY` / `ID1022193763185` accurately, and test the `About -> Check for Updates` flow.
 
 ## 9. Android Developer Verification & Distribution Requirements
 - [ ] **[MANUAL]** Register developer identity and signing certificate keys in **Android Developer Console** / **Google Play Console** (mandatory enforcement active in **Indonesia, Brazil, Singapore, and Thailand** since **September 30, 2026** for Android 8+ devices installing non-ADB APKs).
-- [ ] **[MANUAL]** Confirm `.github/workflows/android-release.yml` publishes to `https://github.com/itsmecuya/DompetDetective/releases` **only after** `device_qa_passed=true` and `publish_github_release=true` are explicitly confirmed.
+- [ ] **[MANUAL]** Confirm `.github/workflows/android-release-publish.yml` publishes to `https://github.com/itsmecuya/DompetDetective/releases` **only after** physical device QA passes and `staging_run_id`, `qa_tested_apk_sha256`, `qa_evidence_summary`, `device_qa_passed=true`, and `publish_github_release=true` are supplied for the exact tested staging artifact (zero rebuild, zero re-signing).
 
 ## 10. Release Rollback & Backup Safety
 - [ ] **[MANUAL]** Verify upgrading an existing v2.0.0 user install retains all Room SQLite data (`dompet_detective_vault.db`, schema `version = 1`), DataStore settings, and App Lock PIN.

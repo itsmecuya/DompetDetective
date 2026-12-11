@@ -1,48 +1,41 @@
-name: Official Android Release (Signed APK & GitHub Release)
+name: Official Android Staging Release (Build & Sign APK Only)
 
 on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release tag to publish (must match versionName, e.g. v2.0.0)'
+        description: 'Target release tag (must match versionName, e.g. v2.0.0; staging never creates tag/release)'
         required: true
         type: string
         default: 'v2.0.0'
       release_title:
-        description: 'GitHub Release title'
+        description: 'Target GitHub Release title for metadata & rendered release notes'
         required: true
         type: string
         default: 'Dompet Detective v2.0.0 (Android)'
       release_notes_extra:
-        description: 'Optional extra release notes appended to the release summary'
+        description: 'Optional extra release notes appended to the staging release notes'
         required: false
         type: string
         default: ''
-      device_qa_passed:
-        description: 'Confirm ALL critical items in ANDROID_DEVICE_TEST_CHECKLIST.md & ANDROID_RELEASE_SAFETY_CHECKLIST.md PASSED on a real device'
-        required: true
-        type: boolean
-        default: false
-      publish_github_release:
-        description: 'Publish public GitHub Release (DEFAULT OFF; requires device_qa_passed=true)'
-        required: true
-        type: boolean
-        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: android-official-release-${{ github.ref }}
+  group: android-official-staging-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build-and-verify-release:
-    name: Build, Sign & Verify Official Release APK
+    name: Build, Sign & Stage Verified Release APK
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    permissions:
+      contents: read
     outputs:
       artifact_name: ${{ steps.meta.outputs.artifact_name }}
+      artifact_id: ${{ steps.upload_artifact.outputs.artifact-id }}
       apk_name: ${{ steps.meta.outputs.apk_name }}
       apk_sha256: ${{ steps.meta.outputs.apk_sha256 }}
       cert_sha256: ${{ steps.meta.outputs.cert_sha256 }}
@@ -60,6 +53,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           INPUT_TAG: ${{ inputs.release_tag }}
+          INPUT_TITLE: ${{ inputs.release_title }}
           S_KS_B64: ${{ secrets.DD_RELEASE_KEYSTORE_BASE64 }}
           S_KEY_ALIAS: ${{ secrets.DD_RELEASE_KEY_ALIAS }}
           S_KEY_PASS: ${{ secrets.DD_RELEASE_KEY_PASSWORD }}
@@ -70,11 +64,15 @@ jobs:
 
           # 1. Must run from main branch with clean checkout
           if [[ "${GITHUB_REF}" != "refs/heads/main" ]]; then
-            echo "::error::Official releases must be triggered from branch 'main' (current: ${GITHUB_REF})."
+            echo "::error::Official staging releases must be triggered from branch 'main' (current: ${GITHUB_REF})."
             exit 1
           fi
           if [[ -n "$(git status --porcelain)" ]]; then
-            echo "::error::Working tree is dirty; aborting release."
+            echo "::error::Working tree is dirty; aborting staging release."
+            exit 1
+          fi
+          if [[ -z "${INPUT_TITLE// }" ]]; then
+            echo "::error::release_title cannot be empty."
             exit 1
           fi
 
@@ -104,6 +102,10 @@ jobs:
           fi
           if [[ "${INPUT_TAG}" != "v${VER_NAME}" ]]; then
             echo "::error::Tag '${INPUT_TAG}' does not match Gradle versionName '${VER_NAME}'. Update version explicitly before releasing."
+            exit 1
+          fi
+          if [[ ! -f "docs/RELEASE_NOTES_v${VER_NAME}.md" ]]; then
+            echo "::error::Release notes template docs/RELEASE_NOTES_v${VER_NAME}.md not found."
             exit 1
           fi
           if git ls-remote --tags origin "refs/tags/${INPUT_TAG}" | grep -q .; then
@@ -224,9 +226,8 @@ jobs:
           VER_CODE: ${{ steps.preflight.outputs.version_code }}
           KS_CERT_SHA256: ${{ steps.keystore.outputs.keystore_cert_sha256 }}
           INPUT_TAG: ${{ inputs.release_tag }}
+          INPUT_TITLE: ${{ inputs.release_title }}
           EXTRA_NOTES: ${{ inputs.release_notes_extra }}
-          QA_PASSED: ${{ inputs.device_qa_passed }}
-          PUBLISH_ALLOWED: ${{ inputs.publish_github_release }}
         shell: bash
         run: |
           set -euo pipefail
@@ -237,6 +238,7 @@ jobs:
           fi
 
           OUT_DIR="${RUNNER_TEMP}/release-out"
+          rm -rf "${OUT_DIR}"
           mkdir -p "${OUT_DIR}"
           APK_NAME="DompetDetective-v${VER_NAME}-release.apk"
           APK_PATH="${OUT_DIR}/${APK_NAME}"
@@ -273,34 +275,49 @@ jobs:
           (cd "${OUT_DIR}" && sha256sum "${APK_NAME}" > SHA256SUMS.txt)
 
           CERT_COLON=$(printf '%s' "${APK_CERT_SHA256}" | tr '[:lower:]' '[:upper:]' | sed 's/../&:/g;s/:$//')
+          ARTIFACT_NAME="dompet-detective-android-release-v${VER_NAME}-run${GITHUB_RUN_ID}-a${GITHUB_RUN_ATTEMPT}"
 
-          cat > "${OUT_DIR}/release-metadata.json" <<EOF
-          {
-            "appName": "Dompet Detective",
-            "packageId": "com.dompetdetective",
-            "versionName": "${VER_NAME}",
-            "versionCode": ${VER_CODE},
-            "releaseTag": "${INPUT_TAG}",
-            "minSdk": 26,
-            "compileSdk": 36,
-            "targetSdk": 36,
-            "commitSha": "${GITHUB_SHA}",
-            "apkFileName": "${APK_NAME}",
-            "apkSizeBytes": ${APK_SIZE_BYTES},
-            "apkSha256": "${APK_SHA256}",
-            "signingCertSha256": "${APK_CERT_SHA256}",
-            "signingCertSha256Colon": "${CERT_COLON}",
-            "deviceQaConfirmed": ${QA_PASSED},
-            "publishRequested": ${PUBLISH_ALLOWED}
-          }
-          EOF
-
-          export OUT_DIR APK_NAME APK_SIZE_BYTES APK_SHA256 CERT_COLON
+          export OUT_DIR APK_NAME APK_SIZE_BYTES APK_SHA256 APK_CERT_SHA256 CERT_COLON ARTIFACT_NAME
           python3 - <<'PY'
+          import json
           import os
           import pathlib
+          import re
 
           ver_name = os.environ["VER_NAME"]
+          ver_code = int(os.environ["VER_CODE"])
+          out_dir = pathlib.Path(os.environ["OUT_DIR"])
+
+          metadata = {
+              "schema": "dompet-detective-release-metadata-v2",
+              "appName": "Dompet Detective",
+              "packageId": "com.dompetdetective",
+              "versionName": ver_name,
+              "versionCode": ver_code,
+              "releaseTag": os.environ["INPUT_TAG"],
+              "releaseTitle": os.environ["INPUT_TITLE"],
+              "minSdk": 26,
+              "compileSdk": 36,
+              "targetSdk": 36,
+              "repository": os.environ["GITHUB_REPOSITORY"],
+              "ref": os.environ["GITHUB_REF"],
+              "workflowPath": ".github/workflows/android-release.yml",
+              "runId": os.environ["GITHUB_RUN_ID"],
+              "runNumber": os.environ["GITHUB_RUN_NUMBER"],
+              "runAttempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "commitSha": os.environ["GITHUB_SHA"],
+              "artifactName": os.environ["ARTIFACT_NAME"],
+              "apkFileName": os.environ["APK_NAME"],
+              "apkSizeBytes": int(os.environ["APK_SIZE_BYTES"]),
+              "apkSha256": os.environ["APK_SHA256"],
+              "signingCertSha256": os.environ["APK_CERT_SHA256"],
+              "signingCertSha256Colon": os.environ["CERT_COLON"],
+              "stage": "staging-signed-apk",
+          }
+          (out_dir / "release-metadata.json").write_text(
+              json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
+          )
+
           template = pathlib.Path(f"docs/RELEASE_NOTES_v{ver_name}.md").read_text(encoding="utf-8")
           filled = (
               template
@@ -314,31 +331,14 @@ jobs:
           extra = os.environ.get("EXTRA_NOTES", "").strip()
           if extra:
               filled += "\n\n---\n\n### Additional Release Notes\n" + extra + "\n"
-          pathlib.Path(os.path.join(os.environ["OUT_DIR"], "RELEASE_NOTES_GENERATED.md")).write_text(
-              filled, encoding="utf-8"
-          )
+
+          leftover = re.findall(r"\{\{[A-Z0-9_]+\}\}", filled)
+          if leftover:
+              raise SystemExit(f"Unresolved release note placeholders: {leftover}")
+
+          (out_dir / "RELEASE_NOTES_GENERATED.md").write_text(filled, encoding="utf-8")
           PY
 
-          GATE_STATUS="READY FOR PUBLIC RELEASE"
-          if [[ "${QA_PASSED}" != "true" ]]; then
-            GATE_STATUS="WAITING FOR DEVICE QA"
-          elif [[ "${PUBLISH_ALLOWED}" != "true" ]]; then
-            GATE_STATUS="PUBLIC RELEASE DISABLED (ARTIFACT ONLY)"
-          fi
-
-          {
-            echo "## Dompet Detective Official Release Verification"
-            echo ""
-            echo "- **Gate Status:** \`${GATE_STATUS}\`"
-            echo "- **Package ID:** \`com.dompetdetective\`"
-            echo "- **Version:** \`${VER_NAME}\` (\`versionCode = ${VER_CODE}\`)"
-            echo "- **SDK Range:** \`minSdk 26\` .. \`targetSdk 36\` (\`compileSdk 36\`)"
-            echo "- **APK File:** \`${APK_NAME}\` (${APK_SIZE_BYTES} bytes)"
-            echo "- **APK SHA-256:** \`${APK_SHA256}\`"
-            echo "- **Signing Certificate SHA-256:** \`${CERT_COLON}\`"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-          ARTIFACT_NAME="dompet-detective-android-release-v${VER_NAME}-run${GITHUB_RUN_NUMBER}"
           echo "artifact_name=${ARTIFACT_NAME}" >> "$GITHUB_OUTPUT"
           echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
           echo "apk_sha256=${APK_SHA256}" >> "$GITHUB_OUTPUT"
@@ -353,7 +353,8 @@ jobs:
             rm -f "${RUNNER_TEMP}/dd-official-release.keystore"
           fi
 
-      - name: Upload Verified Release Artifact
+      - name: Upload Verified Staging Release Artifact
+        id: upload_artifact
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.meta.outputs.artifact_name }}
@@ -365,79 +366,63 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
-  release-gate-wait:
-    name: Release Gate Status (Waiting for QA / Publish Toggle)
-    needs: build-and-verify-release
-    if: ${{ needs.build-and-verify-release.result == 'success' && (inputs.device_qa_passed != true || inputs.publish_github_release != true) }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Report Gate Status
-        run: |
-          if [[ "${{ inputs.device_qa_passed }}" != "true" ]]; then
-            echo "STATUS: WAITING FOR DEVICE QA"
-            echo "## WAITING FOR DEVICE QA" >> "$GITHUB_STEP_SUMMARY"
-            echo "Signed release APK artifact \`${{ needs.build-and-verify-release.outputs.artifact_name }}\` has been built and verified, but public GitHub Release creation is blocked until manual real-device QA passes." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "STATUS: ARTIFACT READY — PUBLIC RELEASE NOT ENABLED"
-            echo "## Artifact Ready (Public Release Toggle OFF)" >> "$GITHUB_STEP_SUMMARY"
-            echo "Artifact \`${{ needs.build-and-verify-release.outputs.artifact_name }}\` is ready. Re-run with \`publish_github_release=true\` to publish GitHub Release." >> "$GITHUB_STEP_SUMMARY"
-          fi
-
-  publish-github-release:
-    name: Publish Official GitHub Release
-    needs: build-and-verify-release
-    if: ${{ needs.build-and-verify-release.result == 'success' && inputs.device_qa_passed == true && inputs.publish_github_release == true }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-
-    steps:
-      - name: Checkout Repository (Read Only)
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Download Verified Release Artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: ${{ needs.build-and-verify-release.outputs.artifact_name }}
-          path: release-dist
-
-      - name: Re-Verify Checksum & Publish Public GitHub Release
+      - name: Write Staging Summary & QA Handoff Evidence
         env:
-          GH_TOKEN: ${{ github.token }}
+          VER_NAME: ${{ steps.preflight.outputs.version_name }}
+          VER_CODE: ${{ steps.preflight.outputs.version_code }}
           INPUT_TAG: ${{ inputs.release_tag }}
-          INPUT_TITLE: ${{ inputs.release_title }}
-          APK_NAME: ${{ needs.build-and-verify-release.outputs.apk_name }}
+          ARTIFACT_NAME: ${{ steps.meta.outputs.artifact_name }}
+          ARTIFACT_ID: ${{ steps.upload_artifact.outputs.artifact-id }}
+          APK_NAME: ${{ steps.meta.outputs.apk_name }}
+          APK_SHA256: ${{ steps.meta.outputs.apk_sha256 }}
+          CERT_COLON: ${{ steps.meta.outputs.cert_sha256 }}
         shell: bash
         run: |
-          set -euo pipefail
-          (cd release-dist && sha256sum -c SHA256SUMS.txt)
-
-          if git ls-remote --tags origin "refs/tags/${INPUT_TAG}" | grep -q .; then
-            echo "::error::Tag '${INPUT_TAG}' already exists on origin. Refusing to overwrite."
-            exit 1
-          fi
-          if gh release view "${INPUT_TAG}" >/dev/null 2>&1; then
-            echo "::error::GitHub Release '${INPUT_TAG}' already exists. Refusing to overwrite."
-            exit 1
-          fi
-
-          gh release create "${INPUT_TAG}" \
-            "release-dist/${APK_NAME}" \
-            "release-dist/SHA256SUMS.txt" \
-            "release-dist/release-metadata.json" \
-            --target "${GITHUB_SHA}" \
-            --title "${INPUT_TITLE}" \
-            --notes-file "release-dist/RELEASE_NOTES_GENERATED.md" \
-            --latest
-
           {
-            echo "## Public GitHub Release Published"
+            echo "## Dompet Detective — Official Staging APK Ready (WAITING FOR DEVICE QA)"
             echo ""
-            echo "- **Tag:** \`${INPUT_TAG}\`"
-            echo "- **Asset:** \`${APK_NAME}\`"
-            echo "- **APK SHA-256:** \`${{ needs.build-and-verify-release.outputs.apk_sha256 }}\`"
-            echo "- **Signing Cert SHA-256:** \`${{ needs.build-and-verify-release.outputs.cert_sha256 }}\`"
+            echo "This staging workflow **never** creates a GitHub tag or public release. Download the staged artifact below, run physical Android device QA, and then trigger **Publish Verified Android Release** (\`.github/workflows/android-release-publish.yml\`) using the exact binding identifiers below."
+            echo ""
+            echo "### Copy-Paste QA & Publication Binding Values"
+            echo ""
+            echo "| Field | Value |"
+            echo "|---|---|"
+            echo "| **staging_run_id** | \`${GITHUB_RUN_ID}\` |"
+            echo "| **staging_run_attempt** | \`${GITHUB_RUN_ATTEMPT}\` |"
+            echo "| **staging_artifact_id** | \`${ARTIFACT_ID}\` |"
+            echo "| **artifact_name** | \`${ARTIFACT_NAME}\` |"
+            echo "| **commit_sha** | \`${GITHUB_SHA}\` |"
+            echo "| **release_tag** | \`${INPUT_TAG}\` (\`${VER_NAME}\` / \`versionCode=${VER_CODE}\`) |"
+            echo "| **apk_file** | \`${APK_NAME}\` |"
+            echo "| **qa_tested_apk_sha256** | \`${APK_SHA256}\` |"
+            echo "| **signing_cert_sha256** | \`${CERT_COLON}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  staging-gate-status:
+    name: Staging Gate Status (Waiting for Device QA)
+    needs: build-and-verify-release
+    if: ${{ needs.build-and-verify-release.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Report Staging Gate Status
+        env:
+          ARTIFACT_NAME: ${{ needs.build-and-verify-release.outputs.artifact_name }}
+          ARTIFACT_ID: ${{ needs.build-and-verify-release.outputs.artifact_id }}
+          APK_SHA256: ${{ needs.build-and-verify-release.outputs.apk_sha256 }}
+          INPUT_TAG: ${{ inputs.release_tag }}
+        shell: bash
+        run: |
+          echo "STATUS: WAITING FOR DEVICE QA (NO TAG OR PUBLIC RELEASE CREATED)"
+          {
+            echo "## WAITING FOR DEVICE QA"
+            echo ""
+            echo "- **Staging Run ID:** \`${GITHUB_RUN_ID}\`"
+            echo "- **Staging Artifact ID:** \`${ARTIFACT_ID}\`"
+            echo "- **Artifact Name:** \`${ARTIFACT_NAME}\`"
+            echo "- **APK SHA-256:** \`${APK_SHA256}\`"
+            echo "- **Target Tag:** \`${INPUT_TAG}\`"
+            echo ""
+            echo "Next step: download & verify \`${ARTIFACT_NAME}\`, complete \`docs/ANDROID_DEVICE_TEST_CHECKLIST.md\` + \`docs/ANDROID_RELEASE_SAFETY_CHECKLIST.md\` on a physical device, then dispatch \`.github/workflows/android-release-publish.yml\` with \`staging_run_id=${GITHUB_RUN_ID}\` and \`qa_tested_apk_sha256=${APK_SHA256}\`."
           } >> "$GITHUB_STEP_SUMMARY"
