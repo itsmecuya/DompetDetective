@@ -183,4 +183,53 @@ class LocaleManagerTest {
         val rtlLanguages = SupportedAppLanguage.entries.filter { it.isRtl }
         assertEquals(listOf(SupportedAppLanguage.ARABIC), rtlLanguages)
     }
+
+    @Test
+    fun preferredJavaLocales_includesIndonesianLegacyInFallbacks() {
+        val locales = LocaleManager.preferredJavaLocales(SupportedAppLanguage.INDONESIAN)
+        assertTrue(locales.size >= 4)
+        assertTrue(locales.all { SupportedAppLanguage.fromLocale(it) == SupportedAppLanguage.INDONESIAN })
+        assertTrue(locales.any { it.toLanguageTag().startsWith("id") })
+        assertTrue(locales.any { it.language == "in" || it.toLanguageTag().startsWith("in") })
+    }
+
+    @Test
+    fun shouldUseWrappedContext_detectsStaleEnglishStringsEvenWhenLocaleMatchesIndonesian() {
+        // Simulates Activity Context whose configuration says "id" yet Resources still resolves English "Home"
+        assertTrue(
+            LocaleManager.shouldUseWrappedContext(
+                currentLocaleLang = SupportedAppLanguage.INDONESIAN,
+                targetLanguage = SupportedAppLanguage.INDONESIAN,
+                currentAnchorTitle = "Home",
+                expectedAnchorTitle = "Beranda"
+            )
+        )
+        // Once resources genuinely return "Beranda", wrapping is unnecessary
+        assertTrue(
+            !LocaleManager.shouldUseWrappedContext(
+                currentLocaleLang = SupportedAppLanguage.INDONESIAN,
+                targetLanguage = SupportedAppLanguage.INDONESIAN,
+                currentAnchorTitle = "Beranda",
+                expectedAnchorTitle = "Beranda"
+            )
+        )
+        // English default/fallback remains valid with "Home"
+        assertTrue(
+            !LocaleManager.shouldUseWrappedContext(
+                currentLocaleLang = SupportedAppLanguage.ENGLISH,
+                targetLanguage = SupportedAppLanguage.ENGLISH,
+                currentAnchorTitle = "Home",
+                expectedAnchorTitle = "Home"
+            )
+        )
+    }
+
+    @Test
+    fun isAnchorResourceValidForLanguage_rejectsEnglishHomeForIndonesian() {
+        assertTrue(LocaleManager.isAnchorResourceValidForLanguage(SupportedAppLanguage.INDONESIAN, "Beranda"))
+        assertTrue(!LocaleManager.isAnchorResourceValidForLanguage(SupportedAppLanguage.INDONESIAN, "Home"))
+        assertTrue(LocaleManager.isAnchorResourceValidForLanguage(SupportedAppLanguage.ENGLISH, "Home"))
+        // Null resource anchor (pure JVM test context without Android Resources) does not reject
+        assertTrue(LocaleManager.isAnchorResourceValidForLanguage(SupportedAppLanguage.INDONESIAN, null))
+    }
 }

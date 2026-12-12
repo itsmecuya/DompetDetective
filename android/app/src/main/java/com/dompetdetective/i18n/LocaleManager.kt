@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.LocaleList
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
+import com.dompetdetective.R
 import java.util.Locale
 
 enum class SupportedAppLanguage(
@@ -62,12 +63,13 @@ enum class SupportedAppLanguage(
 /**
  * Manages automatic device-locale resolution, Android 13+ per-app language preferences
  * (AppCompatDelegate.setApplicationLocales + android.app.LocaleManager), synchronous
- * SharedPreferences persistence, and Context/Configuration wrappers so Activity, ViewModel,
- * dialogs, and Compose UI always resolve the exact active language resources.
+ * SharedPreferences persistence, and verified Context/Configuration wrappers so Activity,
+ * ViewModel, dialogs, widgets, and Compose UI always resolve the exact active language resources.
  */
 object LocaleManager {
     private const val PREFS_NAME = "dompet_detective_locale_prefs"
     private const val KEY_LANGUAGE_PREF = "language_preference" // "auto" or BCP-47 tag
+    private const val ENGLISH_ANCHOR_TITLE = "Home"
     const val PREF_AUTO = "auto"
 
     fun hasSavedPreference(context: Context): Boolean {
@@ -86,6 +88,49 @@ object LocaleManager {
         if (prefs.getString(KEY_LANGUAGE_PREF, PREF_AUTO) != normalized) {
             prefs.edit().putString(KEY_LANGUAGE_PREF, normalized).commit()
         }
+    }
+
+    fun preferredJavaLocales(language: SupportedAppLanguage): List<Locale> {
+        return when (language) {
+            SupportedAppLanguage.INDONESIAN -> listOf(
+                Locale.forLanguageTag("id"),
+                Locale.Builder().setLanguage("in").build(),
+                Locale.forLanguageTag("id-ID"),
+                Locale.Builder().setLanguage("in").setRegion("ID").build()
+            )
+            else -> listOf(Locale.forLanguageTag(language.languageTag))
+        }
+    }
+
+    fun isAnchorResourceValidForLanguage(
+        language: SupportedAppLanguage,
+        resolvedNavHome: String?
+    ): Boolean {
+        if (resolvedNavHome == null) return true
+        if (language == SupportedAppLanguage.ENGLISH) {
+            return resolvedNavHome.isNotBlank()
+        }
+        return resolvedNavHome != ENGLISH_ANCHOR_TITLE
+    }
+
+    fun shouldUseWrappedContext(
+        currentLocaleLang: SupportedAppLanguage?,
+        targetLanguage: SupportedAppLanguage,
+        currentAnchorTitle: String?,
+        expectedAnchorTitle: String?
+    ): Boolean {
+        if (currentLocaleLang != targetLanguage) return true
+        if (currentAnchorTitle != null &&
+            expectedAnchorTitle != null &&
+            currentAnchorTitle != expectedAnchorTitle
+        ) {
+            return true
+        }
+        return !isAnchorResourceValidForLanguage(targetLanguage, currentAnchorTitle)
+    }
+
+    private fun resolveAnchorTitle(context: Context): String? {
+        return runCatching { context.resources.getString(R.string.nav_home) }.getOrNull()
     }
 
     fun resolveEffectiveLanguageFromTags(
@@ -204,8 +249,7 @@ object LocaleManager {
         clearAppCompatLocale()
     }
 
-    fun localizedConfiguration(baseConfig: Configuration, language: SupportedAppLanguage): Configuration {
-        val targetLocale = Locale.forLanguageTag(language.languageTag)
+    fun localizedConfigurationForLocale(baseConfig: Configuration, targetLocale: Locale): Configuration {
         return Configuration(baseConfig).apply {
             setLocales(LocaleList(targetLocale))
             setLocale(targetLocale)
@@ -213,40 +257,93 @@ object LocaleManager {
         }
     }
 
+    fun localizedConfiguration(baseConfig: Configuration, language: SupportedAppLanguage): Configuration {
+        val targetLocale = Locale.forLanguageTag(language.languageTag)
+        return localizedConfigurationForLocale(baseConfig, targetLocale)
+    }
+
     fun localizedContext(context: Context, language: SupportedAppLanguage): Context {
-        val config = localizedConfiguration(context.resources.configuration, language)
-        return context.createConfigurationContext(config)
+        val candidates = preferredJavaLocales(language)
+        var fallbackCandidate: Context? = null
+        for (locale in candidates) {
+            val config = localizedConfigurationForLocale(context.resources.configuration, locale)
+            val created = context.createConfigurationContext(config)
+            if (fallbackCandidate == null) {
+                fallbackCandidate = created
+            }
+            val resolvedTitle = resolveAnchorTitle(created)
+            if (isAnchorResourceValidForLanguage(language, resolvedTitle)) {
+                return created
+            }
+        }
+        return fallbackCandidate ?: context.createConfigurationContext(
+            localizedConfiguration(context.resources.configuration, language)
+        )
     }
 
     fun wrapBaseContext(base: Context): Context {
         val target = resolveEffectiveLanguage(base)
         Locale.setDefault(Locale.forLanguageTag(target.languageTag))
-        val currentLocale = if (base.resources.configuration.locales.isEmpty) {
-            null
-        } else {
-            base.resources.configuration.locales[0]
-        }
-        if (SupportedAppLanguage.fromLocale(currentLocale) == target) {
-            return base
-        }
-        return localizedContext(base, target)
-    }
-
-    fun wrapContextIfLocaleMismatches(base: Context, language: SupportedAppLanguage): Context {
+        val localized = localizedContext(base, target)
         val currentLocale = if (base.resources.configuration.locales.isEmpty) {
             null
         } else {
             base.resources.configuration.locales[0]
         }
         val currentLang = SupportedAppLanguage.fromLocale(currentLocale)
-        if (currentLang == language) return base
+        val needResourceSwap = shouldUseWrappedContext(
+            currentLocaleLang = currentLang,
+            targetLanguage = target,
+            currentAnchorTitle = resolveAnchorTitle(base),
+            expectedAnchorTitle = resolveAnchorTitle(localized)
+        )
+        val anchor = if (needResourceSwap) localized else base
+        val resolvedLocale = if (!anchor.resources.configuration.locales.isEmpty) {
+            anchor.resources.configuration.locales[0]
+        } else {
+            Locale.forLanguageTag(target.languageTag)
+        }
+        // Always guard createConfigurationContext so AppCompatDelegate Night/Day overrides
+        // during Activity attachment cannot reset the active app locale back to English.
+        return object : ContextWrapper(anchor) {
+            override fun getResources(): Resources = anchor.resources
+            override fun getAssets(): AssetManager = anchor.assets
+            override fun createConfigurationContext(overrideConfiguration: Configuration): Context {
+                return base.createConfigurationContext(
+                    localizedConfigurationForLocale(overrideConfiguration, resolvedLocale)
+                )
+            }
+        }
+    }
+
+    fun wrapContextIfLocaleMismatches(base: Context, language: SupportedAppLanguage): Context {
         val localized = localizedContext(base, language)
+        val currentLocale = if (base.resources.configuration.locales.isEmpty) {
+            null
+        } else {
+            base.resources.configuration.locales[0]
+        }
+        val currentLang = SupportedAppLanguage.fromLocale(currentLocale)
+        if (!shouldUseWrappedContext(
+                currentLocaleLang = currentLang,
+                targetLanguage = language,
+                currentAnchorTitle = resolveAnchorTitle(base),
+                expectedAnchorTitle = resolveAnchorTitle(localized)
+            )
+        ) {
+            return base
+        }
+        val resolvedLocale = if (!localized.resources.configuration.locales.isEmpty) {
+            localized.resources.configuration.locales[0]
+        } else {
+            Locale.forLanguageTag(language.languageTag)
+        }
         return object : ContextWrapper(base) {
             override fun getResources(): Resources = localized.resources
             override fun getAssets(): AssetManager = localized.assets
             override fun createConfigurationContext(overrideConfiguration: Configuration): Context {
                 return base.createConfigurationContext(
-                    localizedConfiguration(overrideConfiguration, language)
+                    localizedConfigurationForLocale(overrideConfiguration, resolvedLocale)
                 )
             }
         }

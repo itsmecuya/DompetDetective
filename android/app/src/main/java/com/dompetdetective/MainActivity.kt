@@ -152,16 +152,28 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
-            val effectiveContext = remember(baseContext, uiState.activeLanguage, uiState.ready, currentConfigLang) {
+            val effectiveContext = remember(baseContext, baseConfig, uiState.activeLanguage, uiState.ready) {
                 if (uiState.ready) {
                     LocaleManager.wrapContextIfLocaleMismatches(baseContext, uiState.activeLanguage)
                 } else {
                     baseContext
                 }
             }
-            val effectiveConfig = remember(baseConfig, uiState.activeLanguage, uiState.ready, currentConfigLang) {
-                if (uiState.ready && currentConfigLang != uiState.activeLanguage) {
-                    LocaleManager.localizedConfiguration(baseConfig, uiState.activeLanguage)
+            val effectiveConfig = remember(
+                baseConfig,
+                baseContext,
+                effectiveContext,
+                uiState.activeLanguage,
+                uiState.ready,
+                currentConfigLang
+            ) {
+                if (uiState.ready && (currentConfigLang != uiState.activeLanguage || effectiveContext !== baseContext)) {
+                    val resolvedLocale = if (!effectiveContext.resources.configuration.locales.isEmpty) {
+                        effectiveContext.resources.configuration.locales[0]
+                    } else {
+                        Locale.forLanguageTag(uiState.activeLanguage.languageTag)
+                    }
+                    LocaleManager.localizedConfigurationForLocale(baseConfig, resolvedLocale)
                 } else {
                     baseConfig
                 }

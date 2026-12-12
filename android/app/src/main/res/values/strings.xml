@@ -724,4 +724,13 @@
     <string name="shortcut_quick_expense_long" tools:ignore="MissingTranslation">Add Quick Expense</string>
     <string name="shortcut_scan_receipt_short" tools:ignore="MissingTranslation">Scan Receipt</string>
     <string name="shortcut_scan_receipt_long" tools:ignore="MissingTranslation">Scan Receipt Offline</string>
+    <string name="support_qris_use_official_btn" tools:ignore="MissingTranslation">Use Official QRIS</string>
+    <string name="support_qris_recovered_notice" tools:ignore="MissingTranslation">QRIS image recovered and persisted locally.</string>
+    <string name="support_qris_custom_loaded_notice" tools:ignore="MissingTranslation">Custom QRIS image saved persistently on this device.</string>
+    <string name="support_qris_official_restored_notice" tools:ignore="MissingTranslation">Switched back to the official bundled QRIS image.</string>
+    <string name="support_qris_custom_missing_title" tools:ignore="MissingTranslation">Saved Custom QRIS File Unreachable</string>
+    <string name="support_qris_custom_missing_desc" tools:ignore="MissingTranslation">Your custom QRIS reference was preserved without deleting other data, but the image file permission or path is currently unavailable. Re-select the image file below or switch to the official QRIS.</string>
+    <string name="support_qris_invalid_image_notice" tools:ignore="MissingTranslation">Selected file is not a valid QRIS image. Previous data was kept safely.</string>
+    <string name="support_qris_source_official" tools:ignore="MissingTranslation">Source: Official bundled QRIS</string>
+    <string name="support_qris_source_custom" tools:ignore="MissingTranslation">Source: Local saved file (%1$s)</string>
 </resources>

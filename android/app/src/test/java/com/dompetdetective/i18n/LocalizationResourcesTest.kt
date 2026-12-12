@@ -196,6 +196,19 @@ class LocalizationResourcesTest {
             enRes.strings.getValue("profile_language_auto_source"),
             idRes.strings.getValue("profile_language_auto_source")
         )
+        assertNotEquals(
+            enRes.strings.getValue("update_detail_download_btn"),
+            idRes.strings.getValue("update_detail_download_btn")
+        )
+        assertNotEquals(
+            enRes.strings.getValue("investigate_tabs_cooling"),
+            idRes.strings.getValue("investigate_tabs_cooling")
+        )
+        assertNotEquals(
+            enRes.strings.getValue("support_qris_custom_missing_title"),
+            idRes.strings.getValue("support_qris_custom_missing_title")
+        )
+        assertEquals("Beranda", idRes.strings.getValue("nav_home"))
     }
 
     @Test

@@ -37,6 +37,7 @@ import com.dompetdetective.i18n.LocaleManager
 import com.dompetdetective.i18n.SupportedAppLanguage
 import com.dompetdetective.reminders.ReminderScheduler
 import com.dompetdetective.widget.WidgetUpdater
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -45,6 +46,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
 import java.util.Locale
@@ -232,7 +234,9 @@ class DompetViewModel(application: Application) : AndroidViewModel(application) 
         if (resolvedPref != LocaleManager.PREF_AUTO &&
             LocaleManager.readSystemConfiguredAppLanguage(appCtx) != effectiveLang
         ) {
-            LocaleManager.applyAppCompatManualLocale(effectiveLang)
+            withContext(Dispatchers.Main.immediate) {
+                LocaleManager.applyAppCompatManualLocale(effectiveLang)
+            }
         }
         val localizedCtx = LocaleManager.localizedContext(appCtx, effectiveLang)
         DemoSeedFactory.seedInitialVaultIfFirstRun(
@@ -259,7 +263,10 @@ class DompetViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             prefsStore.setLanguagePreference(language.languageTag)
             localeRefreshSignal.value += 1
-            LocaleManager.applyAppCompatManualLocale(language)
+            WidgetUpdater.refreshAll(getApplication())
+            withContext(Dispatchers.Main.immediate) {
+                LocaleManager.applyAppCompatManualLocale(language)
+            }
         }
     }
 
@@ -270,7 +277,10 @@ class DompetViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             prefsStore.setLanguagePreference(LocaleManager.PREF_AUTO)
             localeRefreshSignal.value += 1
-            LocaleManager.clearAppCompatLocale()
+            WidgetUpdater.refreshAll(getApplication())
+            withContext(Dispatchers.Main.immediate) {
+                LocaleManager.clearAppCompatLocale()
+            }
         }
     }
 

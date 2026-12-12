@@ -667,7 +667,7 @@
     <string name="update_detail_dialog_title">Pembaruan Tersedia · v%1$s</string>
     <string name="update_detail_version_compare">Terpasang: v%1$s -> Terbaru: v%2$s</string>
     <string name="update_detail_published">Dirilis pada: %1$s</string>
-    <string name="update_detail_download_btn">Download Update</string>
+    <string name="update_detail_download_btn">Unduh Pembaruan</string>
     <string name="home_scan_receipt_btn">Pindai Struk (Offline)</string>
     <string name="ocr_section_title">Pemindai Struk Offline</string>
     <string name="ocr_section_desc">Membaca total &amp; nama toko langsung di perangkat tanpa unggah. Periksa dulu sebelum simpan.</string>
@@ -680,7 +680,7 @@
     <string name="ocr_camera_unavailable">Kamera tidak dapat dibuka di perangkat ini.</string>
     <string name="wallet_debt_due_date_label">Jatuh tempo (opsional, YYYY-MM-DD)</string>
     <string name="wallet_debt_due_badge">Jatuh tempo: %1$s</string>
-    <string name="investigate_tabs_cooling">Cooling (%1$d)</string>
+    <string name="investigate_tabs_cooling">Pendinginan (%1$d)</string>
     <string name="cooling_kicker">BRANKAS PENDINGIN IMPULSIF</string>
     <string name="cooling_title">Bekukan Keinginan Impulsif</string>
     <string name="cooling_subtitle">Tunggu 24–72 jam sebelum membeli keinginan. Batalkan setelah dingin untuk bonus +40 XP!</string>
@@ -724,4 +724,13 @@
     <string name="shortcut_quick_expense_long">Tambah Pengeluaran Cepat</string>
     <string name="shortcut_scan_receipt_short">Pindai Struk</string>
     <string name="shortcut_scan_receipt_long">Pindai Struk Offline</string>
+    <string name="support_qris_use_official_btn">Gunakan QRIS Resmi</string>
+    <string name="support_qris_recovered_notice">Gambar QRIS berhasil dipulihkan dan disimpan lokal.</string>
+    <string name="support_qris_custom_loaded_notice">Gambar QRIS pilihan tersimpan permanen di perangkat.</string>
+    <string name="support_qris_official_restored_notice">Kembali menggunakan gambar QRIS resmi bawaan aplikasi.</string>
+    <string name="support_qris_custom_missing_title">File Gambar QRIS Tersimpan Tidak Dapat Diakses</string>
+    <string name="support_qris_custom_missing_desc">Referensi QRIS pilihan Anda tetap dijaga aman tanpa menghapus data lain, namun izin atau path file saat ini tidak tersedia. Pilih ulang file gambar di bawah atau gunakan QRIS resmi.</string>
+    <string name="support_qris_invalid_image_notice">File yang dipilih bukan gambar QRIS yang valid. Data sebelumnya tetap aman.</string>
+    <string name="support_qris_source_official">Sumber: QRIS resmi bawaan aplikasi</string>
+    <string name="support_qris_source_custom">Sumber: File lokal tersimpan (%1$s)</string>
 </resources>
