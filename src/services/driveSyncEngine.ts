@@ -18,6 +18,7 @@ import {
   WalletAccount,
   WalletTransfer,
 } from '../types/dompet';
+import { normalizeGoalMilestones } from '../utils/financeMath';
 
 export type ConflictEntityKind = 'transaction' | 'goal' | 'budget' | 'debt';
 export type ConflictResolutionChoice = 'local' | 'cloud';
@@ -138,6 +139,8 @@ function areTransactionsEqual(a: Transaction, b: Transaction): boolean {
 }
 
 function areGoalsEqual(a: SavingsGoal, b: SavingsGoal): boolean {
+  const milestonesA = normalizeGoalMilestones(a.milestones, a.targetAmount);
+  const milestonesB = normalizeGoalMilestones(b.milestones, b.targetAmount);
   return (
     a.id === b.id &&
     a.name === b.name &&
@@ -145,6 +148,7 @@ function areGoalsEqual(a: SavingsGoal, b: SavingsGoal): boolean {
     Math.round(a.currentAmount) === Math.round(b.currentAmount) &&
     (a.targetDate ?? '') === (b.targetDate ?? '') &&
     a.icon === b.icon &&
+    JSON.stringify(milestonesA) === JSON.stringify(milestonesB) &&
     Boolean(a.isDemo) === Boolean(b.isDemo)
   );
 }

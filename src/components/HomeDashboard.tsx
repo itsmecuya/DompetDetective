@@ -25,6 +25,7 @@ import { getDailyFinancialTip } from '../utils/academyCoach';
 import { shouldShowSupportPrompt } from '../founder/founderConfig';
 import { MascotStage } from './MascotStage';
 import { DreamIllustration } from './DreamIllustration';
+import { GoalMilestoneBar } from './GoalMilestoneBar';
 import {
   AlertTriangle,
   ArrowDownLeft,
@@ -511,15 +512,10 @@ export function HomeDashboard({
                         {prog.percent}%
                       </span>
                     </div>
-                    <p className="text-xs font-money text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-xs font-money tabular-nums text-slate-500 dark:text-slate-400 mt-0.5 mb-2.5">
                       {formatMoney(activeGoal.currentAmount)} / {formatMoney(activeGoal.targetAmount)}
                     </p>
-                    <div className="mt-2.5 h-2.5 w-full rounded-full bg-slate-100 dark:bg-[#0B1528] overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-emerald-500 transition-all duration-300"
-                        style={{ width: `${prog.percent}%` }}
-                      />
-                    </div>
+                    <GoalMilestoneBar goal={activeGoal} compact />
                     <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">
                       {prog.completed
                         ? t.home.goalAchievedShort

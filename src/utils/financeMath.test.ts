@@ -1,11 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatIDR, parseIDRInput, validateAmount, validateGoalInput } from './currency';
+import {
+  formatIDR,
+  parseIDRInput,
+  validateAmount,
+  validateGoalInput,
+  validateGoalMilestones,
+} from './currency';
 import {
   calculateBalance,
   calculateGoalProgress,
+  evaluateGoalMilestones,
   evaluateMascotExpression,
   getDetectiveLevel,
+  normalizeGoalMilestones,
   simulateMoneyTimeMachine,
   summarizePeriod,
 } from './financeMath';
@@ -161,4 +169,92 @@ test('Mascot expression controller switches between celebrating, thinking, curio
     }).mood,
     'happy'
   );
+});
+
+test('Goal milestone validation, normalization, auto quartiles, and custom milestone progress work cleanly', () => {
+  assert.equal(validateGoalMilestones([], 500_000).valid, false);
+  assert.equal(
+    validateGoalMilestones([{ title: '', targetAmount: 100_000 }], 500_000).valid,
+    false
+  );
+  assert.equal(
+    validateGoalMilestones([{ title: 'Too high', targetAmount: 600_000 }], 500_000).valid,
+    false
+  );
+  assert.equal(
+    validateGoalMilestones(
+      [
+        { title: 'Step A', targetAmount: 200_000 },
+        { title: 'Step B', targetAmount: 200_000 },
+      ],
+      500_000
+    ).valid,
+    false
+  );
+  assert.equal(
+    validateGoalMilestones(
+      [
+        { title: 'Deposit', targetAmount: 150_000 },
+        { title: 'Halfway', targetAmount: 300_000 },
+      ],
+      500_000
+    ).valid,
+    true
+  );
+
+  // Auto quartile fallback for legacy goals without custom milestones
+  const legacyGoal: SavingsGoal = {
+    id: 'g-auto',
+    name: 'Sepeda Baru',
+    targetAmount: 400_000,
+    currentAmount: 220_000,
+    icon: 'bicycle',
+    createdAt: '2026-12-01T00:00:00Z',
+  };
+  const autoEval = evaluateGoalMilestones(legacyGoal);
+  assert.equal(autoEval.mode, 'auto');
+  assert.equal(autoEval.totalCount, 4);
+  assert.equal(autoEval.reachedCount, 2);
+  assert.equal(autoEval.nextMilestone?.title, '75%');
+  assert.equal(autoEval.nextMilestone?.targetAmount, 300_000);
+  assert.equal(autoEval.nextMilestone?.remainingAmount, 80_000);
+
+  // Custom milestones sort ascending, clamp/deduplicate cleanly, and track progression
+  const normalized = normalizeGoalMilestones(
+    [
+      { id: 'm2', title: 'Full Kit', targetAmount: 700_000 },
+      { id: 'm1', title: 'Starter Pouch', targetAmount: 150_000 },
+      { id: 'm-dup', title: 'Duplicate', targetAmount: 150_000 },
+    ],
+    600_000
+  );
+  assert.deepEqual(
+    normalized.map((m) => [m.title, m.targetAmount]),
+    [
+      ['Starter Pouch', 150_000],
+      ['Full Kit', 600_000],
+    ]
+  );
+
+  const customGoal: SavingsGoal = {
+    id: 'g-custom',
+    name: 'Kamera Belajar',
+    targetAmount: 600_000,
+    currentAmount: 200_000,
+    icon: 'camera',
+    milestones: [
+      { id: 'c2', title: 'Body Only', targetAmount: 400_000 },
+      { id: 'c1', title: 'Booking Fee', targetAmount: 150_000 },
+      { id: 'c3', title: 'Lens + Kit', targetAmount: 600_000 },
+    ],
+    createdAt: '2026-12-01T00:00:00Z',
+  };
+  const customEval = evaluateGoalMilestones(customGoal);
+  assert.equal(customEval.mode, 'custom');
+  assert.equal(customEval.reachedCount, 1);
+  assert.equal(customEval.totalCount, 3);
+  assert.equal(customEval.milestones[0].title, 'Booking Fee');
+  assert.equal(customEval.milestones[0].reached, true);
+  assert.equal(customEval.nextMilestone?.id, 'c2');
+  assert.equal(customEval.nextMilestone?.remainingAmount, 200_000);
 });

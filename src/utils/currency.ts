@@ -144,3 +144,39 @@ export function validateGoalInput(
   }
   return { valid: true };
 }
+
+export function validateGoalMilestones(
+  milestones: ReadonlyArray<{ title: string; targetAmount: number | null }>,
+  goalTargetAmount: number,
+  t: TranslationDictionary = en,
+  lang: SupportedLanguage = 'en'
+): ValidationResult {
+  if (milestones.length === 0) {
+    return { valid: false, error: t.ext.milestoneEmptyCustomErr };
+  }
+  const seenAmounts = new Set<number>();
+  for (const m of milestones) {
+    const cleanTitle = m.title.trim();
+    if (cleanTitle.length < 1 || cleanTitle.length > 40) {
+      return { valid: false, error: t.ext.milestoneTitleRequiredErr };
+    }
+    const amtCheck = validateAmount(m.targetAmount, 1_000_000_000, t, lang);
+    if (!amtCheck.valid || m.targetAmount === null) {
+      return { valid: false, error: amtCheck.error || t.validation.invalidAmount };
+    }
+    if (m.targetAmount > goalTargetAmount) {
+      return {
+        valid: false,
+        error: formatTemplate(t.ext.milestoneExceedsTargetErr, {
+          max: formatCurrencyLocale(goalTargetAmount, lang),
+        }),
+      };
+    }
+    const rounded = Math.round(m.targetAmount);
+    if (seenAmounts.has(rounded)) {
+      return { valid: false, error: t.ext.milestoneDuplicateErr };
+    }
+    seenAmounts.add(rounded);
+  }
+  return { valid: true };
+}

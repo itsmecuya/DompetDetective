@@ -3,14 +3,22 @@ import {
   AppState,
   DreamIconType,
   ExpenseCategory,
+  GoalMilestone,
   InvestigationCase,
   SavingsGoal,
 } from '../types/dompet';
-import { parseIDRInput, validateAmount, validateGoalInput } from '../utils/currency';
+import {
+  parseIDRInput,
+  validateAmount,
+  validateGoalInput,
+  validateGoalMilestones,
+} from '../utils/currency';
 import {
   addDaysISO,
   calculateGoalProgress,
+  evaluateGoalMilestones,
   getTodayISO,
+  normalizeGoalMilestones,
   simulateMoneyTimeMachine,
 } from '../utils/financeMath';
 import { getEffectiveWallets } from '../utils/walletEngine';
@@ -18,6 +26,7 @@ import { detectAnomalies, runUnifiedWhatIfSimulation } from '../utils/detectiveI
 import { PayoffStrategy } from '../utils/debtPayoffEngine';
 import { useI18n } from '../i18n';
 import { DreamIllustration } from './DreamIllustration';
+import { GoalMilestoneBar } from './GoalMilestoneBar';
 import { MoneyLeakMapSection } from './MoneyLeakMapSection';
 import { CaseReportSection } from './CaseReportSection';
 import { FinancialDnaRadar } from './FinancialDnaRadar';
@@ -55,6 +64,7 @@ interface InvestigateViewProps {
     currentAmount: number;
     icon: DreamIconType;
     targetDate?: string;
+    milestones?: GoalMilestone[];
   }) => void;
   onDepositGoal: (
     goalId: string,
@@ -117,6 +127,10 @@ export function InvestigateView({
   const [goalCurrentRaw, setGoalCurrentRaw] = useState('0');
   const [goalDate, setGoalDate] = useState('');
   const [goalIcon, setGoalIcon] = useState<DreamIconType>('headphones');
+  const [milestoneMode, setMilestoneMode] = useState<'auto' | 'custom'>('auto');
+  const [milestoneDrafts, setMilestoneDrafts] = useState<
+    Array<{ id: string; title: string; targetRaw: string }>
+  >([]);
   const [goalError, setGoalError] = useState<string | null>(null);
 
   // Deposit to Goal state
@@ -177,6 +191,8 @@ export function InvestigateView({
     setGoalCurrentRaw('0');
     setGoalDate('');
     setGoalIcon('headphones');
+    setMilestoneMode('auto');
+    setMilestoneDrafts([]);
     setGoalError(null);
     setShowGoalForm(true);
   };
@@ -188,8 +204,69 @@ export function InvestigateView({
     setGoalCurrentRaw(String(g.currentAmount));
     setGoalDate(g.targetDate ?? '');
     setGoalIcon(g.icon);
+    if (g.milestones && g.milestones.length > 0) {
+      setMilestoneMode('custom');
+      setMilestoneDrafts(
+        g.milestones.map((m) => ({
+          id: m.id,
+          title: m.title,
+          targetRaw: String(m.targetAmount),
+        }))
+      );
+    } else {
+      setMilestoneMode('auto');
+      setMilestoneDrafts([]);
+    }
     setGoalError(null);
     setShowGoalForm(true);
+  };
+
+  const handleSwitchMilestoneMode = (nextMode: 'auto' | 'custom') => {
+    setMilestoneMode(nextMode);
+    setGoalError(null);
+    if (nextMode === 'custom' && milestoneDrafts.length === 0) {
+      const parsedTarget = parseIDRInput(goalTargetRaw);
+      if (parsedTarget && parsedTarget >= 3) {
+        const half = Math.max(1, Math.round(parsedTarget * 0.5));
+        setMilestoneDrafts([
+          { id: `ms-draft-${Date.now()}-1`, title: '50%', targetRaw: String(half) },
+          { id: `ms-draft-${Date.now()}-2`, title: '100%', targetRaw: String(parsedTarget) },
+        ]);
+      } else {
+        setMilestoneDrafts([{ id: `ms-draft-${Date.now()}-1`, title: '', targetRaw: '' }]);
+      }
+    }
+  };
+
+  const handleAddMilestoneDraft = () => {
+    if (milestoneDrafts.length >= 8) return;
+    setMilestoneDrafts((prev) => [
+      ...prev,
+      { id: `ms-draft-${Date.now()}-${prev.length + 1}`, title: '', targetRaw: '' },
+    ]);
+  };
+
+  const handleQuickSplitMilestones = () => {
+    const parsedTarget = parseIDRInput(goalTargetRaw);
+    if (!parsedTarget) {
+      setGoalError(t.validation.invalidAmount);
+      return;
+    }
+    setGoalError(null);
+    const roundNice = (v: number) =>
+      parsedTarget >= 10_000 ? Math.max(1_000, Math.round(v / 1_000) * 1_000) : Math.max(1, Math.round(v));
+    const step1 = Math.min(parsedTarget - 2, roundNice(parsedTarget / 3));
+    const step2 = Math.min(parsedTarget - 1, Math.max(step1 + 1, roundNice((parsedTarget * 2) / 3)));
+    const stamp = Date.now();
+    if (parsedTarget < 3) {
+      setMilestoneDrafts([{ id: `ms-split-${stamp}-1`, title: '100%', targetRaw: String(parsedTarget) }]);
+      return;
+    }
+    setMilestoneDrafts([
+      { id: `ms-split-${stamp}-1`, title: 'Step 1 (1/3)', targetRaw: String(step1) },
+      { id: `ms-split-${stamp}-2`, title: 'Step 2 (2/3)', targetRaw: String(step2) },
+      { id: `ms-split-${stamp}-3`, title: 'Step 3 (100%)', targetRaw: String(parsedTarget) },
+    ]);
   };
 
   const handleGoalSubmit = (e: React.FormEvent) => {
@@ -214,6 +291,28 @@ export function InvestigateView({
       return;
     }
 
+    let finalMilestones: GoalMilestone[] | undefined;
+    if (milestoneMode === 'custom') {
+      const parsedDrafts = milestoneDrafts.map((d) => ({
+        id: d.id,
+        title: d.title,
+        targetAmount: parseIDRInput(d.targetRaw),
+      }));
+      const msCheck = validateGoalMilestones(parsedDrafts, targetAmt, t, lang);
+      if (!msCheck.valid) {
+        setGoalError(msCheck.error ?? t.validation.invalidAmount);
+        return;
+      }
+      finalMilestones = normalizeGoalMilestones(
+        parsedDrafts.map((d) => ({
+          id: d.id,
+          title: d.title.trim(),
+          targetAmount: d.targetAmount ?? 0,
+        })),
+        targetAmt
+      );
+    }
+
     setGoalError(null);
     if (editingGoalId) {
       onEditGoal({
@@ -223,6 +322,7 @@ export function InvestigateView({
         currentAmount: currentAmt,
         targetDate: goalDate || undefined,
         icon: goalIcon,
+        milestones: milestoneMode === 'custom' ? finalMilestones : [],
       });
     } else {
       onCreateGoal({
@@ -231,12 +331,15 @@ export function InvestigateView({
         currentAmount: currentAmt,
         targetDate: goalDate || undefined,
         icon: goalIcon,
+        milestones: milestoneMode === 'custom' ? finalMilestones : undefined,
       });
     }
     setGoalName('');
     setGoalTargetRaw('');
     setGoalCurrentRaw('0');
     setGoalDate('');
+    setMilestoneMode('auto');
+    setMilestoneDrafts([]);
     setEditingGoalId(null);
     setShowGoalForm(false);
   };
@@ -538,6 +641,133 @@ export function InvestigateView({
                   />
                 </div>
               </div>
+
+              {/* Milestone Builder */}
+              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                    {t.ext.milestonesTitle}
+                  </span>
+                  <div className="inline-flex rounded-xl bg-slate-100 dark:bg-[#0B1528] p-1 gap-1">
+                    <button
+                      type="button"
+                      onClick={() => handleSwitchMilestoneMode('auto')}
+                      aria-pressed={milestoneMode === 'auto'}
+                      className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                        milestoneMode === 'auto'
+                          ? 'bg-white dark:bg-[#1A2D54] text-[#0F1E3D] dark:text-white shadow-xs'
+                          : 'text-slate-600 dark:text-slate-400'
+                      }`}
+                    >
+                      {t.ext.milestoneModeAuto}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSwitchMilestoneMode('custom')}
+                      aria-pressed={milestoneMode === 'custom'}
+                      className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                        milestoneMode === 'custom'
+                          ? 'bg-white dark:bg-[#1A2D54] text-[#0F1E3D] dark:text-white shadow-xs'
+                          : 'text-slate-600 dark:text-slate-400'
+                      }`}
+                    >
+                      {t.ext.milestoneModeCustom}
+                    </button>
+                  </div>
+                </div>
+
+                {milestoneMode === 'custom' && (
+                  <div className="space-y-2.5">
+                    {milestoneDrafts.map((row, idx) => (
+                      <div key={row.id} className="grid grid-cols-12 gap-2 items-end">
+                        <div className="col-span-12 sm:col-span-6">
+                          {idx === 0 && (
+                            <label
+                              htmlFor={`ms-title-${row.id}`}
+                              className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1"
+                            >
+                              {t.ext.milestoneTitleLabel}
+                            </label>
+                          )}
+                          <input
+                            id={`ms-title-${row.id}`}
+                            type="text"
+                            maxLength={40}
+                            aria-label={`${t.ext.milestoneTitleLabel} ${idx + 1}`}
+                            value={row.title}
+                            onChange={(e) =>
+                              setMilestoneDrafts((prev) =>
+                                prev.map((item) =>
+                                  item.id === row.id ? { ...item, title: e.target.value } : item
+                                )
+                              )
+                            }
+                            placeholder={t.ext.milestoneTitlePlaceholder}
+                            className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-sm"
+                          />
+                        </div>
+                        <div className="col-span-9 sm:col-span-4">
+                          {idx === 0 && (
+                            <label
+                              htmlFor={`ms-amt-${row.id}`}
+                              className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1"
+                            >
+                              {t.ext.milestoneAmountLabel}
+                            </label>
+                          )}
+                          <input
+                            id={`ms-amt-${row.id}`}
+                            type="text"
+                            inputMode="numeric"
+                            aria-label={`${t.ext.milestoneAmountLabel} ${idx + 1}`}
+                            value={row.targetRaw}
+                            onChange={(e) =>
+                              setMilestoneDrafts((prev) =>
+                                prev.map((item) =>
+                                  item.id === row.id ? { ...item, targetRaw: e.target.value } : item
+                                )
+                              )
+                            }
+                            placeholder="150000"
+                            className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B1528] border border-slate-300 dark:border-slate-700 text-sm font-money"
+                          />
+                        </div>
+                        <div className="col-span-3 sm:col-span-2 flex justify-end">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setMilestoneDrafts((prev) => prev.filter((item) => item.id !== row.id))
+                            }
+                            aria-label={`${t.ext.removeMilestoneAria} ${idx + 1}`}
+                            className="min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-500 hover:text-rose-600 hover:border-rose-300"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={handleAddMilestoneDraft}
+                        disabled={milestoneDrafts.length >= 8}
+                        className="min-h-[40px] px-3 py-1.5 rounded-xl border border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 text-xs font-bold disabled:opacity-50"
+                      >
+                        {t.ext.addMilestoneBtn}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleQuickSplitMilestones}
+                        className="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#0B1528] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold"
+                      >
+                        {t.ext.split3MilestonesBtn}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               {goalError && <p className="text-xs font-semibold text-rose-600">{goalError}</p>}
               <div className="flex justify-end gap-2">
                 <button
@@ -557,6 +787,58 @@ export function InvestigateView({
             </form>
           )}
 
+          {state.goals.length > 0 && (() => {
+            const totalSavedAll = state.goals.reduce((acc, item) => acc + Math.max(0, item.currentAmount), 0);
+            const totalTargetAll = state.goals.reduce((acc, item) => acc + Math.max(0, item.targetAmount), 0);
+            const completedGoalsCount = state.goals.filter((item) => item.currentAmount >= item.targetAmount).length;
+            const milestoneStats = state.goals.reduce(
+              (acc, item) => {
+                const ms = evaluateGoalMilestones(item);
+                return { reached: acc.reached + ms.reachedCount, total: acc.total + ms.totalCount };
+              },
+              { reached: 0, total: 0 }
+            );
+            return (
+              <div
+                className="grid grid-cols-2 lg:grid-cols-4 gap-3"
+                data-testid="goals-summary-strip"
+              >
+                <div className="rounded-2xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 px-4 py-3">
+                  <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    {t.ext.goalsTotalSavedLabel}
+                  </p>
+                  <p className="font-money tabular-nums text-base font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">
+                    {formatMoney(totalSavedAll)}
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 px-4 py-3">
+                  <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    {t.ext.goalsCombinedTargetLabel}
+                  </p>
+                  <p className="font-money tabular-nums text-base font-extrabold text-[#0F1E3D] dark:text-white mt-0.5">
+                    {formatMoney(totalTargetAll)}
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 px-4 py-3">
+                  <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    {t.ext.goalsCompletedLabel}
+                  </p>
+                  <p className="font-money tabular-nums text-base font-extrabold text-amber-600 dark:text-amber-300 mt-0.5">
+                    {completedGoalsCount} / {state.goals.length}
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 px-4 py-3">
+                  <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    {t.ext.goalsMilestonesHitLabel}
+                  </p>
+                  <p className="font-money tabular-nums text-base font-extrabold text-[#0F1E3D] dark:text-white mt-0.5">
+                    {milestoneStats.reached} / {milestoneStats.total}
+                  </p>
+                </div>
+              </div>
+            );
+          })()}
+
           {state.goals.length === 0 ? (
             <div className="rounded-3xl bg-white dark:bg-[#132242] border border-slate-200 dark:border-slate-800 p-8 text-center">
               <p className="font-bold text-[#0F1E3D] dark:text-white">
@@ -570,6 +852,7 @@ export function InvestigateView({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4" data-testid="goals-grid">
               {state.goals.map((g) => {
                 const prog = calculateGoalProgress(g);
+                const msSummary = evaluateGoalMilestones(g);
                 return (
                   <article
                     key={g.id}
@@ -590,13 +873,13 @@ export function InvestigateView({
                           </p>
                         </div>
                       </div>
-                      <span className="font-money text-sm font-extrabold text-emerald-700 dark:text-emerald-300 shrink-0">
+                      <span className="font-money tabular-nums text-sm font-extrabold text-emerald-700 dark:text-emerald-300 shrink-0">
                         {prog.percent}%
                       </span>
                     </div>
 
-                    <div>
-                      <div className="flex justify-between text-xs font-money text-slate-600 dark:text-slate-300 mb-1.5">
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-xs font-money tabular-nums text-slate-600 dark:text-slate-300">
                         <span>
                           {tr(t.investigate.savedPrefix, { amount: formatMoney(g.currentAmount) })}
                         </span>
@@ -604,14 +887,7 @@ export function InvestigateView({
                           {tr(t.investigate.goalPrefix, { amount: formatMoney(g.targetAmount) })}
                         </span>
                       </div>
-                      <div className="h-3 w-full rounded-full bg-slate-100 dark:bg-[#0B1528] overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-all duration-300 ${
-                            prog.completed ? 'bg-amber-400' : 'bg-emerald-500'
-                          }`}
-                          style={{ width: `${prog.percent}%` }}
-                        />
-                      </div>
+                      <GoalMilestoneBar goal={g} />
                     </div>
 
                     <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -625,6 +901,31 @@ export function InvestigateView({
 
                     {depositGoalId === g.id ? (
                       <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                        <div className="flex flex-wrap gap-1.5">
+                          {[10_000, 25_000, 50_000].map((preset) => (
+                            <button
+                              key={preset}
+                              type="button"
+                              onClick={() => setDepositRaw(String(preset))}
+                              className="min-h-[36px] px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-[#0B1528] border border-slate-200 dark:border-slate-700 text-xs font-money font-semibold text-[#0F1E3D] dark:text-slate-200"
+                            >
+                              +{formatMoney(preset)}
+                            </button>
+                          ))}
+                          {msSummary.nextMilestone && msSummary.nextMilestone.remainingAmount > 0 && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setDepositRaw(String(msSummary.nextMilestone!.remainingAmount))
+                              }
+                              className="min-h-[36px] px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
+                            >
+                              {tr(t.ext.fillNextMilestoneBtn, {
+                                amount: formatMoney(msSummary.nextMilestone.remainingAmount),
+                              })}
+                            </button>
+                          )}
+                        </div>
                         <div className="flex gap-2">
                           <input
                             type="text"

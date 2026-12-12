@@ -4,6 +4,7 @@ import {
   CategoryBudget,
   DreamIconType,
   ExpenseCategory,
+  GoalMilestone,
   RecurringRule,
   SavingsGoal,
   Transaction,
@@ -11,7 +12,7 @@ import {
   WalletTransfer,
   WalletType,
 } from '../types/dompet';
-import { addDaysISO, getTodayISO } from './financeMath';
+import { addDaysISO, getTodayISO, normalizeGoalMilestones } from './financeMath';
 import { applyTransactionSaveToState, clearTombstone, upsertTombstone } from './streakEngine';
 
 export interface PaydayCycleWindow {
@@ -432,6 +433,7 @@ export function upsertGoalRecord(
     currentAmount?: number;
     icon: DreamIconType;
     targetDate?: string;
+    milestones?: GoalMilestone[];
   },
   now = new Date()
 ): AppState {
@@ -445,27 +447,32 @@ export function upsertGoalRecord(
     if (!exists) return state;
     return {
       ...state,
-      goals: state.goals.map((g) =>
-        g.id === input.id
-          ? {
-              ...g,
-              name: cleanName,
-              targetAmount,
-              currentAmount:
-                typeof input.currentAmount === 'number' && Number.isFinite(input.currentAmount)
-                  ? Math.max(0, Math.round(input.currentAmount))
-                  : g.currentAmount,
-              icon: input.icon,
-              targetDate: input.targetDate || undefined,
-              isDemo: false,
-              updatedAt: nowIso,
-            }
-          : g
-      ),
+      goals: state.goals.map((g) => {
+        if (g.id !== input.id) return g;
+        const nextMilestones =
+          input.milestones !== undefined
+            ? normalizeGoalMilestones(input.milestones, targetAmount)
+            : normalizeGoalMilestones(g.milestones, targetAmount);
+        return {
+          ...g,
+          name: cleanName,
+          targetAmount,
+          currentAmount:
+            typeof input.currentAmount === 'number' && Number.isFinite(input.currentAmount)
+              ? Math.max(0, Math.round(input.currentAmount))
+              : g.currentAmount,
+          icon: input.icon,
+          targetDate: input.targetDate || undefined,
+          milestones: nextMilestones.length > 0 ? nextMilestones : undefined,
+          isDemo: false,
+          updatedAt: nowIso,
+        };
+      }),
       tombstones: clearTombstone(state.tombstones, 'goal', input.id),
     };
   }
 
+  const normalizedMilestones = normalizeGoalMilestones(input.milestones, targetAmount);
   const newGoal: SavingsGoal = {
     id: `goal-${now.getTime()}-${Math.random().toString(36).slice(2, 6)}`,
     name: cleanName,
@@ -473,6 +480,7 @@ export function upsertGoalRecord(
     currentAmount: Math.max(0, Math.round(input.currentAmount ?? 0)),
     icon: input.icon,
     targetDate: input.targetDate || undefined,
+    milestones: normalizedMilestones.length > 0 ? normalizedMilestones : undefined,
     createdAt: nowIso,
     updatedAt: nowIso,
     isDemo: false,

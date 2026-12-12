@@ -244,6 +244,11 @@ export function createDemoSeedState(mode: 'junior' | 'teen' | 'pro' = 'teen'): A
         currentAmount: 225_000,
         targetDate: addDaysISO(today, 25),
         icon: 'headphones',
+        milestones: [
+          { id: 'ms-demo-1', title: 'First Saving Pouch', targetAmount: 150_000 },
+          { id: 'ms-demo-2', title: 'Halfway Boost', targetAmount: 300_000 },
+          { id: 'ms-demo-3', title: 'Ready to Buy!', targetAmount: 450_000 },
+        ],
         createdAt: `${d5}T09:00:00Z`,
         isDemo: true,
       },

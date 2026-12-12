@@ -43,7 +43,7 @@
 - [Troubleshooting & FAQ](#troubleshooting--faq)
 - [Roadmap, QA Matrix & Release Status](#roadmap-qa-matrix--release-status)
 - [Contributing](#contributing)
-- [License Status](#license-status)
+- [License & Copyright](#license--copyright)
 - [Developer Profile](#developer-profile)
 - [Support & Voluntary Donations](#support--voluntary-donations)
 - [Privacy Notes & Disclaimers](#privacy-notes--disclaimers)
@@ -310,9 +310,19 @@ Contributions upholding **Rp0 developer cost**, **zero financial PII**, **12-lan
 
 ---
 
-## License Status
+## License & Copyright
 
-> **All Rights Reserved / Private Package Status:** [`package.json`](./package.json) currently marks `"private": true`, and **no open-source `LICENSE` file exists on disk** in this repository. All rights remain reserved by **Surya Alfarizky (`@itsmecuya`)** unless an explicit `LICENSE` file is added to the repository root.
+**Proprietary License — All Rights Reserved** (`Copyright (c) 2026 Surya Alfarizky`) — see [`LICENSE`](./LICENSE).
+
+1. **Public Reference Visibility Only:** This repository (`itsmecuya/DompetDetective`) is kept **public** solely so users, reviewers, and learners can inspect and study the source code and security architecture.
+2. **All Rights Reserved:** Public visibility does **not** grant an open-source license or automatic permission to use the codebase. All rights not expressly granted in writing remain reserved by **Surya Alfarizky (`@itsmecuya`)**.
+3. **Prohibited Without Prior Written Permission:** Without prior written authorization from the copyright holder, you may **not**:
+   - Copy or reuse the source code or assets, in whole or in part;
+   - Modify, adapt, or create derivative works;
+   - Sell, monetize, or otherwise use the code or derivatives commercially;
+   - Redistribute or republish the source code or derivative works; or
+   - Incorporate any part of the codebase into another application or product.
+4. **Licensing Inquiries:** If you require written permission for licensing, redistribution, or commercial use, contact the copyright holder strictly through the official channels listed in **[Developer Profile](#developer-profile)** below ([Website](https://itsmecuya.vercel.app/), [GitHub](https://github.com/itsmecuya), [WhatsApp](https://api.whatsapp.com/send/?phone=628172300004&text&type=phone_number&app_absent=0), or [Instagram](https://www.instagram.com/itsme.cuya)).
 
 ---
 

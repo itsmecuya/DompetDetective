@@ -77,6 +77,12 @@ export interface Transaction {
 
 export type DreamIconType = 'bicycle' | 'laptop' | 'books' | 'headphones' | 'emergency' | 'travel' | 'camera' | 'gift';
 
+export interface GoalMilestone {
+  id: string;
+  title: string;
+  targetAmount: number;
+}
+
 export interface SavingsGoal {
   id: string;
   name: string;
@@ -84,6 +90,7 @@ export interface SavingsGoal {
   currentAmount: number;
   targetDate?: string; // YYYY-MM-DD optional
   icon: DreamIconType;
+  milestones?: GoalMilestone[];
   createdAt: string;
   updatedAt?: string;
   isDemo?: boolean;

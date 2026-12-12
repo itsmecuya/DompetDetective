@@ -209,4 +209,37 @@ test('Recurring bill rules post idempotently and Goal edits + wallet deposits wo
   const runway = calculateEmergencyRunway(1_500_000, [], 500_000);
   assert.equal(runway.runwayMonths, 3);
   assert.equal(runway.status, 'solid');
+
+  // Creating & editing custom milestones on goals preserves and updates them properly
+  const withCustomMilestones = upsertGoalRecord(deposited, {
+    name: 'Laptop Studio',
+    targetAmount: 1_000_000,
+    currentAmount: 200_000,
+    icon: 'laptop',
+    milestones: [
+      { id: 'ms-1', title: 'DP Awal', targetAmount: 300_000 },
+      { id: 'ms-2', title: 'Setengah Jalan', targetAmount: 500_000 },
+      { id: 'ms-3', title: 'Lunas', targetAmount: 1_000_000 },
+    ],
+  });
+  const createdCustomGoal = withCustomMilestones.goals[0];
+  assert.equal(createdCustomGoal.milestones?.length, 3);
+  assert.equal(createdCustomGoal.milestones?.[0].title, 'DP Awal');
+
+  // Editing without overriding milestones retains existing ones
+  const renamedGoalState = upsertGoalRecord(withCustomMilestones, {
+    id: createdCustomGoal.id,
+    name: 'Laptop Studio Pro',
+    targetAmount: 1_000_000,
+    icon: 'laptop',
+  });
+  assert.equal(renamedGoalState.goals[0].milestones?.length, 3);
+
+  // Depositing moves currentAmount past first milestone
+  const afterDeposit = applyGoalDepositWithOptionalWalletTx(renamedGoalState, {
+    goalId: createdCustomGoal.id,
+    amount: 150_000,
+    recordLedgerTransfer: false,
+  });
+  assert.equal(afterDeposit.goals[0].currentAmount, 350_000);
 });

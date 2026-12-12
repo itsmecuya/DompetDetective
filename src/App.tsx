@@ -6,6 +6,7 @@ import {
   DreamIconType,
   ExperienceMode,
   ExpenseCategory,
+  GoalMilestone,
   NavTab,
   RecurringRule,
   SavingsGoal,
@@ -25,6 +26,7 @@ import {
 } from './i18n';
 import { loadAppState, saveAppState, wipeAllLocalData } from './storage/localDb';
 import { DEBT_XP_REWARDS } from './utils/debtPayoffEngine';
+import { normalizeGoalMilestones } from './utils/financeMath';
 import { claimCompletedMission } from './utils/missionClaimGuard';
 import { generateMoneyMysteries } from './utils/mysteryEngine';
 import {
@@ -647,9 +649,14 @@ export default function App() {
         return prev;
       }
       const nowIso = new Date().toISOString();
+      const targetAmount = Math.round(goal.targetAmount);
+      const normalizedMilestones = normalizeGoalMilestones(goal.milestones, targetAmount);
       const newGoal: SavingsGoal = {
         ...goal,
         name: goal.name.trim(),
+        targetAmount,
+        currentAmount: Math.max(0, Math.round(goal.currentAmount)),
+        milestones: normalizedMilestones.length > 0 ? normalizedMilestones : undefined,
         id: `goal-${Date.now()}`,
         createdAt: nowIso,
         updatedAt: nowIso,
@@ -684,6 +691,7 @@ export default function App() {
     currentAmount: number;
     icon: DreamIconType;
     targetDate?: string;
+    milestones?: GoalMilestone[];
   }) => {
     setState((prev) => (prev ? upsertGoalRecord(prev, input) : prev));
   };

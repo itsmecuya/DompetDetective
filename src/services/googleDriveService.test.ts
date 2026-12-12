@@ -651,3 +651,37 @@ test('Scenario 14: Google Drive OAuth config uses least-privilege scopes and pro
   assert.equal(firebaseSource.includes('spreadsheets'), false);
   assert.ok(firebaseSource.includes('includeDriveScopes'));
 });
+
+test('Scenario 15: Custom goal milestones survive backup normalization and trigger sync diff detection', () => {
+  const local = createDemoSeedState('pro');
+  local.goals = [
+    makeGoal({
+      id: 'goal-ms-1',
+      targetAmount: 1_000_000,
+      currentAmount: 250_000,
+      milestones: [
+        { id: 'm1', title: 'Booking Fee', targetAmount: 250_000 },
+        { id: 'm2', title: 'Full Kit', targetAmount: 1_000_000 },
+      ],
+    }),
+  ];
+
+  const json = JSON.stringify(serializeBackupPayload(local, '2.0.0'));
+  const parsed = parseBackupJsonText(json);
+  assert.equal(parsed.appState.goals[0].milestones?.length, 2);
+  assert.equal(parsed.appState.goals[0].milestones?.[0].title, 'Booking Fee');
+
+  const cloudEdited = cloneState(parsed.appState);
+  cloudEdited.goals[0].milestones = [
+    { id: 'm1', title: 'Booking Fee', targetAmount: 300_000 },
+    { id: 'm2', title: 'Full Kit', targetAmount: 1_000_000 },
+  ];
+  cloudEdited.goals[0].updatedAt = '2026-12-03T10:00:00.000Z';
+
+  const diff = computeVaultDiffPlan({
+    localState: local,
+    cloudState: cloudEdited,
+    purpose: 'sync',
+  });
+  assert.equal(diff.conflicts.length + diff.toUpdateGoals.length, 1);
+});

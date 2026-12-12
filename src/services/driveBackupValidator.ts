@@ -5,6 +5,7 @@ import {
   DebtRecord,
   DreamIconType,
   ExpenseCategory,
+  GoalMilestone,
   ImpulseVaultItem,
   RecurringRule,
   SavingsGoal,
@@ -17,6 +18,7 @@ import {
   WalletType,
 } from '../types/dompet';
 import { createDefaultBadges, createDefaultMissions } from '../data/seedData';
+import { normalizeGoalMilestones } from '../utils/financeMath';
 
 export const CURRENT_BACKUP_SCHEMA_VERSION = 2;
 
@@ -286,17 +288,29 @@ function validateAndNormalizeGoal(raw: unknown, idx: number): SavingsGoal {
   }
 
   const iconCandidate = typeof r.icon === 'string' ? (r.icon as DreamIconType) : 'gift';
+  const targetAmount = Math.round(r.targetAmount);
+  const rawMilestones: Array<Partial<GoalMilestone>> | undefined = Array.isArray(r.milestones)
+    ? r.milestones
+        .filter((m): m is Record<string, unknown> => Boolean(m && typeof m === 'object'))
+        .map((m, mIdx) => ({
+          id: typeof m.id === 'string' && m.id.trim() ? m.id.trim() : `ms-${mIdx + 1}`,
+          title: typeof m.title === 'string' ? m.title : '',
+          targetAmount: typeof m.targetAmount === 'number' ? m.targetAmount : Number.NaN,
+        }))
+    : undefined;
+  const normalizedMilestones = normalizeGoalMilestones(rawMilestones, targetAmount);
 
   return {
     id: r.id.trim(),
     name: r.name.trim().slice(0, 80),
-    targetAmount: Math.round(r.targetAmount),
+    targetAmount,
     currentAmount,
     targetDate:
       typeof r.targetDate === 'string' && r.targetDate.trim()
         ? r.targetDate.slice(0, 10)
         : undefined,
     icon: VALID_DREAM_ICONS.has(iconCandidate) ? iconCandidate : 'gift',
+    milestones: normalizedMilestones.length > 0 ? normalizedMilestones : undefined,
     createdAt:
       typeof r.createdAt === 'string' && r.createdAt.trim()
         ? r.createdAt

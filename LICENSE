@@ -1,0 +1,67 @@
+Proprietary License — All Rights Reserved
+
+Copyright (c) 2026 Surya Alfarizky (@itsmecuya). All Rights Reserved.
+
+Project: Dompet Detective
+Official Repository: https://github.com/itsmecuya/DompetDetective
+
+1. DEFINITIONS
+
+"Software" means the Dompet Detective source code, documentation, user interface
+designs, branding assets, illustrations, build configurations, and any related
+materials contained in this repository.
+
+"Copyright Holder" means Surya Alfarizky (@itsmecuya).
+
+2. PUBLIC VISIBILITY AND NO IMPLIED LICENSE
+
+This repository is made publicly visible solely for the purposes of transparency,
+code inspection, security review, and personal educational study.
+
+Public access to view or read the Software does NOT grant, convey, or imply any
+license, right, or permission—whether express, implied, or by estoppel—to use,
+copy, modify, distribute, sell, or otherwise exploit the Software or any portion
+thereof.
+
+3. RESTRICTED ACTIVITIES (PROHIBITED WITHOUT PRIOR WRITTEN PERMISSION)
+
+Except as strictly required to view the repository on GitHub or as expressly
+permitted by mandatory applicable law, you may NOT, without obtaining prior
+written permission from the Copyright Holder:
+
+  (a) Copy, reproduce, or reuse the Software, source code, or assets, in whole
+      or in part;
+  (b) Modify, adapt, translate, reverse-engineer for redistribution, or create
+      derivative works based on the Software;
+  (c) Sell, rent, lease, sublicense, monetize, or otherwise use the Software or
+      any derivative work for commercial purposes;
+  (d) Redistribute, mirror, republish, or re-host the source code, compiled
+      binaries, or derivative works; or
+  (e) Incorporate or embed any portion of the Software into another application,
+      software project, product, or service.
+
+4. RESERVATION OF RIGHTS
+
+All rights not expressly granted in a signed written agreement executed by the
+Copyright Holder are strictly reserved by the Copyright Holder.
+
+5. REQUESTING WRITTEN PERMISSION
+
+Any party seeking permission for reuse, modification, redistribution, licensing,
+or commercial partnership must obtain prior written authorization from the
+Copyright Holder via the official contact channels listed in README.md.
+
+6. THIRD-PARTY DEPENDENCIES
+
+Third-party open-source libraries, frameworks, and SDKs referenced or declared
+by dependency manifests remain subject to their respective upstream licenses.
+This Proprietary License governs all original Software, branding, and content
+authored for Dompet Detective.
+
+7. DISCLAIMER OF WARRANTY
+
+THE SOFTWARE IS PROVIDED FOR VIEWING "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+LIABILITY ARISING FROM OR IN CONNECTION WITH THE SOFTWARE.

@@ -4,6 +4,7 @@ import { en } from '../i18n/translations/en';
 import {
   CategoryBudget,
   ExperienceMode,
+  GoalMilestone,
   MascotMood,
   SavingsGoal,
   Transaction,
@@ -179,6 +180,146 @@ export function calculateGoalProgress(goal: SavingsGoal): {
   const suggestedWeekly = remaining === 0 ? 0 : Math.ceil(remaining / Math.max(1, daysLeft / 7));
 
   return { percent, remaining, completed, suggestedDaily, suggestedWeekly };
+}
+
+export interface EvaluatedGoalMilestone {
+  id: string;
+  title: string;
+  targetAmount: number;
+  percentOfGoal: number;
+  reached: boolean;
+  remainingAmount: number;
+  isNext: boolean;
+  isCustom: boolean;
+}
+
+export interface GoalMilestonesSummary {
+  mode: 'custom' | 'auto';
+  milestones: EvaluatedGoalMilestone[];
+  reachedCount: number;
+  totalCount: number;
+  nextMilestone: EvaluatedGoalMilestone | null;
+  overallPercent: number;
+  remainingToGoal: number;
+  completed: boolean;
+}
+
+export function normalizeGoalMilestones(
+  rawMilestones: ReadonlyArray<Partial<GoalMilestone>> | undefined,
+  goalTargetAmount: number
+): GoalMilestone[] {
+  if (!Array.isArray(rawMilestones) || rawMilestones.length === 0) {
+    return [];
+  }
+  const safeGoalTarget = Math.max(1, Math.round(goalTargetAmount));
+  const seenAmounts = new Set<number>();
+  const cleaned: GoalMilestone[] = [];
+
+  for (let i = 0; i < rawMilestones.length; i++) {
+    const item = rawMilestones[i];
+    if (!item || typeof item !== 'object') continue;
+    const title = typeof item.title === 'string' ? item.title.trim().slice(0, 40) : '';
+    const rawAmt = typeof item.targetAmount === 'number' ? item.targetAmount : Number.NaN;
+    if (!title || !Number.isFinite(rawAmt) || rawAmt <= 0) continue;
+
+    const clampedAmount = Math.min(safeGoalTarget, Math.max(1, Math.round(rawAmt)));
+    if (seenAmounts.has(clampedAmount)) continue;
+    seenAmounts.add(clampedAmount);
+
+    const id =
+      typeof item.id === 'string' && item.id.trim().length > 0
+        ? item.id.trim().slice(0, 64)
+        : `ms-${i + 1}-${clampedAmount}`;
+
+    cleaned.push({
+      id,
+      title,
+      targetAmount: clampedAmount,
+    });
+  }
+
+  return cleaned.sort((a, b) => a.targetAmount - b.targetAmount).slice(0, 8);
+}
+
+export function evaluateGoalMilestones(
+  goal: SavingsGoal,
+  options?: { autoTitles?: [string, string, string, string] }
+): GoalMilestonesSummary {
+  const safeGoalTarget = Math.max(1, Math.round(goal.targetAmount));
+  const safeCurrent = Math.max(0, Math.round(goal.currentAmount));
+  const overallPercent = Math.min(100, Math.round((safeCurrent / safeGoalTarget) * 100));
+  const remainingToGoal = Math.max(0, safeGoalTarget - safeCurrent);
+  const completed = safeCurrent >= safeGoalTarget;
+
+  const custom = normalizeGoalMilestones(goal.milestones, safeGoalTarget);
+  const mode: 'custom' | 'auto' = custom.length > 0 ? 'custom' : 'auto';
+
+  let baseMilestones: Array<{ id: string; title: string; targetAmount: number; isCustom: boolean }>;
+
+  if (custom.length > 0) {
+    baseMilestones = custom.map((m) => ({
+      id: m.id,
+      title: m.title,
+      targetAmount: m.targetAmount,
+      isCustom: true,
+    }));
+  } else {
+    const defaultTitles: [string, string, string, string] = options?.autoTitles ?? [
+      '25%',
+      '50%',
+      '75%',
+      '100%',
+    ];
+    const fractions = [0.25, 0.5, 0.75, 1];
+    const seen = new Set<number>();
+    baseMilestones = [];
+    for (let i = 0; i < fractions.length; i++) {
+      const targetAmount =
+        i === fractions.length - 1
+          ? safeGoalTarget
+          : Math.min(safeGoalTarget, Math.max(1, Math.round(safeGoalTarget * fractions[i])));
+      if (seen.has(targetAmount)) continue;
+      seen.add(targetAmount);
+      baseMilestones.push({
+        id: `auto-${Math.round(fractions[i] * 100)}`,
+        title: defaultTitles[i],
+        targetAmount,
+        isCustom: false,
+      });
+    }
+  }
+
+  let foundNext = false;
+  const evaluated: EvaluatedGoalMilestone[] = baseMilestones.map((m) => {
+    const reached = safeCurrent >= m.targetAmount;
+    const isNext = !reached && !foundNext;
+    if (isNext) foundNext = true;
+    const percentOfGoal = Math.min(100, Math.max(1, Math.round((m.targetAmount / safeGoalTarget) * 100)));
+    return {
+      id: m.id,
+      title: m.title,
+      targetAmount: m.targetAmount,
+      percentOfGoal,
+      reached,
+      remainingAmount: Math.max(0, m.targetAmount - safeCurrent),
+      isNext,
+      isCustom: m.isCustom,
+    };
+  });
+
+  const reachedCount = evaluated.filter((m) => m.reached).length;
+  const nextMilestone = evaluated.find((m) => m.isNext) ?? null;
+
+  return {
+    mode,
+    milestones: evaluated,
+    reachedCount,
+    totalCount: evaluated.length,
+    nextMilestone,
+    overallPercent,
+    remainingToGoal,
+    completed,
+  };
 }
 
 export interface TimeMachineScenario {
