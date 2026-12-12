@@ -127,7 +127,7 @@ jobs:
           node-version: '22'
 
       - name: Install Web Dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: TypeScript Lint (tsc --noEmit)
         run: npm run lint
