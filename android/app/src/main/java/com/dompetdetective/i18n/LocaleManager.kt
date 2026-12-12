@@ -97,7 +97,7 @@ object LocaleManager {
                 Locale.Builder().setLanguage("in").build(),
                 Locale.forLanguageTag("id-ID"),
                 Locale.Builder().setLanguage("in").setRegion("ID").build()
-            )
+            ).distinct()
             else -> listOf(Locale.forLanguageTag(language.languageTag))
         }
     }

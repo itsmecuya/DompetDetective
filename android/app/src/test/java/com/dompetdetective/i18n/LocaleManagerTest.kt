@@ -187,10 +187,27 @@ class LocaleManagerTest {
     @Test
     fun preferredJavaLocales_includesIndonesianLegacyInFallbacks() {
         val locales = LocaleManager.preferredJavaLocales(SupportedAppLanguage.INDONESIAN)
-        assertTrue(locales.size >= 4)
+        assertTrue(locales.size >= 2)
         assertTrue(locales.all { SupportedAppLanguage.fromLocale(it) == SupportedAppLanguage.INDONESIAN })
-        assertTrue(locales.any { it.toLanguageTag().startsWith("id") })
-        assertTrue(locales.any { it.language == "in" || it.toLanguageTag().startsWith("in") })
+        // JDK 17 normalizes "in" -> "id" while pre-JDK 17 / Android libcore may report "in"; accept both valid ISO forms
+        assertTrue(locales.all { it.language == "id" || it.language == "in" })
+        assertTrue(locales.any { it.country.isEmpty() && it.toLanguageTag() == "id" })
+        assertTrue(locales.any { it.country == "ID" && it.toLanguageTag() == "id-ID" })
+
+        val aliasLocales = listOf(
+            Locale.forLanguageTag("id"),
+            Locale.forLanguageTag("id-ID"),
+            Locale.forLanguageTag("in"),
+            Locale.forLanguageTag("in-ID"),
+            Locale.Builder().setLanguage("in").build(),
+            Locale.Builder().setLanguage("in").setRegion("ID").build()
+        )
+        assertTrue(aliasLocales.all { SupportedAppLanguage.fromLocale(it) == SupportedAppLanguage.INDONESIAN })
+        assertTrue(
+            listOf("id", "id-ID", "in", "in-ID").all {
+                SupportedAppLanguage.fromTag(it) == SupportedAppLanguage.INDONESIAN
+            }
+        )
     }
 
     @Test
