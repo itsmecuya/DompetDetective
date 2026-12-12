@@ -76,13 +76,19 @@ jobs:
             exit 1
           fi
 
-          # 2. Validate app identity & version invariants
-          APP_ID=$(sed -nE 's/^[[:space:]]*applicationId[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' android/app/build.gradle.kts | head -n1)
-          VER_NAME=$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' android/app/build.gradle.kts | head -n1)
-          VER_CODE=$(sed -nE 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' android/app/build.gradle.kts | head -n1)
-          MIN_SDK=$(sed -nE 's/^[[:space:]]*minSdk[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' android/app/build.gradle.kts | head -n1)
-          COMPILE_SDK=$(sed -nE 's/^[[:space:]]*compileSdk[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' android/app/build.gradle.kts | head -n1)
-          TARGET_SDK=$(sed -nE 's/^[[:space:]]*targetSdk[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' android/app/build.gradle.kts | head -n1)
+          # 2. Validate app identity & version invariants (no early-exit pipes)
+          APP_ID=$(sed -nE 's/^[[:space:]]*applicationId[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' android/app/build.gradle.kts)
+          APP_ID="${APP_ID%%$'\n'*}"
+          VER_NAME=$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' android/app/build.gradle.kts)
+          VER_NAME="${VER_NAME%%$'\n'*}"
+          VER_CODE=$(sed -nE 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' android/app/build.gradle.kts)
+          VER_CODE="${VER_CODE%%$'\n'*}"
+          MIN_SDK=$(sed -nE 's/^[[:space:]]*minSdk[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' android/app/build.gradle.kts)
+          MIN_SDK="${MIN_SDK%%$'\n'*}"
+          COMPILE_SDK=$(sed -nE 's/^[[:space:]]*compileSdk[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' android/app/build.gradle.kts)
+          COMPILE_SDK="${COMPILE_SDK%%$'\n'*}"
+          TARGET_SDK=$(sed -nE 's/^[[:space:]]*targetSdk[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' android/app/build.gradle.kts)
+          TARGET_SDK="${TARGET_SDK%%$'\n'*}"
 
           echo "App ID=${APP_ID}, versionName=${VER_NAME}, versionCode=${VER_CODE}, minSdk=${MIN_SDK}, compileSdk=${COMPILE_SDK}, targetSdk=${TARGET_SDK}"
 
@@ -108,7 +114,8 @@ jobs:
             echo "::error::Release notes template docs/RELEASE_NOTES_v${VER_NAME}.md not found."
             exit 1
           fi
-          if git ls-remote --tags origin "refs/tags/${INPUT_TAG}" | grep -q .; then
+          EXISTING_TAG_REFS=$(git ls-remote --tags origin "refs/tags/${INPUT_TAG}")
+          if [[ -n "${EXISTING_TAG_REFS}" ]]; then
             echo "::error::Tag '${INPUT_TAG}' (versionCode ${VER_CODE}) already exists on origin. Refusing to overwrite existing release; bump versionName/versionCode first."
             exit 1
           fi
@@ -194,7 +201,8 @@ jobs:
             exit 1
           }
 
-          KS_CERT_SHA256=$(printf '%s\n' "${KEYTOOL_OUT}" | sed -nE 's/^[[:space:]]*SHA256:[[:space:]]*([0-9A-Fa-f:]+).*/\1/p' | head -n1 | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          KS_CERT_SHA256=$(sed -nE 's/^[[:space:]]*SHA256:[[:space:]]*([0-9A-Fa-f:]+).*/\1/p' <<< "${KEYTOOL_OUT}" | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          KS_CERT_SHA256="${KS_CERT_SHA256%%$'\n'*}"
           if [[ -z "${KS_CERT_SHA256}" ]]; then
             rm -f "${KS_FILE}"
             echo "::error::Unable to extract SHA-256 certificate digest from official keystore."
