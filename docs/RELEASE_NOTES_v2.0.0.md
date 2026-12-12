@@ -70,7 +70,14 @@ sha256: {{APK_SHA256}}
 
 ---
 
-## Known Limitations & Channel Scope
+## Known Limitations
+
+- **Interface Language (`DEV-39` — English UI in `v2.0.0`):**
+  - **English** is the active and accepted interface language for Dompet Detective `v2.0.0`.
+  - While the **Bahasa Indonesia** option is visible in Settings/Onboarding, selecting Bahasa Indonesia does not currently switch the user interface away from English in `v2.0.0` (`DEV-39`, accepted non-blocking known limitation).
+  - Full Indonesian UI localization improvements are scheduled for a future update after `v2.0.0` (no specific release date is promised).
+
+## Channel Scope
 
 - Distributed exclusively via **GitHub Public Releases** (`REQUEST_INSTALL_PACKAGES` is included solely for verified GitHub APK updates and will be stripped in any future Google Play flavor).
 - Google Drive sync (`drive.appdata` / `drive.file`) and full Detective Suite `A–H` modules live in the Web/PWA Companion; Android stays 100% offline except when checking GitHub Releases for app updates.

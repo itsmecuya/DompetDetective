@@ -40,7 +40,7 @@ The release process is split into **two separate `workflow_dispatch` workflows**
 2. **Publication Workflow — [`.github/workflows/android-release-publish.yml`](../.github/workflows/android-release-publish.yml)**
    - **Permissions:** Workflow-level `contents: read, actions: read`; `contents: write` is restricted **exclusively** to the final `publish-github-release` job.
    - **Zero Rebuild / Zero Signing:** Contains **no** Gradle build steps and **no** `DD_RELEASE_*` secrets.
-   - **QA Evidence Binding:** Requires `staging_run_id`, **required** `staging_artifact_id` (no blank default), `qa_tested_apk_sha256`, `qa_evidence_summary`, plus both `device_qa_passed=true` and `publish_github_release=true` (both default `false`).
+   - **QA Evidence Binding:** Requires `staging_run_id`, **required** `staging_artifact_id` (no blank default), `qa_tested_apk_sha256`, `qa_evidence_summary` (must cite device model, Android OS, critical `PASS` scope, and `DEV-39` known limitation), plus `device_qa_passed=true`, `accept_dev39_locale_limitation=true`, and `publish_github_release=true` (all three boolean approvals default `false`).
    - **Anti-Tampering & Anti-Replay:** Verifies via GitHub API that `staging_run_id` succeeded on `main` in this repository from `.github/workflows/android-release.yml` at the exact same `commitSha`, verifies exact `artifact.id == staging_artifact_id` with zero name-only fallback, downloads strictly by `artifact-ids` in both jobs (`merge-multiple: true`), re-verifies `SHA256SUMS.txt`, `qa_tested_apk_sha256`, `release-metadata.json`, `apksigner`, `aapt2`, non-collision of tag/release, and SemVer `--latest` safety before creating the GitHub Release.
 
 ---
@@ -90,22 +90,23 @@ Collect the binding values from **either** the GitHub Actions Staging run page o
    *(Windows PowerShell SHA-256 check: `(Get-FileHash .\DompetDetective-v2.0.0-release.apk -Algorithm SHA256).Hash.ToLower()` — confirm it matches `SHA256SUMS.txt` and `release-metadata.json` `apkSha256`.)*
 2. Sideload this exact `DompetDetective-v2.0.0-release.apk` onto a physical Google-certified Android device (e.g., Redmi Note 8 Pro) **via normal APK installation** (with Play Protect active) as well as upgrade-over-previous-version if testing upgrades.
 3. Execute **all** items in:
-   - [`docs/ANDROID_DEVICE_TEST_CHECKLIST.md`](./ANDROID_DEVICE_TEST_CHECKLIST.md) (`DEV-01` .. `DEV-43` + `adb logcat` crash inspection)
+   - [`docs/ANDROID_DEVICE_TEST_CHECKLIST.md`](./ANDROID_DEVICE_TEST_CHECKLIST.md) (`DEV-01` .. `DEV-43` + `adb logcat` crash inspection; record `DEV-39` as **`ACCEPTED NON-BLOCKING LIMITATION`** rather than `PASS`; any other `FAIL` still blocks publication)
    - [`docs/ANDROID_RELEASE_SAFETY_CHECKLIST.md`](./ANDROID_RELEASE_SAFETY_CHECKLIST.md) (Play Protect sideload scan, `DDENC2` backup/restore/rollback, `UpdateChecker` SHA-256 + cert parity check)
-4. Record your test evidence string (device model, Android OS version, and checklist scope, e.g., `Redmi Note 8 Pro Android 11 DEV-01..43 PASS + Play Protect PASS`).
+4. Record your test evidence string including device model, Android OS version, critical QA scope, and `DEV-39` known limitation acknowledgment (e.g., `Redmi Note 8 Pro Android 11 DEV-01..43 PASS except DEV-39 accepted known limitation`).
 
 ### Stage 5 — Approve & Publish the Exact Verified Staging Artifact
-1. Only after **100% of critical real-device QA checks PASS**, open **Actions -> Publish Verified Android Release (From Staging Artifact Only) -> Run workflow** on branch **`main`**:
+1. Only after **100% of critical real-device QA checks PASS** (with only Founder-approved `DEV-39` recorded as `ACCEPTED NON-BLOCKING LIMITATION`), open **Actions -> Publish Verified Android Release (From Staging Artifact Only) -> Run workflow** on branch **`main`**:
    - `staging_run_id`: `<STAGING_RUN_ID>` *(required, from Stage 3)*
    - `staging_artifact_id`: `<STAGING_ARTIFACT_ID>` *(required, from Stage 3 `Copy-Paste QA & Publication Binding Values` table — no blank default)*
    - `qa_tested_apk_sha256`: `<64-hex APK SHA-256>` *(verified in Stage 4)*
-   - `qa_evidence_summary`: e.g. `Redmi Note 8 Pro Android 11 DEV-01..43 + Play Protect PASS`
+   - `qa_evidence_summary`: e.g. `Redmi Note 8 Pro Android 11 DEV-01..43 PASS except DEV-39 accepted known limitation`
    - `release_tag`: `v2.0.0`
    - `release_title`: `Dompet Detective v2.0.0 (Android)`
    - `device_qa_passed`: **`true`** *(default `false`)*
+   - `accept_dev39_locale_limitation`: **`true`** *(default `false` — explicitly confirms Founder acceptance of `DEV-39` Indonesian UI known limitation for `v2.0.0`)*
    - `publish_github_release`: **`true`** *(default `false`)*
 2. Job `verify-staging-and-qa` (`permissions: contents: read, actions: read`) verifies:
-   - Approval toggles are `true`, `staging_run_id` and `staging_artifact_id` are numeric, `qa_tested_apk_sha256` is 64-hex, and `qa_evidence_summary` is non-placeholder.
+   - All three boolean approval toggles (`device_qa_passed`, `accept_dev39_locale_limitation`, `publish_github_release`) are `true`, `staging_run_id` and `staging_artifact_id` are numeric, `qa_tested_apk_sha256` is 64-hex, and `qa_evidence_summary` cites the tested device, Android OS, critical `PASS` result, and `DEV-39` known limitation.
    - Via GitHub API: `staging_run_id` belongs to `itsmecuya/DompetDetective` (non-fork), ran from `.github/workflows/android-release.yml` via `workflow_dispatch` on `main`, finished `success`, and built the exact same `commitSha` as `GITHUB_SHA`.
    - Resolves the unique non-expired staging artifact for that run & attempt, enforces exact `artifact.id == staging_artifact_id` (no name-only fallback), and downloads strictly via `actions/download-artifact@v4` using `artifact-ids` + `merge-multiple: true` into `release-dist`.
    - Verifies `SHA256SUMS.txt`, matches `apkSha256 == qa_tested_apk_sha256`, verifies `apksigner` non-debug signature + `release-metadata.json` parity + `aapt2 dump badging` invariants (`com.dompetdetective`, `2.0.0`, `200`, `minSdk 26`, `targetSdk 36`) + `RELEASE_NOTES_GENERATED.md` integrity fields.
@@ -140,7 +141,7 @@ Output APK: `android/app/build/outputs/apk/release/app-release.apk`. Verify with
 | `Preflight Validation` (tag/version mismatch) | `inputs.release_tag` != `v${versionName}` or tag/release already exists | Bump `versionName` & `versionCode` explicitly for a new release, or match the exact `v<versionName>` tag. Never overwrite a published tag. |
 | `Preflight Validation` (missing secret) | One or more `DD_RELEASE_*` GitHub Secrets unset | Configure all 4 secrets in GitHub Repository Settings -> Actions. |
 | `Decode & Validate Official Release Keystore` | Corrupted Base64 or wrong alias/store password | Re-encode keystore cleanly (`base64 -w 0` / PowerShell `[Convert]::ToBase64String`) and verify `DD_RELEASE_KEY_ALIAS` and `DD_RELEASE_STORE_PASSWORD`. |
-| `Validate Publication Approval & QA Evidence` | `device_qa_passed`/`publish_github_release` is `false`, invalid/missing `staging_run_id` or `staging_artifact_id`, malformed SHA-256, or placeholder `qa_evidence_summary` | Provide the exact numeric `staging_run_id`, numeric `staging_artifact_id`, 64-hex `qa_tested_apk_sha256`, real device QA summary, and set both confirmation toggles to `true`. |
+| `Validate Publication Approval & QA Evidence` | Any of `device_qa_passed`/`accept_dev39_locale_limitation`/`publish_github_release` is `false`, invalid/missing `staging_run_id` or `staging_artifact_id`, malformed SHA-256, or `qa_evidence_summary` missing device/Android OS/`PASS`/`DEV-39` limitation note | Provide the exact numeric `staging_run_id`, numeric `staging_artifact_id`, 64-hex `qa_tested_apk_sha256`, complete device QA evidence citing `DEV-39` known limitation, and set all three confirmation toggles to `true`. |
 | `Verify Staging Workflow Run & Artifact Identity` | `staging_run_id` / `staging_artifact_id` belongs to another workflow/branch/repo, mismatched artifact ID, failed, expired (>30 days), or `main` received a newer commit after staging | Re-run `.github/workflows/android-release.yml` on the current `main` commit, test the new APK on a physical device, and approve with the new run ID, artifact ID & SHA-256. |
 | `Verify Downloaded APK Checksum, Metadata, Signature` | `qa_tested_apk_sha256` does not match the staged APK, or metadata/badging mismatch | Confirm you copied the exact `apkSha256` from the tested staging artifact and did not mix artifacts across runs. |
 | `Anti-Replay & Latest Release Policy Check` | Tag or GitHub Release already exists on `origin` | Never overwrite existing releases; bump `versionName`/`versionCode` for a new release. Older SemVer releases automatically get `--latest=false`. |

@@ -3,8 +3,8 @@
 **Package ID:** `com.dompetdetective`  
 **Target Version:** `2.0.0` (`versionCode = 200`)  
 **SDK Baseline:** `minSdk = 26` (Android 8.0) · `compileSdk = 36` · `targetSdk = 36` (Android 16)  
-**Pre-Test Build Gate:** Android CI API 36 **PASS** · `testDebugUnitTest` **PASS** · `lintDebug` **PASS** · Web/PWA **91/91 PASS**  
-**Device Execution Status:** **PENDING MANUAL DEVICE QA** *(Belum dijalankan pada perangkat fisik; jangan isi `PASS` sebelum diuji langsung pada perangkat Android asli.)*
+**Pre-Test Build Gate:** Android CI API 36 **PASS** (`testDebugUnitTest` + `lintDebug`) · Web/PWA **PASS** · Prior Reference Staging Run `48962784063` / Artifact `16612146093` (QRIS & core features verified; `DEV-39` accepted as non-blocking known limitation for `v2.0.0`)  
+**Device Execution Status:** **PENDING FINAL STAGING APK QA** *(Setiap artifact staging baru setelah sinkronisasi wajib diuji ulang pada perangkat fisik; jangan isi `PASS` sebelum diuji langsung pada APK staging target, dan jangan menandai `DEV-39` sebagai `PASS`.)*
 
 ---
 
@@ -20,8 +20,9 @@
 
 > **Aturan Status:** Tandai setiap skenario dengan salah satu:
 > - `[x] PASS` — Perilaku aktual sesuai ekspektasi tanpa error/crash di UI maupun `logcat`.
-> - `[x] FAIL` — Perilaku menyimpang, UI rusak, data tidak konsisten, atau muncul exception/crash (wajib lampirkan bukti sesuai **Bagian 13**).
+> - `[x] FAIL` — Perilaku menyimpang, UI rusak, data tidak konsisten, atau muncul exception/crash (wajib lampirkan bukti sesuai **Bagian 13**). **Setiap `FAIL` di luar pengecualian tertulis memblokir publikasi rilis.**
 > - `[x] BLOCKED` — Pengujian tidak dapat dijalankan pada sesi ini beserta alasan spesifik (mis. OS di bawah API 33 untuk runtime prompt `POST_NOTIFICATIONS`).
+> - `[x] ACCEPTED NON-BLOCKING LIMITATION` — Keterbatasan yang tidak memenuhi perilaku penuh **tetapi secara eksplisit disetujui Founder sebagai non-blocking** pada rilis target (untuk `v2.0.0`, **hanya berlaku untuk `DEV-39`**). **Dilarang menandai item ini sebagai `PASS`**, dan **tidak boleh dipakai untuk meloloskan kegagalan kritis lain** (keamanan, instalasi/Play Protect, QRIS, backup/restore `DDENC2`, Room, atau crash/`logcat`).
 
 ---
 
@@ -145,7 +146,7 @@
 | ID | Langkah Pengujian | Hasil yang Diharapkan | Status |
 |---|---|---|---|
 | **DEV-38** | Jelajahi seluruh 5 tab bawah (**Home**, **Wallet**, **Investigate**, **Missions**, **Profile**), **About Dompet Detective**, dan **Support Development** dalam **Light Mode** dan **Dark Mode**, serta uji tombol **Back / Predictive Back** dan rotasi layar / multi-window. | Tidak ada teks terpotong/overlap, tidak ada elemen tertutup NavigationBar/StatusBar, kontras Light & Dark terbaca jelas, dan tombol Back mengembalikan subscreen ke halaman utama secara wajar. | `[ ] PASS` `[ ] FAIL` `[ ] BLOCKED` |
-| **DEV-39** | Di **Profile**, ganti bahasa ke **Bahasa Indonesia**, **English**, dan **العربية (Arabic RTL)** lalu navigasi ke **Home**, **Wallet**, dan **About**. | Arah tata letak berpindah rapi ke RTL untuk bahasa Arab (`LocalLayoutDirection`), label tombol/kategori terlokalisasi tanpa key mentah yang bocor, dan format nominal/tanggal menyesuaikan locale. | `[ ] PASS` `[ ] FAIL` `[ ] BLOCKED` |
+| **DEV-39** | Di **Profile**, ganti bahasa ke **Bahasa Indonesia**, **English**, dan **العربية (Arabic RTL)** lalu navigasi ke **Home**, **Wallet**, dan **About**. | Arah tata letak berpindah rapi ke RTL untuk bahasa Arab (`LocalLayoutDirection`), label tombol/kategori terlokalisasi tanpa key mentah yang bocor, dan format nominal/tanggal menyesuaikan locale.<br>**Pengecualian Resmi `v2.0.0` (Known Limitation):** Opsi **Bahasa Indonesia** tampil, tetapi saat dipilih UI tetap menampilkan Bahasa Inggris. Founder menerima **Bahasa Inggris** sebagai bahasa UI rilis `v2.0.0` dan menetapkan **DEV-39** sebagai **`ACCEPTED NON-BLOCKING LIMITATION`** (perbaikan dijadwalkan pasca-rilis tanpa janji tanggal). **Wajib dicatat sebagai `ACCEPTED NON-BLOCKING LIMITATION` — JANGAN tandai `PASS`.** | `[ ] PASS` `[ ] FAIL` `[ ] BLOCKED` `[ ] ACCEPTED NON-BLOCKING LIMITATION` |
 | **DEV-40** | Tambahkan widget **Dompet Detective** (`DompetGlanceWidget`) ke Home Screen perangkat, lalu tambah/hapus transaksi di aplikasi dan ketuk tombol refresh/quick-add pada widget. | Widget menampilkan saldo terbaru (atau tersamarkan jika Privacy Mask aktif) dan pengeluaran hari ini; mengetuk quick action membuka aplikasi ke dialog transaksi yang sesuai. | `[ ] PASS` `[ ] FAIL` `[ ] BLOCKED` |
 | **DEV-41** | Buka **Profile -> Support via QRIS** (atau **About** -> Support QRIS) untuk membuka `QrisViewerDialog`; uji pinch-to-zoom, pan, tombol zoom/reset, Share QRIS, dan Save to Gallery. | Gambar `qris_papsky.jpg` (`PapSky` / `SURYA ALFARIZKY` / `ID1022193763185`) tampil tajam, tidak tertutup system bars, dan aksi Save/Share berjalan bersih tanpa crash. | `[ ] PASS` `[ ] FAIL` `[ ] BLOCKED` |
 
@@ -181,7 +182,7 @@ adb logcat -v threadtime | Select-String -Pattern "com\.dompetdetective|FATAL EX
 
 ## 13. Prosedur Pengumpulan Bukti Jika Pengujian Gagal
 
-Jika **minimal satu** item bernilai **FAIL**, hentikan klaim lulus rilis dan kumpulkan paket bukti dengan kode unik **`DD-FAIL-<ID>-YYYYMMDD-HHMM`** (contoh: `DD-FAIL-DEV-24-20261212-1430`):
+Jika **minimal satu** item bernilai **FAIL** (di luar pengecualian tertulis resmi **`ACCEPTED NON-BLOCKING LIMITATION`**, yang untuk `v2.0.0` **hanya berlaku bagi `DEV-39`**), hentikan klaim lulus rilis, blokir publikasi, dan kumpulkan paket bukti dengan kode unik **`DD-FAIL-<ID>-YYYYMMDD-HHMM`** (contoh: `DD-FAIL-DEV-24-20261212-1430`):
 
 1. **Catat Konteks Lingkungan:**
    - Model perangkat, versi Android & API level, tipe build (Debug / Signed Release), bahasa aktif, status koneksi (Online / Airplane Mode), dan `versionCode`/`versionName` (`200` / `2.0.0`).

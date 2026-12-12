@@ -16,7 +16,7 @@ on:
         required: true
         type: string
       qa_evidence_summary:
-        description: 'Real-device QA evidence (device model, Android OS, and checklist completion, e.g. Redmi Note 8 Pro Android 11 DEV-01..43 PASS)'
+        description: 'Real-device QA evidence (device model, Android OS, checklist result, & DEV-39 known limitation, e.g. Redmi Note 8 Pro Android 11 DEV-01..43 PASS except DEV-39 accepted known limitation)'
         required: true
         type: string
       release_tag:
@@ -30,7 +30,12 @@ on:
         type: string
         default: 'Dompet Detective v2.0.0 (Android)'
       device_qa_passed:
-        description: 'Confirm ALL critical items in ANDROID_DEVICE_TEST_CHECKLIST.md & ANDROID_RELEASE_SAFETY_CHECKLIST.md PASSED on this exact APK (DEFAULT OFF)'
+        description: 'Confirm ALL critical items (except founder-accepted DEV-39 locale limitation) in ANDROID_DEVICE_TEST_CHECKLIST.md & ANDROID_RELEASE_SAFETY_CHECKLIST.md PASSED on this exact APK (DEFAULT OFF)'
+        required: true
+        type: boolean
+        default: false
+      accept_dev39_locale_limitation:
+        description: 'Confirm Founder accepts DEV-39 Indonesian UI localization known limitation as non-blocking for v2.0.0 (DEFAULT OFF)'
         required: true
         type: boolean
         default: false
@@ -82,6 +87,7 @@ jobs:
           INPUT_TAG: ${{ inputs.release_tag }}
           INPUT_TITLE: ${{ inputs.release_title }}
           QA_PASSED: ${{ inputs.device_qa_passed }}
+          ACCEPT_DEV39_LIMITATION: ${{ inputs.accept_dev39_locale_limitation }}
           PUBLISH_CONFIRMED: ${{ inputs.publish_github_release }}
         shell: bash
         run: |
@@ -92,7 +98,11 @@ jobs:
             exit 1
           fi
           if [[ "${QA_PASSED}" != "true" ]]; then
-            echo "::error::Publication blocked: device_qa_passed must be true."
+            echo "::error::Publication blocked: device_qa_passed must be true (all critical items outside accepted DEV-39 must pass)."
+            exit 1
+          fi
+          if [[ "${ACCEPT_DEV39_LIMITATION}" != "true" ]]; then
+            echo "::error::Publication blocked: accept_dev39_locale_limitation must be true to explicitly confirm Founder acceptance of DEV-39 (Indonesian UI localization known limitation) for v2.0.0."
             exit 1
           fi
           if [[ "${PUBLISH_CONFIRMED}" != "true" ]]; then
@@ -117,12 +127,43 @@ jobs:
           export QA_EVIDENCE
           python3 - <<'PY'
           import os
+          import re
+
           evidence = os.environ["QA_EVIDENCE"].strip()
           lowered = evidence.lower()
           disallowed = {"", "tbd", "todo", "none", "n/a", "na", "test", "ok", "pass", "passed", "yes", "true", "done"}
-          if len(evidence) < 12 or lowered in disallowed:
+          if len(evidence) < 24 or lowered in disallowed:
               raise SystemExit(
-                  "::error::qa_evidence_summary must describe the tested device, Android OS, and checklist result (min 12 chars, non-placeholder)."
+                  "::error::qa_evidence_summary must describe the tested device, Android OS, QA result, and DEV-39 known limitation (min 24 chars, non-placeholder)."
+              )
+
+          has_android_os = bool(re.search(r"\b(?:android\s*\d{1,2}(?:\.\d+)?|api\s*\d{2})\b", lowered))
+          generic_tokens = {
+              "android", "api", "pass", "passed", "qa", "dev", "known", "limitation",
+              "accepted", "non", "blocking", "except", "only", "locale", "localization",
+              "indonesia", "indonesian", "bahasa", "id", "ui", "english", "checklist",
+              "all", "critical", "items", "and", "or", "with", "on", "in", "for", "the",
+              "play", "protect", "qris", "ok", "v2", "apk", "device"
+          }
+          tokens = re.findall(r"[a-z]{2,}", lowered)
+          has_device_token = any(tok not in generic_tokens for tok in tokens)
+          if not (has_android_os and has_device_token):
+              raise SystemExit(
+                  "::error::qa_evidence_summary must explicitly include the tested device model and Android OS/API version (e.g. 'Redmi Note 8 Pro Android 11 ...')."
+              )
+
+          if not re.search(r"\bpass(?:ed)?\b", lowered):
+              raise SystemExit(
+                  "::error::qa_evidence_summary must explicitly confirm critical QA checks PASSED outside the accepted DEV-39 limitation."
+              )
+
+          has_dev39_ref = bool(re.search(r"\bdev-?39\b", lowered))
+          has_limitation_ref = bool(
+              re.search(r"\b(?:known\s+limitation|limitation|non-?blocking|accepted|exception|english\s+ui|locale)\b", lowered)
+          )
+          if not (has_dev39_ref and has_limitation_ref):
+              raise SystemExit(
+                  "::error::qa_evidence_summary must explicitly document DEV-39 as an accepted non-blocking known limitation."
               )
           PY
 
@@ -457,7 +498,7 @@ jobs:
   publish-github-release:
     name: Publish Verified Staging APK to Public GitHub Release
     needs: verify-staging-and-qa
-    if: ${{ needs.verify-staging-and-qa.result == 'success' && inputs.device_qa_passed == true && inputs.publish_github_release == true }}
+    if: ${{ needs.verify-staging-and-qa.result == 'success' && inputs.device_qa_passed == true && inputs.accept_dev39_locale_limitation == true && inputs.publish_github_release == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -493,6 +534,7 @@ jobs:
           CERT_COLON: ${{ needs.verify-staging-and-qa.outputs.cert_sha256 }}
           SHOULD_MARK_LATEST: ${{ needs.verify-staging-and-qa.outputs.should_mark_latest }}
           QA_EVIDENCE: ${{ inputs.qa_evidence_summary }}
+          ACCEPT_DEV39: ${{ inputs.accept_dev39_locale_limitation }}
         shell: bash
         run: |
           set -euo pipefail
@@ -537,5 +579,6 @@ jobs:
             echo "- **Asset:** \`${APK_NAME}\`"
             echo "- **APK SHA-256:** \`${ACTUAL_SHA256}\`"
             echo "- **Signing Cert SHA-256:** \`${CERT_COLON}\`"
+            echo "- **DEV-39 Known Limitation Accepted:** \`${ACCEPT_DEV39}\`"
             echo "- **QA Evidence:** ${QA_EVIDENCE}"
           } >> "$GITHUB_STEP_SUMMARY"
